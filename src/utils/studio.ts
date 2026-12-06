@@ -50,6 +50,11 @@ export function historyColorCss(color: AnyColor | undefined): string {
   return `hsl(${color.h ?? 0}, ${color.s ?? 0}%, ${color.v ?? 0}%)`;
 }
 
+/** Whether a streak has just reached a milestone (see nextStreakMilestone). */
+export function isStreakMilestone(streak: number): boolean {
+  return streak === 5 || (streak >= 10 && streak % 10 === 0);
+}
+
 /** Next streak milestone (5 / 10 / 20, then every 10). */
 export function nextStreakMilestone(streak: number): number {
   for (const m of [5, 10, 20]) if (streak < m) return m;

@@ -52,9 +52,28 @@ export interface Preferences {
    * which falls back to "n8".
    */
   matTone?: MatTone;
+  /**
+   * Mute the synthesized studio sounds. Optional for the same reason as
+   * `matTone`; read it through the store's `soundMuted` getter (default
+   * false).
+   */
+  soundMuted?: boolean;
 }
 
 export type MatTone = "n8" | "n5";
+
+/**
+ * The latest round result, published by the store's `recordRound` for the
+ * UI to react to (sound, Aya, celebration). Not persisted. `id` increases
+ * with every result so two identical results in a row still trigger a
+ * watcher.
+ */
+export interface RoundEvent {
+  id: number;
+  kind: "firstTry" | "match" | "miss";
+  /** Set when this match completed a streak milestone (5, 10, 20, 30...). */
+  milestone?: number;
+}
 
 export interface Session {
   id: string;
