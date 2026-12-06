@@ -132,37 +132,6 @@
   --ease-studio: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-press: cubic-bezier(0.4, 0, 0.2, 1);
-
-  --animate-shake: shake 0.3s ease-in-out;
-  --animate-flip: flip 0.6s forwards;
-
-  @keyframes shake {
-    0%,
-    100% {
-      transform: translateX(0);
-    }
-    10%,
-    30%,
-    50%,
-    70%,
-    90% {
-      transform: translateX(-7px);
-    }
-    20%,
-    40%,
-    60%,
-    80% {
-      transform: translateX(7px);
-    }
-  }
-  @keyframes flip {
-    0% {
-      transform: rotateX(0deg);
-    }
-    100% {
-      transform: rotateX(360deg);
-    }
-  }
 }
 
 /* "Evening Desk Lamp": warm walnut desk, charcoal paper, same accents
@@ -241,6 +210,41 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    /* App feel: no rubber-band bounce or pull-to-refresh. */
+    overscroll-behavior: none;
+  }
+
+  /* App feel on touch screens. Pinch and double-tap zoom are off: a
+     touch-action on the root limits every descendant to panning (Chrome,
+     Android), and src/utils/appFeel.ts blocks Safari's pinch gestures. The
+     viewport meta is left alone on purpose (see appFeel.ts). */
+  html {
+    touch-action: pan-x pan-y;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  input,
+  textarea,
+  select,
+  [contenteditable] {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  /* iOS zooms into any focused field under 16px; keep fields at 16px on
+     touch screens so tapping one never rescales the app. */
+  @media (pointer: coarse) {
+    input:not([type="range"]),
+    textarea,
+    select {
+      font-size: max(16px, 1em);
+    }
   }
 
   body {

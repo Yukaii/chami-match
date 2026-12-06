@@ -10,8 +10,11 @@ import {
   PhClockCounterClockwise,
   PhGearSix,
   PhQuestion,
+  PhSpeakerHigh,
+  PhSpeakerSlash,
 } from "@phosphor-icons/vue";
-import { computed } from "vue";
+import { computed, ref } from "vue";
+import { useRoundFeedback } from "../composables/useRoundFeedback";
 import { useGameStore } from "../stores/game";
 import type { AnyColor } from "../types/game";
 import {
@@ -39,11 +42,27 @@ const store = useGameStore();
 const modeKey = computed(() => MODE_I18N[store.gameType]);
 const isBasic = computed(() => isBasicGameType(store.gameType));
 
-const ayaLine = computed(() =>
-  props.ayaExpression === "thinking"
-    ? "studio.aya.thinking"
-    : `studio.aya.tips.${store.gameType}`,
+// Round feedback: after a result Aya reacts (happy / surprised plus a short
+// line) for a moment, then goes back to what the page asked for.
+const statusStrip = ref<HTMLElement | null>(null);
+const ayaCard = ref<HTMLElement | null>(null);
+const { reaction, stampVisible, flakeBurst, milestoneActive } =
+  useRoundFeedback([statusStrip, ayaCard]);
+
+const expression = computed(
+  () => reaction.value?.expression ?? props.ayaExpression,
 );
+
+const ayaLine = computed(() => {
+  if (reaction.value) return reaction.value;
+  return {
+    line:
+      props.ayaExpression === "thinking"
+        ? "studio.aya.thinking"
+        : `studio.aya.tips.${store.gameType}`,
+    params: undefined,
+  };
+});
 
 // This session's rounds, newest first (the getter already sorts the
 // current session to the top, most recent first).
@@ -68,8 +87,12 @@ const sessionRounds = computed(() =>
 );
 
 const milestone = computed(() => nextStreakMilestone(store.winningStreak));
-const milestoneProgress = computed(
-  () => `${Math.round((store.winningStreak / milestone.value) * 100)}%`,
+// While a milestone is being celebrated the bar shows it full, then drops
+// to progress toward the next one.
+const milestoneProgress = computed(() =>
+  milestoneActive.value
+    ? "100%"
+    : `${Math.round((store.winningStreak / milestone.value) * 100)}%`,
 );
 
 function openSettings() {
@@ -91,20 +114,29 @@ function openSettings() {
         class="hidden min-h-0 flex-col gap-3 lg:flex"
         :aria-label="$t('studio.partnerRail')"
       >
-        <div class="paper-card flex flex-col gap-2.5 p-4">
+        <div
+          ref="ayaCard"
+          class="paper-card relative flex flex-col gap-2.5 p-4"
+          data-testid="aya-card"
+        >
           <span class="washi-tape self-start">{{ $t("studio.partner") }}</span>
           <div
-            class="flex justify-center rounded-[14px] border border-paper-edge bg-[radial-gradient(circle_at_50%_35%,#fffef9,#f1e7d7)] p-2.5 dark:bg-[radial-gradient(circle_at_50%_35%,#3a332e,#2a2421)]"
+            class="relative flex justify-center overflow-hidden rounded-[14px] border border-paper-edge bg-[radial-gradient(circle_at_50%_35%,#fffef9,#f1e7d7)] p-2.5 dark:bg-[radial-gradient(circle_at_50%_35%,#3a332e,#2a2421)]"
           >
-            <AyaMascot :expression="ayaExpression" :size="134" />
+            <AyaMascot :expression="expression" :size="134" />
+            <PaperFlakes :burst="flakeBurst" />
+          </div>
+          <div class="pointer-events-none absolute top-9 right-3 z-30">
+            <GoldStamp :show="stampVisible" :size="64" />
           </div>
           <p
             class="rounded-[14px] border border-paper-edge bg-paper-hi px-3.5 py-2.5 text-[13px] leading-relaxed"
+            aria-live="polite"
           >
             <strong class="mb-0.5 block text-[11px] text-accent-ink">{{
               $t("studio.aya.name")
             }}</strong>
-            {{ $t(ayaLine) }}
+            {{ $t(ayaLine.line, ayaLine.params ?? {}) }}
           </p>
         </div>
 
@@ -180,38 +212,58 @@ function openSettings() {
       <div
         class="flex min-h-0 min-w-0 flex-col gap-3 max-lg:short:gap-2 lg:short:gap-2.5"
       >
-        <GameNavBar @start-over="emit('startOver')" />
-        <Toolbar tools-class="lg:hidden" />
-
-        <!-- Lives + compact Aya strip (outside the mat) -->
+        <!-- Header group (nav, stats, Aya strip). Below lg the first-try
+             paper flakes fall inside it, so they stop above the mat. -->
         <div
-          class="paper-card flex items-center gap-2.5 px-2.5 py-2 max-lg:short:py-1.5 lg:border-0 lg:bg-transparent lg:px-1 lg:py-0 lg:shadow-none"
+          class="relative flex flex-col gap-3 max-lg:short:gap-2 lg:short:gap-2.5"
         >
-          <AyaMascot
-            class="shrink-0 lg:hidden"
-            :expression="ayaExpression"
-            :size="40"
+          <GameNavBar @start-over="emit('startOver')" />
+          <Toolbar
+            tools-class="lg:hidden"
+            :streak-highlight="milestoneActive"
           />
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5">
+
+          <!-- Lives + compact Aya strip (outside the mat). Shakes on a miss;
+             the mat below never moves. -->
+          <div
+            ref="statusStrip"
+            class="paper-card relative flex items-center gap-2.5 px-2.5 py-2 max-lg:short:py-1.5 lg:border-0 lg:bg-transparent lg:px-1 lg:py-0 lg:shadow-none"
+            data-testid="status-strip"
+          >
+            <AyaMascot
+              class="shrink-0 lg:hidden"
+              :expression="expression"
+              :size="40"
+            />
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span
+                    class="hidden text-xs font-bold text-ink-soft lg:inline"
+                    aria-hidden="true"
+                    >{{ $t("studio.lives") }}</span
+                  >
+                  <HealthBar />
+                </div>
                 <span
-                  class="hidden text-xs font-bold text-ink-soft lg:inline"
-                  aria-hidden="true"
-                  >{{ $t("studio.lives") }}</span
+                  v-if="isBasic"
+                  class="font-mono text-[11px] text-ink-soft tabular-nums"
+                  >{{ $t("precisionTarget") }} Δ ≤ {{ store.precision }}</span
                 >
-                <HealthBar />
               </div>
-              <span
-                v-if="isBasic"
-                class="font-mono text-[11px] text-ink-soft tabular-nums"
-                >{{ $t("precisionTarget") }} Δ ≤ {{ store.precision }}</span
-              >
+              <p class="truncate text-xs text-ink lg:hidden" aria-live="polite">
+                {{ $t(ayaLine.line, ayaLine.params ?? {}) }}
+              </p>
             </div>
-            <p class="truncate text-xs text-ink lg:hidden">
-              {{ $t(ayaLine) }}
-            </p>
+            <!-- Wrapped: GoldStamp's own (unlayered) display would beat
+                 the layered lg:hidden utility. -->
+            <div
+              class="pointer-events-none absolute -top-3 right-2 z-30 lg:hidden"
+            >
+              <GoldStamp :show="stampVisible" :size="44" />
+            </div>
           </div>
+          <PaperFlakes :burst="flakeBurst" class="lg:hidden" />
         </div>
 
         <slot />
@@ -289,10 +341,33 @@ function openSettings() {
             <ph-question :size="18" aria-hidden="true" />
             {{ $t("about.title") }}
           </BaseButton>
+          <BaseButton
+            variant="paper"
+            size="sm"
+            full-width
+            class-name="justify-start"
+            :aria-pressed="!store.soundMuted"
+            @click="store.updateSoundMuted(!store.soundMuted)"
+          >
+            <ph-speaker-slash
+              v-if="store.soundMuted"
+              :size="18"
+              aria-hidden="true"
+            />
+            <ph-speaker-high v-else :size="18" aria-hidden="true" />
+            {{ $t("studio.sound") }}
+            <span class="ml-auto text-xs font-medium text-ink-muted">{{
+              store.soundMuted
+                ? $t("settings.sound.off")
+                : $t("settings.sound.on")
+            }}</span>
+          </BaseButton>
         </div>
 
         <div
-          class="paper-card mt-auto border-[#e0cfa6] bg-[#fbf5e6] p-4 dark:border-[#5a4a30] dark:bg-[#332b20]"
+          class="milestone-card paper-card mt-auto border-[#e0cfa6] bg-[#fbf5e6] p-4 dark:border-[#5a4a30] dark:bg-[#332b20]"
+          :class="{ 'is-celebrating': milestoneActive }"
+          data-testid="milestone-card"
         >
           <h2 class="mb-1 text-xs font-bold text-ochre">
             <span aria-hidden="true">★</span> {{ $t("studio.milestoneTitle") }}
@@ -310,7 +385,7 @@ function openSettings() {
             aria-hidden="true"
           >
             <div
-              class="h-full rounded-full bg-linear-to-r from-ochre-gold to-[#dfb459] transition-[width] duration-300"
+              class="milestone-fill h-full rounded-full bg-linear-to-r from-ochre-gold to-[#dfb459]"
               :style="{ width: milestoneProgress }"
             />
           </div>
@@ -319,3 +394,23 @@ function openSettings() {
     </div>
   </div>
 </template>
+
+<style scoped>
+/* Milestone: the bar fills over 360ms and the card warms to ochre-gold. */
+.milestone-fill {
+  transition: width 360ms var(--ease-studio);
+}
+
+.milestone-card {
+  transition:
+    box-shadow 360ms var(--ease-studio),
+    border-color 360ms var(--ease-studio);
+}
+
+.milestone-card.is-celebrating {
+  border-color: var(--color-ochre-gold);
+  box-shadow:
+    0 0 0 3px rgb(201 148 56 / 0.35),
+    var(--shadow-paper);
+}
+</style>

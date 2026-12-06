@@ -4,7 +4,7 @@ import { defineStore } from "pinia";
 import { v4 as uuidv4 } from "uuid"; // Import uuid
 import { watch } from "vue";
 import { useChallengeApi } from "../composables/useChallengeApi"; // Import challenge API
-import { celebrateFirstTry } from "../utils/confetti";
+import { isStreakMilestone } from "../utils/studio";
 import type {
   AnyColor,
   ColorMode,
@@ -19,6 +19,7 @@ import type {
   ModeState,
   Preferences,
   RelativeModeState,
+  RoundEvent,
   Session,
 } from "../types/game";
 import type { SubmitAttemptPayload } from "../types/challenge";
@@ -57,6 +58,8 @@ export interface GameState {
   // Other state
   lives: number;
   attemptCount: number;
+  /** Latest round result for the UI to react to; see `RoundEvent`. */
+  lastRoundEvent: RoundEvent | null;
 
   gameModes: GameModeInfo[];
 }
@@ -134,6 +137,7 @@ export const useGameStore = defineStore("game", {
     // Other state
     lives: 5,
     attemptCount: 0,
+    lastRoundEvent: null,
 
     // Moved gameModes here for global access
     gameModes: [
@@ -217,6 +221,9 @@ export const useGameStore = defineStore("game", {
     // before it existed don't have it (useStorage doesn't merge defaults).
     matTone(state): MatTone {
       return state.preferences.matTone === "n5" ? "n5" : "n8";
+    },
+    soundMuted(state): boolean {
+      return state.preferences.soundMuted === true;
     },
 
     // Current game mode state accessors
@@ -478,13 +485,9 @@ export const useGameStore = defineStore("game", {
         this.history.push(completeRecord);
 
         // Update score and lives
+        const firstTry = wasSuccess && this.attemptCount === 1;
         if (wasSuccess) {
           this.score++;
-
-          // Only celebrate if this was the first attempt AND it was successful AND confetti is enabled
-          if (this.attemptCount === 1 && this.preferences.enableConfetti) {
-            celebrateFirstTry();
-          }
         } else {
           this.lives--;
         }
@@ -493,6 +496,18 @@ export const useGameStore = defineStore("game", {
         if (wasSuccess || this.lives === 0) {
           this.startNewRound();
         }
+
+        // Publish the result for the UI (sound, Aya, celebration). The
+        // streak getter counts finished rounds, so read it after the new
+        // round has started.
+        const streak = this.winningStreak;
+        this.lastRoundEvent = {
+          id: (this.lastRoundEvent?.id ?? 0) + 1,
+          kind: firstTry ? "firstTry" : wasSuccess ? "match" : "miss",
+          ...(wasSuccess && isStreakMilestone(streak)
+            ? { milestone: streak }
+            : {}),
+        };
 
         // If in a challenge, submit the attempt to the server
         // Ensure completeRecord is defined before submitting
@@ -614,6 +629,10 @@ export const useGameStore = defineStore("game", {
 
     updateMatTone(tone: MatTone): void {
       this.preferences.matTone = tone;
+    },
+
+    updateSoundMuted(muted: boolean): void {
+      this.preferences.soundMuted = muted;
     },
 
     updateDisplayName(newName: string): void {

@@ -54,6 +54,7 @@
 
 <script setup lang="ts">
 import { computed, ref, useId } from "vue";
+import { useStudioAudio } from "../../composables/useStudioAudio";
 
 export type SliderVariant =
   | "default"
@@ -150,7 +151,11 @@ const variantBackgroundClass = computed(() => {
   }
 });
 
+// A brush swish while the value moves (throttled to one per 95ms).
+const { playBrushThrottled } = useStudioAudio();
+
 const handleInput = (event: Event) => {
+  playBrushThrottled();
   emit("update:modelValue", (event.target as HTMLInputElement).value);
 };
 </script>

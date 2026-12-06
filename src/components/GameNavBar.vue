@@ -36,7 +36,7 @@ function startChallenge() {
 
 <template>
   <nav
-    class="flex w-full flex-wrap items-center justify-between gap-2"
+    class="flex w-full items-center justify-between gap-2"
     :aria-label="$t('studio.gameNav')"
   >
     <div class="flex items-center gap-2">
@@ -52,7 +52,8 @@ function startChallenge() {
         @click="startChallenge"
       >
         <ph-trophy :size="16" aria-hidden="true" />
-        {{ $t("challengeFriends") }}
+        <!-- Icon-only on phones so the nav stays one row in every locale -->
+        <span class="sr-only sm:not-sr-only">{{ $t("challengeFriends") }}</span>
       </BaseButton>
     </div>
 
@@ -60,7 +61,7 @@ function startChallenge() {
       <!-- Challenge mode indicator -->
       <span
         v-if="store.currentChallengeId && store.isServerAvailable"
-        class="rounded-lg bg-sage-soft px-2 py-1 text-xs font-bold text-sage-ink"
+        class="hidden rounded-lg bg-sage-soft px-2 py-1 text-xs font-bold text-sage-ink sm:inline"
       >
         {{ $t("challengeMode") }}
       </span>

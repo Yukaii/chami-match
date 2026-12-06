@@ -8,6 +8,7 @@ import "./style.css";
 import App from "./App.vue";
 import i18n from "./internationalization/index";
 import router from "./router";
+import { lockZoom } from "./utils/appFeel";
 
 const head = createHead();
 
@@ -33,6 +34,7 @@ app
 initializeStores();
 
 app.mount("#app");
+lockZoom();
 
 // addGtag() loads gtag.js and starts router tracking (including the current
 // page view). Wait for `load`, then for idle time where supported.
