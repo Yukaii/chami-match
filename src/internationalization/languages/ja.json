@@ -201,5 +201,53 @@
   "confirmRemoveChallengeNotFoundMessage": "チャレンジ「{name}」に参加者として見つかりませんでした。リストから削除しますか？",
   "confirm": "確認",
   "gameModeLabel": "モード",
-  "colorOption": "色の選択肢 {n}"
+  "colorOption": "色の選択肢 {n}",
+  "studio": {
+    "gameNav": "ゲームナビゲーション",
+    "partner": "アトリエの相棒",
+    "partnerRail": "アトリエの相棒と今回のパレット",
+    "toolsRail": "モード情報とアトリエ道具",
+    "sessionPalette": "今回のパレット",
+    "sessionEmpty": "このセッションで遊んだラウンドがここに並びます。",
+    "matched": "一致",
+    "missed": "ミス",
+    "lives": "残りライフ",
+    "livesStatus": "ライフ残り {n} / {max}",
+    "tools": "アトリエ道具",
+    "milestoneTitle": "アトリエの目標",
+    "milestoneText": "あと {n} 回連続で勝つと {m} 連勝達成！",
+    "shelf": "アトリエの棚",
+    "challengePitch": "6文字のコードを共有して、誰の連勝がいちばん安定しているか競おう！",
+    "modes": "ゲームモード",
+    "modeCounter": "モード {n} / {total}",
+    "prevMode": "前のモード",
+    "nextMode": "次のモード",
+    "livesCount": "ライフ {n}",
+    "recentSwatches": "最近の色見本",
+    "matchedCount": "一致した色見本",
+    "welcomeHint": "ヒント：とても淡い色を合わせるときは、台紙を N5 ミドルグレーに切り替えましょう。",
+    "matPreview": "ニュートラル台紙 · 色かぶりなし",
+    "matPreviewSub": "HSV / RGB / OKLAB 色空間に対応",
+    "mat": {
+      "label": "ニュートラル台紙",
+      "toneGroup": "台紙のグレー",
+      "n8": "N8 ライト",
+      "n3": "N3 ダーク",
+      "n5": "N5 ミドル",
+      "setting": "色見台紙",
+      "illusionZone": "錯視ゾーン：周りの色もパズルの一部です"
+    },
+    "aya": {
+      "name": "彩芽 · 日和アトリエ",
+      "welcome": "アトリエへおかえり！今日はどの練習から始める？",
+      "thinking": "うーん……目標の色見本と明るさを比べてみて！",
+      "tips": {
+        "standard": "まず色相を合わせて、それから明るさを調整しよう！",
+        "contextual": "周りの色に惑わされないで。真ん中だけを見て。",
+        "relative": "目を細めて、色相ではなく明るさを比べよう。",
+        "image": "円で囲まれた場所をよく見て、同じ色見本を選ぼう。",
+        "recall": "よく見て覚えよう：まず色相、次に明るさ。"
+      }
+    }
+  }
 }

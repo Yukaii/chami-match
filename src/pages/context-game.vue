@@ -3,7 +3,6 @@ import { computed, onMounted, reactive, ref, watch } from "vue";
 import { useGameStore } from "../stores/game";
 import type { AnyColor, HSVColor } from "../types/game";
 import { asHSV } from "../utils/colorTypes";
-import GameNavBar from "../components/GameNavBar.vue";
 
 const store = useGameStore();
 // Use computed for proper reactivity with the store
@@ -98,32 +97,27 @@ const hasColorOptions = computed(() => {
 </script>
 
 <template>
-  <div class="flex size-full flex-col justify-between p-2 pb-4">
-    <div class="flex flex-col gap-3">
-      <!-- Navigation bar separate from game toolbar -->
-      <GameNavBar @start-over="resetSelection" />
+  <StudioWorkbench @start-over="resetSelection">
+    <p class="text-center text-sm text-ink-soft">
+      {{ $t("gameModes.contextual.instructions") }}
+    </p>
 
-      <!-- Regular game toolbar with all stats -->
-      <Toolbar />
-      <HealthBar />
-    </div>
-
-    <div class="flex h-full flex-col items-center gap-6">
-      <!-- Game instructions -->
-      <div class="text-center">
-        <p>{{ $t("gameModes.contextual.instructions") }}</p>
-      </div>
-
-      <div class="flex-1">
-        <!-- Context Color Grid -->
-        <div class="mx-auto grid grid-cols-3 gap-1 overflow-hidden rounded-lg">
+    <!-- The distracting surround is part of the puzzle, so it lives inside
+         the mat with an explicit caption. The options sit on plain mat. -->
+    <NeutralViewingMat :caption="$t('studio.mat.illusionZone')">
+      <div class="flex justify-center">
+        <div
+          class="grid grid-cols-3 gap-1 overflow-hidden rounded-[10px]"
+          role="img"
+          :aria-label="$t('gameModes.contextual.instructions')"
+        >
           <template v-for="(row, rowIndex) in gridStructure" :key="rowIndex">
             <template
               v-for="(cell, cellIndex) in row"
               :key="`${rowIndex}-${cellIndex}`"
             >
               <div
-                class="size-16"
+                class="size-16 lg:size-20"
                 :class="{ 'border-2 border-white': cell === 'target' }"
                 :style="`background-color: hsl(${cell === 'target' ? store.randomColor?.h || 0 : surroundingColor.h},
                   ${cell === 'target' ? store.randomColor?.s || 0 : surroundingColor.s}%,
@@ -134,33 +128,35 @@ const hasColorOptions = computed(() => {
         </div>
       </div>
 
-      <!-- Color selection options with debug info -->
-      <div v-if="!hasColorOptions" class="text-sm text-red-500">
-        No color options available. Please try starting a new game.
-      </div>
+      <div class="mt-6">
+        <h2 class="mb-3 flex justify-center">
+          <span class="mat-pill">{{
+            $t("gameModes.contextual.selectPrompt")
+          }}</span>
+        </h2>
 
-      <!-- Color selection options -->
-      <div class="relative mt-4 flex size-full flex-col">
-        <h3 class="mb-2 text-center text-lg font-bold">
-          {{ $t("gameModes.contextual.selectPrompt") }}
-        </h3>
-        <div class="grid min-h-20 flex-1 grid-cols-3 gap-3">
+        <p v-if="!hasColorOptions" class="flex justify-center">
+          <span class="mat-pill">
+            No color options available. Please try starting a new game.
+          </span>
+        </p>
+
+        <div
+          class="mx-auto grid max-w-md grid-cols-3 gap-3 lg:max-w-lg lg:gap-4"
+        >
           <button
             v-for="(color, index) in store.colorOptions || []"
             :key="index"
-            class="size-full rounded-lg transition-transform hover:scale-105"
-            :class="{
-              'border-2 border-transparent hover:border-white':
-                selectedColorIndex !== index,
-              'border-4 border-white ring-2 ring-offset-2':
-                selectedColorIndex === index,
-            }"
+            type="button"
+            class="mat-option h-16 w-full rounded-[10px] border border-black/12 lg:h-20"
+            :class="{ 'is-selected': selectedColorIndex === index }"
             :style="`background-color: hsl(${color?.h || 0}, ${color?.s || 0}%, ${color?.v || 0}%)`"
             :aria-label="$t('colorOption', { n: index + 1 })"
+            :aria-pressed="selectedColorIndex === index"
             @click="color && selectColor(color, index)"
           />
         </div>
       </div>
-    </div>
-  </div>
+    </NeutralViewingMat>
+  </StudioWorkbench>
 </template>

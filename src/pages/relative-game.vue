@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted } from "vue";
 import { useGameStore } from "../stores/game";
-import GameNavBar from "../components/GameNavBar.vue";
 import BaseButton from "../components/base/BaseButton.vue";
 import BaseSlider from "../components/base/BaseSlider.vue";
 
@@ -35,42 +34,36 @@ function submit() {
 </script>
 
 <template>
-  <div class="flex size-full flex-col justify-between p-2 pb-4">
-    <div class="flex flex-col gap-3">
-      <!-- Navigation bar -->
-      <GameNavBar />
+  <StudioWorkbench>
+    <template v-if="store.relativeColors?.color1">
+      <p class="text-center text-sm text-ink-soft">
+        {{ $t("gameModes.relative.instructions") }}
+      </p>
 
-      <!-- Regular game toolbar with all stats -->
-      <Toolbar />
-      <HealthBar />
-    </div>
+      <!-- Two chips on the neutral mat -->
+      <NeutralViewingMat>
+        <div class="flex w-full justify-center gap-8 lg:gap-12">
+          <div
+            class="size-32 rounded-[10px] border-2 border-white shadow-lg lg:size-44"
+            :style="`background-color: hsl(${store.relativeColors.color1.h}, ${store.relativeColors.color1.s}%, ${store.relativeColors.color1.v}%)`"
+          ></div>
+          <div
+            class="size-32 rounded-[10px] border-2 border-white shadow-lg lg:size-44"
+            :style="`background-color: hsl(${store.relativeColors.color2.h}, ${store.relativeColors.color2.s}%, ${store.relativeColors.color2.v}%)`"
+          ></div>
+        </div>
+      </NeutralViewingMat>
+    </template>
 
-    <div
-      class="flex flex-col items-center gap-6"
-      v-if="store.relativeColors?.color1"
-    >
-      <!-- Game instructions -->
-      <div class="text-center">
-        <p>{{ $t("gameModes.relative.instructions") }}</p>
-      </div>
-
-      <!-- Two color boxes side by side -->
-      <div class="flex w-full justify-center gap-8">
-        <div
-          class="size-32 rounded-lg border-2 border-white shadow-lg"
-          :style="`background-color: hsl(${store.relativeColors.color1.h}, ${store.relativeColors.color1.s}%, ${store.relativeColors.color1.v}%)`"
-        ></div>
-        <div
-          class="size-32 rounded-lg border-2 border-white shadow-lg"
-          :style="`background-color: hsl(${store.relativeColors.color2.h}, ${store.relativeColors.color2.s}%, ${store.relativeColors.color2.v}%)`"
-        ></div>
-      </div>
-
-      <!-- Value difference control -->
-      <div class="w-full max-w-md">
-        <label class="mb-2 block text-center font-bold">{{
-          $t("gameModes.relative.valueDifference")
-        }}</label>
+    <!-- Value difference control + submit -->
+    <div class="paper-card flex flex-col gap-3 px-3 pt-3 pb-3 lg:px-5 lg:py-4">
+      <template v-if="store.relativeColors?.color1">
+        <p
+          class="text-center font-display font-bold lg:text-left"
+          aria-hidden="true"
+        >
+          {{ $t("gameModes.relative.valueDifference") }}
+        </p>
         <BaseSlider
           v-model="valueDifference"
           :aria-label="$t('gameModes.relative.valueDifference')"
@@ -78,19 +71,18 @@ function submit() {
           :max="100"
           variant="default"
         />
-      </div>
-    </div>
+      </template>
 
-    <!-- Submit Button -->
-    <BaseButton
-      variant="primary"
-      is3d
-      fullWidth
-      class="mt-6"
-      @click="submit"
-      :disabled="!store.relativeColors?.color1"
-    >
-      {{ $t("submit") }}
-    </BaseButton>
-  </div>
+      <BaseButton
+        variant="primary"
+        size="lg"
+        full-width
+        class-name="lg:ml-auto lg:w-auto lg:min-w-60"
+        :disabled="!store.relativeColors?.color1"
+        @click="submit"
+      >
+        {{ $t("submit") }}
+      </BaseButton>
+    </div>
+  </StudioWorkbench>
 </template>
