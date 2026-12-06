@@ -109,7 +109,15 @@ const gradient = (stops: RGB[]) =>
 const steps = (from: number, to: number, n = 6) =>
   Array.from({ length: n }, (_, i) => from + ((to - from) * i) / (n - 1));
 
-const tracks = computed(() => {
+// Live tracks reveal the mixed color (e.g. the V track ends at the current
+// hue + saturation), so they're only allowed when "Realtime preview" is on
+// and the guess swatch shows the mix anyway. Otherwise BaseSlider falls back
+// to its static per-channel gradients.
+type Tracks = Partial<
+  Record<"s" | "v" | "r" | "g" | "b" | "L" | "a" | "bLab", string>
+>;
+const tracks = computed((): Tracks => {
+  if (!realtimePreview.value) return {};
   const [c1, c2, c3] = colorValues.value.map((n) =>
     Number.isFinite(n) ? n : 0,
   );
