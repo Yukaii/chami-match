@@ -399,7 +399,7 @@ watch([imageWrapperRef, imageElement], ([newWrapper, newImage]) => {
 
     <!-- The photo is matted on the neutral board like a gallery print,
          with the option chips along the mat's bottom edge. -->
-    <NeutralViewingMat fill>
+    <NeutralViewingMat fill class="[--stage-min:270px]">
       <div class="flex h-full flex-col">
         <div ref="imageContainerRef" class="image-container relative">
           <!-- Loading spinner -->

@@ -43,7 +43,7 @@ function setTone(tone: MatTone) {
 <template>
   <section
     class="neutral-mat relative rounded-[18px] border-2 px-5 pt-4 pb-5 max-lg:short:pt-3 max-lg:short:pb-4 lg:px-7 lg:pt-4 lg:pb-5"
-    :class="{ 'flex min-h-0 flex-1 flex-col': fill }"
+    :class="{ 'flex flex-1 flex-col': fill }"
     :data-mat-tone="store.matTone"
     :aria-label="label ?? $t('studio.mat.label')"
   >
@@ -109,11 +109,12 @@ function setTone(tone: MatTone) {
 
 /* A size container gets no height from its content, only from flex-grow.
    The floor keeps swatches judgeable on tiny screens (the workbench
-   scrolls instead). */
+   scrolls instead). A page whose stage content has a larger minimum sets
+   `--stage-min` on the mat so it never spills past the border. */
 .mat-stage {
   container-type: size;
   flex: 1 1 0;
-  min-height: 150px;
+  min-height: var(--stage-min, 150px);
 }
 
 /* Focus rings inside the mat stay achromatic too. */
