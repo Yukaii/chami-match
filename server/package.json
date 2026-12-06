@@ -4,7 +4,7 @@
   "type": "module",
   "module": "index.ts",
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "wrangler dev --config wrangler.toml",
     "test": "bun test",
     "typecheck": "tsc --noEmit"
   },

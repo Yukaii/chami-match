@@ -17,6 +17,16 @@ const mode = computed(() => store.mode);
 const colorSpace = computed(() => store.colorSpace);
 const realtimePreview = computed(() => store.realtimePreview);
 
+// Make sure a standard round exists before the first render. On a cold load
+// (refresh or a direct link to /game) initStore() is still awaiting the
+// server health check and hasn't created a game mode yet, so ColorBlock would
+// get an undefined color. Entering from the welcome screen or a challenge
+// already did this, and is left untouched.
+if (store.gameType !== "standard" || !store.currentGameMode) {
+  store.updateGameType("standard");
+  store.startOver();
+}
+
 onMounted(() => {
   // start a new round if current round is zero
   if (store.currentRound === 0) {

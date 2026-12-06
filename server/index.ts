@@ -371,6 +371,9 @@ app.post(
 app.get("/api/challenges/:id/leaderboard", async (c) => {
   // Make handler async
   const challengeId = c.req.param("id");
+  // Optional: the caller's own participantId, so we can flag their row
+  // without exposing anyone's id in the response.
+  const viewerParticipantId = c.req.query("participantId");
   const challenge = await getStore().getChallengeById(challengeId); // Use getStore() // Await the result
 
   if (!challenge) {
@@ -403,7 +406,9 @@ app.get("/api/challenges/:id/leaderboard", async (c) => {
         winningStreak: bestAttempt ? bestAttempt.winningStreak : 0, // Changed from score
         // Use timestamp of best streak submission, or 0 if no submission.
         submittedAt: bestAttempt ? bestAttempt.submittedAt : 0,
-        // Add userId if needed: userId: participant.userId
+        isCurrentUser:
+          viewerParticipantId !== undefined &&
+          participant.id === viewerParticipantId,
       };
     },
   );

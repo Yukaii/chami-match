@@ -170,16 +170,12 @@ import { useChallengeApi } from "../composables/useChallengeApi";
 import { useGameStore } from "../stores/game";
 import type {
   JoinChallengePayload,
-  PublicParticipant,
+  JoinChallengeResponse,
 } from "../types/challenge";
-import type { GameType } from "../types/game";
+import type { GameType, JoinedChallenge } from "../types/game";
 import Modal from "./Modal.vue";
 import BaseButton from "./base/BaseButton.vue";
 import BaseInput from "./base/BaseInput.vue";
-
-// The server strips `id` from participants (see PublicParticipant), but this
-// code still reads it; at runtime it is undefined.
-type ParticipantWithId = PublicParticipant & { id?: string };
 
 // Shape of errors this component probes in `rejoinChallenge`.
 type MaybeHttpError = { response?: { status?: number }; message?: unknown };
@@ -189,72 +185,30 @@ const store = useGameStore();
 const router = useRouter();
 const route = useRoute(); // Keep route if needed for URL params within the modal logic
 
-// Computed property to get the current time as a Date object
-const now = computed(() => new Date());
+// Expiry timestamps from the server are Unix milliseconds. Older stored
+// entries may hold an ISO string. Returns null when unknown/unparseable.
+function expiryMs(expiresAt: number | string | undefined): number | null {
+  if (expiresAt === undefined) return null;
+  const ms =
+    typeof expiresAt === "string" ? Date.parse(expiresAt) : Number(expiresAt);
+  return Number.isNaN(ms) ? null : ms;
+}
 
-// Computed property for active challenges
-const activeChallenges = computed(() => {
-  return store.joinedChallenges.filter((challenge) => {
-    if (!challenge.expiresAt) return true; // Assume active if no expiry date
-    try {
-      // Attempt to parse expiresAt, assuming it might be ISO string or timestamp number
-      const expiryTimestamp =
-        typeof challenge.expiresAt === "string"
-          ? Date.parse(challenge.expiresAt)
-          : Number(challenge.expiresAt) * 1000; // Assume seconds timestamp if number
+const isExpired = (challenge: JoinedChallenge): boolean => {
+  const ms = expiryMs(challenge.expiresAt);
+  return ms !== null && ms <= Date.now();
+};
 
-      if (Number.isNaN(expiryTimestamp)) {
-        console.error(
-          "Invalid date format for expiresAt:",
-          challenge.expiresAt,
-        );
-        return true; // Treat as active if parsing fails
-      }
-      return expiryTimestamp > now.value.getTime();
-    } catch (e) {
-      console.error(
-        "Error processing challenge expiry date:",
-        challenge.expiresAt,
-        e,
-      );
-      return true; // Treat as active on error
-    }
-  });
-});
+const activeChallenges = computed(() =>
+  store.joinedChallenges.filter((challenge) => !isExpired(challenge)),
+);
 
-// Computed property for expired or unavailable challenges
-const expiredChallenges = computed(() => {
-  return store.joinedChallenges.filter((challenge) => {
-    if (!challenge.expiresAt) return false; // Not expired if no expiry date
-    try {
-      // Attempt to parse expiresAt, assuming it might be ISO string or timestamp number
-      const expiryTimestamp =
-        typeof challenge.expiresAt === "string"
-          ? Date.parse(challenge.expiresAt)
-          : Number(challenge.expiresAt) * 1000; // Assume seconds timestamp if number
-
-      if (Number.isNaN(expiryTimestamp)) {
-        console.error(
-          "Invalid date format for expiresAt:",
-          challenge.expiresAt,
-        );
-        return false; // Treat as not expired if parsing fails
-      }
-      return expiryTimestamp <= now.value.getTime();
-    } catch (e) {
-      console.error(
-        "Error processing challenge expiry date:",
-        challenge.expiresAt,
-        e,
-      );
-      return false; // Treat as not expired on error
-    }
-  });
-});
+const expiredChallenges = computed(() =>
+  store.joinedChallenges.filter((challenge) => isExpired(challenge)),
+);
 
 const {
   joinChallenge,
-  getChallengeById,
   isLoading: isApiLoading,
   error: apiError,
 } = useChallengeApi();
@@ -295,6 +249,42 @@ const cancelRemoveChallenge = () => {
 
 // --- Logic moved from WelcomeScreen ---
 
+// Store the challenge context, start a fresh session and open the game.
+// `challenge.participantId` is the only place the server exposes our id
+// (the participants list is sanitized), and attempts can't be submitted
+// without it.
+function enterChallenge(challenge: JoinChallengeResponse) {
+  const stored = store.joinedChallenges.find((c) => c.id === challenge.id);
+  if (stored) {
+    stored.participantId = challenge.participantId;
+    stored.expiresAt = challenge.expiresAt;
+    stored.gameMode ??= challenge.gameMode;
+  } else {
+    store.joinedChallenges.push({
+      id: challenge.id,
+      name: challenge.name,
+      accessCode: challenge.accessCode,
+      participantId: challenge.participantId,
+      expiresAt: challenge.expiresAt,
+      gameMode: challenge.gameMode,
+    });
+  }
+
+  // The server stores whatever game type the creator's client sent.
+  store.updateGameType(challenge.settings.gameType as GameType);
+  const gameModeRoute =
+    store.gameModes.find((mode) => mode.type === challenge.settings.gameType)
+      ?.route || "/game";
+
+  // startOver() clears the challenge context, so set it afterwards.
+  store.startOver();
+  store.currentChallengeId = challenge.id;
+  store.currentParticipantId = challenge.participantId;
+
+  onClose();
+  router.push(gameModeRoute);
+}
+
 const handleJoinChallenge = async () => {
   apiError.value = null; // Clear previous errors
   if (!accessCode.value || accessCode.value.length !== 6) {
@@ -308,147 +298,36 @@ const handleJoinChallenge = async () => {
     accessCode: accessCode.value.toUpperCase(), // Ensure uppercase
     deviceId: store.deviceId,
     displayName: store.preferences.displayName || "Player", // Use stored name
-    // userId: store.userId, // Add if user auth exists
   };
 
   try {
-    console.log("Joining challenge with payload:", payload);
-    const challenge = await joinChallenge(payload);
-    console.log("Joined challenge:", challenge);
-
-    // Find the participant record for the current device
-    const myParticipant: ParticipantWithId | undefined =
-      challenge.participants.find((p) => p.deviceId === store.deviceId);
-
-    if (!myParticipant) {
-      console.error(
-        "Could not find own participant record after joining challenge.",
-      );
-      apiError.value =
-        $t("error.joinVerificationFailed") ||
-        "Error: Could not verify participation after joining.";
-      return;
-    }
-
-    // Store challenge context in Pinia
-    store.currentChallengeId = challenge.id;
-    store.currentParticipantId = myParticipant.id as string | null;
-
-    // Add to list of joined challenges (avoid duplicates), including expiration and gameMode
-    if (!store.joinedChallenges.some((c) => c.id === challenge.id)) {
-      store.joinedChallenges.push({
-        id: challenge.id,
-        name: challenge.name,
-        accessCode: challenge.accessCode,
-        expiresAt: challenge.expiresAt, // Store the expiration time
-        gameMode: challenge.gameMode, // Store the game mode
-      });
-    } else {
-      // If challenge already exists, ensure gameMode is updated (in case it was missing before)
-      const existingChallengeIndex = store.joinedChallenges.findIndex(
-        (c) => c.id === challenge.id,
-      );
-      if (
-        existingChallengeIndex !== -1 &&
-        !store.joinedChallenges[existingChallengeIndex].gameMode
-      ) {
-        store.joinedChallenges[existingChallengeIndex].gameMode =
-          challenge.gameMode;
-      }
-    }
-
-    // Set the game type based on the challenge settings
-    // The server stores whatever game type the creator's client sent.
-    store.updateGameType(challenge.settings.gameType as GameType);
-
-    // Find the route for the challenge's game type using store.gameModes
-    const gameModeRoute =
-      store.gameModes.find((mode) => mode.type === challenge.settings.gameType)
-        ?.route || "/game"; // Default to standard game
-
-    // Start a new game session for the challenge
-    store.startOver(); // This resets score/round and sets challenge IDs to null, need to re-set them
-
-    // Re-set challenge context after startOver clears it
-    store.currentChallengeId = challenge.id;
-    store.currentParticipantId = myParticipant.id as string | null;
-
-    // Close the popup and navigate
-    onClose();
-    router.push(gameModeRoute);
+    enterChallenge(await joinChallenge(payload));
   } catch (err) {
-    // apiError should be set by the composable, but log the error just in case
     console.error("Failed to join challenge:", err, apiError.value);
-    // Ensure apiError has a fallback message if the composable didn't set one
     if (!apiError.value) {
       apiError.value = $t("error.joinFailed") || "Error joining challenge";
     }
   }
 };
 
+// Rejoining goes through the join endpoint: it is idempotent per deviceId
+// (returns our existing participant) and returns our participantId, which
+// also repairs entries saved by older versions without one.
 const rejoinChallenge = async (challengeId: string) => {
   apiError.value = null; // Clear previous errors
+  const stored = store.joinedChallenges.find((c) => c.id === challengeId);
+  if (!stored?.accessCode) {
+    challengeToRemoveId.value = challengeId;
+    return;
+  }
   try {
-    console.log("Rejoining challenge:", challengeId);
-    const challenge = await getChallengeById(challengeId); // Fetch challenge details
-    console.log("Fetched challenge details:", challenge);
-
-    // Find the participant record for the current device
-    const myParticipant: ParticipantWithId | undefined =
-      challenge.participants.find((p) => p.deviceId === store.deviceId);
-
-    if (!myParticipant) {
-      console.error(
-        "Could not find own participant record in challenge:",
-        challengeId,
-      );
-      // Set the specific error message
-      apiError.value =
-        $t("error.rejoinParticipantNotFound") ||
-        "Error: You don't seem to be a participant in this challenge anymore.";
-
-      // Ask user for confirmation before removing
-      const challengeToRemove = store.joinedChallenges.find(
-        (c) => c.id === challengeId,
-      );
-      const challengeName = challengeToRemove
-        ? challengeToRemove.name
-        : "this challenge";
-      const confirmMessage =
-        $t("confirmRemoveChallengeNotFound", { name: challengeName }) ||
-        `You were not found in "${challengeName}". Remove it from your list?`;
-
-      if (window.confirm(confirmMessage)) {
-        store.joinedChallenges = store.joinedChallenges.filter(
-          (c) => c.id !== challengeId,
-        );
-      }
-      return; // Prevent further execution after handling the error
-    }
-
-    // Store challenge context in Pinia
-    store.currentChallengeId = challenge.id;
-    store.currentParticipantId = myParticipant.id as string | null;
-
-    // Set the game type based on the challenge settings
-    // The server stores whatever game type the creator's client sent.
-    store.updateGameType(challenge.settings.gameType as GameType);
-
-    // Find the route for the challenge's game type using store.gameModes
-    const gameModeRoute =
-      store.gameModes.find((mode) => mode.type === challenge.settings.gameType)
-        ?.route || "/game"; // Default to standard game
-
-    // Start a new game session for the challenge
-    store.startOver(); // This resets score/round and sets challenge IDs to null, need to re-set them
-
-    // Re-set challenge context after startOver clears it
-    store.currentChallengeId = challenge.id;
-    store.currentParticipantId = myParticipant.id as string | null;
-
-    // Close the popup and navigate
-    onClose();
-    router.push(gameModeRoute);
+    enterChallenge(
+      await joinChallenge({
+        accessCode: stored.accessCode,
+        deviceId: store.deviceId,
+        displayName: store.preferences.displayName || "Player",
+      }),
+    );
   } catch (err) {
     // Log the raw error first
     // Log the raw error first

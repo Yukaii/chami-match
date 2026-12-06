@@ -182,6 +182,34 @@ describe("Challenge API", () => {
       expect(createRes.status).toBe(201); // Ensure creation was successful
     });
 
+    // The client's "rejoin" re-posts to /join and relies on this to get back
+    // its own participantId (the participants list is sanitized).
+    it("returns the same participantId when the same device joins again", async () => {
+      const join = async (displayName: string) => {
+        const res = await app.request(
+          new Request("http://localhost/api/challenges/join", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              accessCode: createdChallenge.accessCode,
+              deviceId: "rejoin-device",
+              displayName,
+            }),
+          }),
+        );
+        expect(res.status).toBe(200);
+        return (await res.json()) as {
+          participantId: string;
+          participants: unknown[];
+        };
+      };
+      const first = await join("Rejoiner");
+      const second = await join("Rejoiner Renamed");
+      expect(typeof first.participantId).toBe("string");
+      expect(second.participantId).toBe(first.participantId);
+      expect(second.participants.length).toBe(first.participants.length);
+    });
+
     it("should allow a new participant to join successfully", async () => {
       const joinPayload: JoinChallengePayload = {
         accessCode: createdChallenge.accessCode,
@@ -726,6 +754,33 @@ describe("Challenge API", () => {
         // expect(entry2.participantId).toBe(joiner1.id); // Removed participantId check
         expect(entry2.winningStreak).toBe(150); // Changed from score
         expect(entry2.displayName).toBe("Joiner One");
+      }
+    });
+
+    it("flags only the caller's row when participantId is passed", async () => {
+      const res = await app.request(
+        new Request(
+          `http://localhost/api/challenges/${createdChallenge.id}/leaderboard?participantId=${creator.id}`,
+        ),
+      );
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as LeaderboardResponse;
+      const mine = body.leaderboard.filter((e) => e.isCurrentUser);
+      expect(mine.length).toBe(1);
+      expect(mine[0]?.displayName).toBe("Tester");
+      // The flag must not leak anyone's id.
+      expect(JSON.stringify(body)).not.toContain(creator.id);
+    });
+
+    it("flags no row without (or with an unknown) participantId", async () => {
+      for (const query of ["", "?participantId=not-a-participant"]) {
+        const res = await app.request(
+          new Request(
+            `http://localhost/api/challenges/${createdChallenge.id}/leaderboard${query}`,
+          ),
+        );
+        const body = (await res.json()) as LeaderboardResponse;
+        expect(body.leaderboard.some((e) => e.isCurrentUser)).toBe(false);
       }
     });
 

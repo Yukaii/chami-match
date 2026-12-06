@@ -340,7 +340,7 @@ const settings = reactive<{
   colorSpace: store.colorSpace,
   maxTries: store.maxLife,
   realtimePreview: store.realtimePreview,
-  enableConfetti: store.preferences.enableConfetti || true,
+  enableConfetti: store.preferences.enableConfetti ?? true,
   recallTimeout: store.recallTimeout,
   displayName: store.preferences.displayName || "Player",
   serverUrl: store.challengeServerUrl, // Add server URL
