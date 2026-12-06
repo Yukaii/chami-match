@@ -210,6 +210,41 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    /* App feel: no rubber-band bounce or pull-to-refresh. */
+    overscroll-behavior: none;
+  }
+
+  /* App feel on touch screens. Pinch and double-tap zoom are off: a
+     touch-action on the root limits every descendant to panning (Chrome,
+     Android), and src/utils/appFeel.ts blocks Safari's pinch gestures. The
+     viewport meta is left alone on purpose (see appFeel.ts). */
+  html {
+    touch-action: pan-x pan-y;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  input,
+  textarea,
+  select,
+  [contenteditable] {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  /* iOS zooms into any focused field under 16px; keep fields at 16px on
+     touch screens so tapping one never rescales the app. */
+  @media (pointer: coarse) {
+    input:not([type="range"]),
+    textarea,
+    select {
+      font-size: max(16px, 1em);
+    }
   }
 
   body {
