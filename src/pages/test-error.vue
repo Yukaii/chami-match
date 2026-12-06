@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { ref } from "vue";
 import TestErrorComponent from "../components/TestErrorComponent.vue";
 
@@ -24,7 +24,8 @@ const triggerAsyncError = async () => {
   try {
     await asyncOperation();
   } catch (error) {
-    throw new Error(`Caught and rethrown: ${error.message}`);
+    // asyncOperation only ever rejects with an Error.
+    throw new Error(`Caught and rethrown: ${(error as Error).message}`);
   }
 };
 </script>

@@ -1,8 +1,8 @@
-<script setup>
+<script setup lang="ts">
 import { onMounted, ref } from "vue";
 
 const shouldError = ref(false);
-const errorType = ref("render");
+const errorType = ref<"render" | "method" | "computed" | "lifecycle">("render");
 
 // This will cause an error during rendering if shouldError is true
 const triggerRenderError = () => {
@@ -84,6 +84,7 @@ onMounted(() => {
 
       <!-- This will cause a render error if shouldError is true -->
       <div v-if="shouldError">
+        <!-- @vue-expect-error intentionally undefined to trigger a render error -->
         {{ nonExistentVariable.property }}
       </div>
 

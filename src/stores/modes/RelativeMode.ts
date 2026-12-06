@@ -1,13 +1,19 @@
 import { reactive } from "vue";
+import type {
+  GameModeOptions,
+  HSVColor,
+  ModeHistoryRecord,
+  RelativeModeState,
+} from "../../types/game";
 import { BaseMode } from "./BaseMode";
 
-export class RelativeMode extends BaseMode {
-  constructor(options = {}) {
+export class RelativeMode extends BaseMode<RelativeModeState> {
+  constructor(options: GameModeOptions = {}) {
     super(options);
     this.type = "relative";
   }
 
-  initState() {
+  override initState(): RelativeModeState {
     const colors = this.generateRelativeValueColors();
     return {
       relativeColors: reactive({
@@ -19,7 +25,7 @@ export class RelativeMode extends BaseMode {
     };
   }
 
-  generateRandomColor() {
+  generateRandomColor(): HSVColor {
     const mode = this.options.colorMode || "Color";
     switch (mode) {
       case "B/W": {
@@ -40,7 +46,7 @@ export class RelativeMode extends BaseMode {
     }
   }
 
-  generateRelativeValueColors() {
+  generateRelativeValueColors(): RelativeModeState["relativeColors"] {
     // First generate a base color
     const baseColor = this.generateRandomColor();
 
@@ -64,35 +70,42 @@ export class RelativeMode extends BaseMode {
     };
   }
 
-  startRound() {
+  override startRound(): void | Promise<void> {
     const newColors = this.generateRelativeValueColors();
-    this.state.relativeColors.color1 = newColors.color1;
-    this.state.relativeColors.color2 = newColors.color2;
-    this.state.relativeColors.valueDifference = newColors.valueDifference;
+    const state = this.state!;
+    state.relativeColors.color1 = newColors.color1;
+    state.relativeColors.color2 = newColors.color2;
+    state.relativeColors.valueDifference = newColors.valueDifference;
     this.resetUserInput();
   }
 
-  resetUserInput() {
-    this.state.userValueDifference = 0; // Fixed: no .value needed
+  override resetUserInput(): void {
+    this.state!.userValueDifference = 0; // Fixed: no .value needed
   }
 
-  updateUserValueDifference(value) {
-    this.state.userValueDifference = value; // Fixed: no .value needed
+  override updateUserValueDifference(value: number): void {
+    this.state!.userValueDifference = value; // Fixed: no .value needed
   }
 
-  checkGuess() {
+  override checkGuess(): boolean {
     const precision = this.options.precision || 10;
-    const guessedDifference = this.state.userValueDifference; // Fixed: no .value needed
-    const actualDifference = this.state.relativeColors.valueDifference;
+    const state = this.state!;
+    const guessedDifference = state.userValueDifference; // Fixed: no .value needed
+    const actualDifference = state.relativeColors.valueDifference;
 
     return Math.abs(guessedDifference - actualDifference) <= precision;
   }
 
-  createHistoryRecord(wasSuccess, round, sessionId) {
+  override createHistoryRecord(
+    wasSuccess: boolean,
+    round: number,
+    sessionId: string,
+  ): ModeHistoryRecord {
+    const state = this.state!;
     return {
       type: "difference",
-      guessedDifference: this.state.userValueDifference,
-      actualDifference: this.state.relativeColors.valueDifference,
+      guessedDifference: state.userValueDifference,
+      actualDifference: state.relativeColors.valueDifference,
     };
   }
 }

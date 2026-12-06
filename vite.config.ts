@@ -5,9 +5,11 @@ import AutoImport from "unplugin-auto-import/vite";
 import Components from "unplugin-vue-components/vite";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { VueRouterAutoImports } from "vue-router/unplugin";
+import VueRouter from "vue-router/vite";
 
-// https://vitejs.dev/config/
-export default defineConfig({
+// https://vite.dev/config/
+export default defineConfig(({ mode }) => ({
   build: {
     rolldownOptions: {
       output: {
@@ -17,21 +19,28 @@ export default defineConfig({
     },
   },
   plugins: [
+    // File-based routing from src/pages. Must run before vue().
+    VueRouter({
+      dts: "src/typed-router.d.ts",
+      // Keep today's behavior (/Game == /game) when the default flips.
+      caseSensitive: false,
+      // Dev-only error-boundary playground.
+      exclude: mode === "production" ? ["src/pages/test-error.vue"] : [],
+    }),
     vue(),
     tailwindcss(),
     AutoImport({
+      dts: "src/auto-imports.d.ts",
       imports: [
         "vue",
+        VueRouterAutoImports,
         {
-          "@vueuse/core": [
-            // named imports
-            "createGlobalState",
-          ],
+          "@vueuse/core": ["createGlobalState"],
         },
         unheadVueComposablesImports,
       ],
     }),
-    Components(),
+    Components({ dts: "src/components.d.ts" }),
     VitePWA({
       registerType: "autoUpdate",
       workbox: {
@@ -43,19 +52,7 @@ export default defineConfig({
         description:
           "Use sliders to guess the color and improve your color recognition skills.",
         theme_color: "#222222",
-        // icons: [
-        //   {
-        //     src: 'pwa-192x192.png',
-        //     sizes: '192x192',
-        //     type: 'image/png'
-        //   },
-        //   {
-        //     src: 'pwa-512x512.png',
-        //     sizes: '512x512',
-        //     type: 'image/png'
-        //   },
-        // ]
       },
     }),
   ],
-});
+}));

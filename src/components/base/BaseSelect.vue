@@ -13,7 +13,9 @@
         :value="modelValue"
         :disabled="disabled"
         :class="selectClasses"
-        @change="$emit('update:modelValue', $event.target.value)"
+        @change="
+          $emit('update:modelValue', ($event.target as HTMLSelectElement).value)
+        "
         @blur="$emit('blur', $event)"
         @focus="$emit('focus', $event)"
       >
@@ -52,67 +54,45 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from "vue";
 import { cn } from "../../utils";
 
-const props = defineProps({
-  modelValue: {
-    type: [String, Number, Boolean, Object],
-    default: "",
+export type SelectVariant = "default" | "success" | "error" | "flat";
+export type SelectSize = "xs" | "sm" | "md" | "lg";
+
+const props = withDefaults(
+  defineProps<{
+    modelValue?: string | number | boolean | object | null;
+    id?: string;
+    label?: string;
+    placeholder?: string;
+    disabled?: boolean;
+    variant?: SelectVariant;
+    size?: SelectSize;
+    helper?: string;
+    error?: string;
+    is3d?: boolean;
+    fullWidth?: boolean;
+    className?: string;
+    overrideStyles?: boolean;
+  }>(),
+  {
+    modelValue: "",
+    id: () => `select-${Math.random().toString(36).substring(2, 9)}`,
+    label: "",
+    placeholder: "",
+    disabled: false,
+    variant: "default",
+    size: "md",
+    helper: "",
+    error: "",
+    is3d: false,
+    fullWidth: true,
+    className: "",
+    overrideStyles: false,
   },
-  id: {
-    type: String,
-    default: () => `select-${Math.random().toString(36).substring(2, 9)}`,
-  },
-  label: {
-    type: String,
-    default: "",
-  },
-  placeholder: {
-    type: String,
-    default: "",
-  },
-  disabled: {
-    type: Boolean,
-    default: false,
-  },
-  variant: {
-    type: String,
-    default: "default",
-    validator: (value) =>
-      ["default", "success", "error", "flat"].includes(value),
-  },
-  size: {
-    type: String,
-    default: "md",
-    validator: (value) => ["xs", "sm", "md", "lg"].includes(value),
-  },
-  helper: {
-    type: String,
-    default: "",
-  },
-  error: {
-    type: String,
-    default: "",
-  },
-  is3d: {
-    type: Boolean,
-    default: false,
-  },
-  fullWidth: {
-    type: Boolean,
-    default: true,
-  },
-  className: {
-    type: String,
-    default: "",
-  },
-  overrideStyles: {
-    type: Boolean,
-    default: false,
-  },
-});
+);
 
 const sizeClasses = computed(() => ({
   xs: "px-1.5 py-0.5 text-xs",
@@ -154,7 +134,11 @@ const selectClasses = computed(() => {
   return cn(...baseClasses, variant, props.className);
 });
 
-defineEmits(["update:modelValue", "blur", "focus"]);
+defineEmits<{
+  "update:modelValue": [value: string];
+  blur: [event: FocusEvent];
+  focus: [event: FocusEvent];
+}>();
 </script>
 
 <style scoped>

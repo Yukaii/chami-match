@@ -1,18 +1,23 @@
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
 import { useChallengeApi } from "../composables/useChallengeApi";
+import type { LeaderboardEntry, LeaderboardResponse } from "../types/challenge";
 import BaseButton from "./base/BaseButton.vue"; // Assuming BaseButton is needed
 
-const props = defineProps({
-  challengeId: {
-    type: String,
-    required: true,
-  },
-});
+// The template still reads `participantId` (as the v-for key) and `score`,
+// which the server no longer returns; both are undefined at runtime.
+type DisplayLeaderboardEntry = LeaderboardEntry & {
+  participantId?: string;
+  score?: number;
+};
+
+const props = defineProps<{
+  challengeId: string;
+}>();
 
 const { getLeaderboard, isLoading, error } = useChallengeApi();
-const leaderboardData = ref(null); // Will hold { challengeName, expiresAt, leaderboard: [] }
-const refreshInterval = ref(null);
+const leaderboardData = ref<LeaderboardResponse | null>(null); // Will hold { challengeName, expiresAt, leaderboard: [] }
+const refreshInterval = ref<ReturnType<typeof setInterval> | null>(null);
 
 const fetchLeaderboard = async () => {
   if (!props.challengeId) return;
@@ -38,12 +43,12 @@ onUnmounted(() => {
   }
 });
 
-const sortedLeaderboard = computed(() => {
+const sortedLeaderboard = computed((): DisplayLeaderboardEntry[] => {
   // The server already sorts, but we can ensure it here too
   return leaderboardData.value?.leaderboard || [];
 });
 
-const formatTimestamp = (timestamp) => {
+const formatTimestamp = (timestamp: number | undefined): string => {
   if (!timestamp) return "N/A";
   return new Date(timestamp).toLocaleString();
 };

@@ -10,26 +10,27 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from "vue";
 import { cn } from "../utils/index";
 
-const props = defineProps({
-  isOpen: Boolean,
-  modalClass: {
-    type: String,
-    default: "",
+export type ModalSize = "small" | "default" | "medium" | "large" | "xl";
+
+const props = withDefaults(
+  defineProps<{
+    isOpen?: boolean;
+    modalClass?: string;
+    size?: ModalSize;
+  }>(),
+  {
+    isOpen: false,
+    modalClass: "",
+    size: "default",
   },
-  size: {
-    type: String,
-    default: "default",
-    validator: (value) =>
-      ["small", "default", "medium", "large", "xl"].includes(value),
-  },
-});
+);
 
 const sizeClass = computed(() => {
-  const sizes = {
+  const sizes: Record<ModalSize, string> = {
     small: "max-w-xs",
     default: "max-w-xs",
     medium: "max-w-md",
@@ -47,7 +48,9 @@ const className = computed(() => {
   );
 });
 
-const emit = defineEmits(["onClose"]);
+const emit = defineEmits<{
+  onClose: [];
+}>();
 const onClose = () => {
   emit("onClose");
 };

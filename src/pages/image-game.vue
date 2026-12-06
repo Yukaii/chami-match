@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import {
   computed,
   nextTick,
@@ -9,17 +9,19 @@ import {
 } from "vue";
 import { useGameStore } from "../stores/game";
 import { ImageMode } from "../stores/modes/ImageMode";
-import GameNavBar from "./GameNavBar.vue";
-import HealthBar from "./HealthBar.vue";
-import Toolbar from "./Toolbar.vue";
-import BaseButton from "./base/BaseButton.vue"; // Add BaseButton import
+import type { AnyColor } from "../types/game";
+import { asHSV } from "../utils/colorTypes";
+import GameNavBar from "../components/GameNavBar.vue";
+import HealthBar from "../components/HealthBar.vue";
+import Toolbar from "../components/Toolbar.vue";
+import BaseButton from "../components/base/BaseButton.vue"; // Add BaseButton import
 
 const store = useGameStore();
 
 // Track image loading and processing
 const imageLoaded = ref(false);
 const imageProcessing = ref(false);
-const imageElement = ref(null);
+const imageElement = ref<HTMLImageElement | null>(null);
 
 // Track selected color index
 const selectedColorIndex = ref(-1);
@@ -29,7 +31,7 @@ const targetCircleSize = ref(15);
 // Remove targetCircleZoom
 
 // Direct reference to ColorMode implementation
-const colorMode = ref(null);
+const colorMode = ref<ImageMode | null>(null);
 
 // Track if the image URL is ready
 const imageReady = ref(false);
@@ -37,8 +39,8 @@ const imageReady = ref(false);
 // Track actual image display dimensions
 const displayedImageWidth = ref(0);
 const displayedImageHeight = ref(0);
-const imageContainerRef = ref(null);
-const imageWrapperRef = ref(null); // Add ref for image wrapper
+const imageContainerRef = ref<HTMLElement | null>(null);
+const imageWrapperRef = ref<HTMLElement | null>(null); // Add ref for image wrapper
 
 // Calculate scale factors for the image
 const imageScaleFactor = computed(() => {
@@ -61,7 +63,8 @@ const isTargetColorLight = computed(() => {
   if (!colorMode.value?.state?.randomColor) return false;
 
   // Get brightness value (v in HSV)
-  const brightness = colorMode.value.state.randomColor.v;
+  // Image mode colors are HSV.
+  const brightness = asHSV(colorMode.value.state.randomColor).v;
 
   // Consider colors with value > 70 as light
   return brightness > 70;
@@ -102,7 +105,7 @@ const currentColorOptions = computed(() => {
 });
 
 // Calculate adjusted position for target circle and magnifier
-function getAdjustedPosition(x, y) {
+function getAdjustedPosition(x: number, y: number) {
   if (
     !imageElement.value ||
     !imageWrapperRef.value ||
@@ -135,9 +138,12 @@ function getAdjustedPosition(x, y) {
 }
 
 // Add debounce function
-function debounce(fn, delay) {
-  let timeoutId;
-  return function (...args) {
+function debounce<A extends unknown[]>(
+  fn: (...args: A) => void,
+  delay: number,
+) {
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
+  return function (this: unknown, ...args: A) {
     clearTimeout(timeoutId);
     timeoutId = setTimeout(() => fn.apply(this, args), delay);
   };
@@ -191,8 +197,8 @@ async function initializeImageMode() {
     await colorMode.value.fetchRandomImage();
     console.log("Created ColorMode:", colorMode.value);
   } else {
-    // Use the existing one
-    colorMode.value = store.currentGameMode;
+    // Use the existing one. Only ImageMode sets type "image".
+    colorMode.value = store.currentGameMode as ImageMode;
     console.log("Using existing ColorMode:", colorMode.value);
   }
 
@@ -251,7 +257,8 @@ async function handleImageLoad() {
       await initializeImageMode();
     }
 
-    const extractedColor = await colorMode.value.selectRandomColorFromImage(
+    // initializeImageMode() always assigns colorMode.
+    const extractedColor = await colorMode.value!.selectRandomColorFromImage(
       imageElement.value,
     );
     console.log("Extracted color:", extractedColor);
@@ -261,7 +268,7 @@ async function handleImageLoad() {
     updateImageDimensions();
 
     // Update color mode with extracted color
-    colorMode.value.setTargetColorAndGenerateOptions(extractedColor);
+    colorMode.value!.setTargetColorAndGenerateOptions(extractedColor);
 
     // Set the current game mode
     store.currentGameMode = colorMode.value;
@@ -278,7 +285,8 @@ async function handleImageLoad() {
 
       // Ensure atomic state update
       Object.assign(colorMode.value.state, newState);
-      Object.assign(store.currentModeState, newState);
+      // currentGameMode was just set to colorMode, so its state is non-null.
+      Object.assign(store.currentModeState!, newState);
     }
   } catch (error) {
     console.error("Error processing image:", error);
@@ -291,16 +299,19 @@ async function handleImageLoad() {
 }
 
 // Handle color selection
-function selectColor(color, index) {
+function selectColor(color: AnyColor | undefined, index: number) {
   if (!color) return;
 
   selectedColorIndex.value = index;
+  // Image mode options are HSV.
+  const hsv = asHSV(color);
   if (colorMode.value) {
-    colorMode.value.state.userColor.h = color.h;
-    colorMode.value.state.userColor.s = color.s;
-    colorMode.value.state.userColor.v = color.v;
+    // state is set by initializeImageMode() before options are shown.
+    colorMode.value.state!.userColor.h = hsv.h;
+    colorMode.value.state!.userColor.s = hsv.s;
+    colorMode.value.state!.userColor.v = hsv.v;
   }
-  store.updateUserColor(color.h, color.s, color.v);
+  store.updateUserColor(hsv.h, hsv.s, hsv.v);
   store.checkGuess();
 }
 
@@ -319,7 +330,8 @@ function resetSelection() {
           imageUrl: colorMode.value.state.imageUrl,
         };
         Object.assign(colorMode.value.state, newState);
-        Object.assign(store.currentModeState, newState);
+        // Asserted as the untyped code assumed; Object.assign throws on null.
+        Object.assign(store.currentModeState!, newState);
       }
     });
   }
@@ -366,7 +378,7 @@ const adjustedTargetPosition = computed(() => {
 });
 
 // Track resize observer
-let resizeObserver = null;
+let resizeObserver: ResizeObserver | null = null;
 
 // Update observer targets when refs change
 watch([imageWrapperRef, imageElement], ([newWrapper, newImage]) => {

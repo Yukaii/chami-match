@@ -1,11 +1,13 @@
-<script setup>
+<script setup lang="ts">
 import { useRouter } from "vue-router";
 import { useGameStore } from "../stores/game";
 import BaseButton from "./base/BaseButton.vue";
 
 const router = useRouter();
 const store = useGameStore();
-const emit = defineEmits(["startOver"]);
+const emit = defineEmits<{
+  startOver: [];
+}>();
 
 function goToHome() {
   router.push("/");

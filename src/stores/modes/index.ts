@@ -2,9 +2,24 @@ import { ContextualMode } from "./ContextualMode";
 import { ImageMode } from "./ImageMode";
 import { RecallMode } from "./RecallMode";
 import { RelativeMode } from "./RelativeMode";
+import type { GameModeOptions, GameType } from "../../types/game";
+import { BaseMode } from "./BaseMode";
 import { StandardMode } from "./StandardMode";
 
-export function createGameMode(type, options = {}) {
+/** Any game mode instance, as held by the store. */
+export type GameMode = BaseMode;
+
+export type AnyGameMode =
+  | StandardMode
+  | ContextualMode
+  | RelativeMode
+  | RecallMode
+  | ImageMode;
+
+export function createGameMode(
+  type: GameType,
+  options: GameModeOptions = {},
+): AnyGameMode {
   switch (type) {
     case "contextual":
       return new ContextualMode(options);
@@ -23,4 +38,11 @@ export function createGameMode(type, options = {}) {
   }
 }
 
-export { ContextualMode, ImageMode, RecallMode, RelativeMode, StandardMode };
+export {
+  BaseMode,
+  ContextualMode,
+  ImageMode,
+  RecallMode,
+  RelativeMode,
+  StandardMode,
+};

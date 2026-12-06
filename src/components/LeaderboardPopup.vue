@@ -1,17 +1,26 @@
-<script setup>
+<script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import { useChallengeApi } from "../composables/useChallengeApi";
 import { useGameStore } from "../stores/game";
+import type { LeaderboardEntry, LeaderboardResponse } from "../types/challenge";
 import Modal from "./Modal.vue";
 import BaseButton from "./base/BaseButton.vue";
 
+// The template compares `entry.participantId` (also the v-for key), which the
+// server deliberately omits from leaderboard entries; it is undefined at runtime.
+type DisplayLeaderboardResponse = Omit<LeaderboardResponse, "leaderboard"> & {
+  leaderboard: (LeaderboardEntry & { participantId?: string })[];
+};
+
 const store = useGameStore();
-const emit = defineEmits(["close"]);
+const emit = defineEmits<{
+  close: [];
+}>();
 // Destructure the correct function name: getLeaderboard
 const { getLeaderboard, isLoading, error } = useChallengeApi();
 
-const challenge = ref(null);
-const refreshInterval = ref(null);
+const challenge = ref<DisplayLeaderboardResponse | null>(null);
+const refreshInterval = ref<ReturnType<typeof setInterval> | null>(null);
 
 const refreshLeaderboard = async () => {
   if (!store.currentChallengeId) return;
@@ -39,7 +48,7 @@ onBeforeUnmount(() => {
   }
 });
 
-const formatDate = (dateStr) => {
+const formatDate = (dateStr: number): string => {
   return new Date(dateStr).toLocaleString();
 };
 

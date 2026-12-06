@@ -4,9 +4,9 @@ import en from "./languages/en.json";
 import ja from "./languages/ja.json";
 import zhTW from "./languages/zh-TW.json";
 
-const availableCodes = ["en", "zh-TW", "ja"];
+const availableCodes: string[] = ["en", "zh-TW", "ja"];
 
-const languageCode =
+const languageCode: string =
   localStorage.getItem("lang") || navigator.language || "zh-TW";
 
 const i18n = createI18n({

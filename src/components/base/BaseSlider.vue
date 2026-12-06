@@ -55,58 +55,47 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, ref } from "vue";
 
-const props = defineProps({
-  modelValue: {
-    type: [Number, String],
-    required: true,
-  },
-  min: {
-    type: [Number, String],
-    default: 0,
-  },
-  max: {
-    type: [Number, String],
-    default: 100,
-  },
-  step: {
-    type: [Number, String],
-    default: 1,
-  },
-  variant: {
-    type: String,
-    default: "default",
-    validator: (value) =>
-      [
-        "default",
-        "hue",
-        "saturation",
-        "value",
-        "red",
-        "green",
-        "blue",
-        "lightness",
-        "a-axis",
-        "b-axis",
-      ].includes(value),
-  },
-  label: {
-    type: String,
-    default: "",
-  },
-  showValue: {
-    type: Boolean,
-    default: true,
-  },
-  className: {
-    type: String,
-    default: "",
-  },
-});
+export type SliderVariant =
+  | "default"
+  | "hue"
+  | "saturation"
+  | "value"
+  | "red"
+  | "green"
+  | "blue"
+  | "lightness"
+  | "a-axis"
+  | "b-axis";
 
-const emit = defineEmits(["update:modelValue"]);
+const props = withDefaults(
+  defineProps<{
+    modelValue: number | string;
+    min?: number | string;
+    max?: number | string;
+    step?: number | string;
+    variant?: SliderVariant;
+    label?: string;
+    showValue?: boolean;
+    className?: string;
+  }>(),
+  {
+    min: 0,
+    max: 100,
+    step: 1,
+    variant: "default",
+    label: "",
+    showValue: true,
+    className: "",
+  },
+);
+
+// A range input's value is always a string; callers parse it (parseInt).
+const emit = defineEmits<{
+  "update:modelValue": [value: string];
+}>();
 
 const isActive = ref(false);
 
@@ -141,8 +130,8 @@ const variantBackgroundClass = computed(() => {
   }
 });
 
-const handleInput = (event) => {
-  emit("update:modelValue", event.target.value);
+const handleInput = (event: Event) => {
+  emit("update:modelValue", (event.target as HTMLInputElement).value);
 };
 </script>
 

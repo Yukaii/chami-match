@@ -1,13 +1,79 @@
-import { useStorage } from "@vueuse/core";
+import { type RemovableRef, useStorage } from "@vueuse/core";
 import { nanoid } from "nanoid";
 import { defineStore } from "pinia";
 import { v4 as uuidv4 } from "uuid"; // Import uuid
 import { watch } from "vue";
 import { useChallengeApi } from "../composables/useChallengeApi"; // Import challenge API
 import { celebrateFirstTry } from "../utils/confetti";
-import { createGameMode } from "./modes";
+import type {
+  AnyColor,
+  ColorMode,
+  ColorSpace,
+  DisplayHistoryRecord,
+  GameModeInfo,
+  GameType,
+  HistoryRecord,
+  JoinedChallenge,
+  LegacyHistoryRecord,
+  ModeState,
+  Preferences,
+  RelativeModeState,
+  Session,
+} from "../types/game";
+import type { SubmitAttemptPayload } from "../types/challenge";
+import { createGameMode, type GameMode } from "./modes";
 
-function createSession({ maxLife, precision, mode, gameType }) {
+export interface GameState {
+  // Persistent (localStorage via VueUse); Pinia unwraps these refs.
+  sessions: RemovableRef<Session[]>;
+  preferences: RemovableRef<Preferences>;
+  history: RemovableRef<HistoryRecord[]>;
+  challengeServerUrl: RemovableRef<string>;
+  deviceId: RemovableRef<string>;
+  joinedChallenges: RemovableRef<JoinedChallenge[]>;
+
+  // Session state
+  currentSession: Session | null;
+  currentChallengeId: string | null;
+  currentParticipantId: string | null;
+  isServerAvailable: boolean;
+
+  // Game state
+  currentRound: number;
+  score: number;
+  currentGameMode: GameMode | null;
+
+  // UI state
+  recordPopupOpen: boolean;
+  settingsPopupOpen: boolean;
+  aboutPopupOpen: boolean;
+  resetPopupOpen: boolean;
+  createChallengePopupOpen: boolean;
+  challengePopupOpen: boolean;
+  leaderboardPopupOpen: boolean;
+  settingsMode: "global" | "game";
+
+  // Other state
+  lives: number;
+  attemptCount: number;
+
+  gameModes: GameModeInfo[];
+}
+
+/** Pre-mode history entries lack `id`; see `migrateHistoryRecords`. */
+function isLegacyHistoryRecord(record: unknown): record is LegacyHistoryRecord {
+  if (typeof record !== "object" || record === null) return false;
+  const r = record as Partial<LegacyHistoryRecord> & { id?: unknown };
+  // Same condition as before: record?.sessionId && record.round && !record.id
+  return Boolean(r.sessionId && r.round && !r.id);
+}
+
+function createSession({
+  maxLife,
+  precision,
+  mode,
+  gameType,
+}: Pick<Session, "maxLife" | "precision" | "mode" | "gameType">): Session {
   return {
     id: nanoid(),
     startedAt: Math.floor(Date.now() / 1000), // UNIX timestamp
@@ -19,10 +85,10 @@ function createSession({ maxLife, precision, mode, gameType }) {
 }
 
 export const useGameStore = defineStore("game", {
-  state: () => ({
+  state: (): GameState => ({
     // Persistent storage (using useStorage from VueUse)
-    sessions: useStorage("sessions", []),
-    preferences: useStorage("preferences", {
+    sessions: useStorage<Session[]>("sessions", []),
+    preferences: useStorage<Preferences>("preferences", {
       maxLife: 5,
       precision: 10,
       mode: "Color",
@@ -34,19 +100,19 @@ export const useGameStore = defineStore("game", {
       recallTimeout: 5, // Default recall timeout
       displayName: "Player", // Default display name
     }),
-    history: useStorage("history", []),
+    history: useStorage<HistoryRecord[]>("history", []),
 
-    challengeServerUrl: useStorage(
+    challengeServerUrl: useStorage<string>(
       "challengeServerUrl",
       import.meta.env.VITE_API_BASE_URL || "http://localhost:8787", // Use correct env var or fallback
     ), // Default URL, make it persistent
-    deviceId: useStorage("deviceId", uuidv4()), // Generate and store device ID persistently
+    deviceId: useStorage<string>("deviceId", uuidv4()), // Generate and store device ID persistently
 
     // Session state
     currentSession: null,
     currentChallengeId: null, // ID of the active challenge, if any
     currentParticipantId: null, // ID of the current user within the active challenge
-    joinedChallenges: useStorage("joinedChallenges", []), // Store { id, name, accessCode }
+    joinedChallenges: useStorage<JoinedChallenge[]>("joinedChallenges", []), // Store { id, name, accessCode }
     isServerAvailable: false, // Track server availability
 
     // Game state
@@ -117,7 +183,7 @@ export const useGameStore = defineStore("game", {
     // Expose gameModes through getters if preferred, or access directly via store.gameModes
     // gameModesList(state) { return state.gameModes; },
 
-    maxLife(state) {
+    maxLife(state): number {
       // Override maxLife for contextual and image mode to always be 2
       if (
         state.preferences.gameType === "contextual" ||
@@ -128,50 +194,50 @@ export const useGameStore = defineStore("game", {
       }
       return state.preferences.maxLife || 5;
     },
-    precision(state) {
+    precision(state): number {
       return state.preferences.precision || 10;
     },
-    mode(state) {
+    mode(state): ColorMode {
       return state.preferences.mode || "Color";
     },
-    colorSpace(state) {
+    colorSpace(state): ColorSpace {
       return state.preferences.colorSpace || "hsv";
     },
-    realtimePreview(state) {
+    realtimePreview(state): boolean {
       return state.preferences.realtimePreview || false;
     },
-    gameType(state) {
+    gameType(state): GameType {
       return state.preferences.gameType || "standard";
     },
-    recallTimeout(state) {
+    recallTimeout(state): number {
       return state.preferences.recallTimeout || 5;
     },
 
     // Current game mode state accessors
-    currentModeState(state) {
+    currentModeState(state): ModeState | null | undefined {
       return state.currentGameMode?.state;
     },
-    randomColor(state) {
+    randomColor(state): AnyColor | undefined {
       return state.currentGameMode?.state?.randomColor;
     },
-    userColor(state) {
+    userColor(state): AnyColor | undefined {
       return state.currentGameMode?.state?.userColor;
     },
-    relativeColors(state) {
+    relativeColors(state): RelativeModeState["relativeColors"] | undefined {
       return state.currentGameMode?.state?.relativeColors;
     },
-    userValueDifference(state) {
+    userValueDifference(state): number | undefined {
       return state.currentGameMode?.state?.userValueDifference;
     },
-    surroundingColor(state) {
+    surroundingColor(state): AnyColor | undefined {
       return state.currentGameMode?.state?.surroundingColor;
     },
-    colorOptions(state) {
+    colorOptions(state): AnyColor[] {
       return state.currentGameMode?.state?.colorOptions || [];
     },
 
     // Game statistics
-    winRate(state) {
+    winRate(state): string {
       if (state.currentRound === 1) {
         return "0%";
       }
@@ -187,10 +253,11 @@ export const useGameStore = defineStore("game", {
         }).length;
 
       const winPercentage = (successfulRounds / (state.currentRound - 1)) * 100;
-      return `${Number.parseInt(winPercentage, 10)}%`;
+      // parseInt(String(n)) is what parseInt(n) does implicitly.
+      return `${Number.parseInt(String(winPercentage), 10)}%`;
     },
 
-    winningStreak(state) {
+    winningStreak(state): number {
       let streak = 0;
       let roundToCheck = state.currentRound - 1;
 
@@ -212,7 +279,7 @@ export const useGameStore = defineStore("game", {
       return streak;
     },
 
-    lastTriesOfEachRound(state) {
+    lastTriesOfEachRound(state): DisplayHistoryRecord[] {
       try {
         // Check if history is valid
         if (!Array.isArray(state.history)) {
@@ -221,7 +288,7 @@ export const useGameStore = defineStore("game", {
         }
 
         // Group records by session
-        const recordsBySession = {};
+        const recordsBySession: Record<string, Map<number, HistoryRecord>> = {};
 
         // Process all records from history
         state.history.forEach((record) => {
@@ -237,7 +304,7 @@ export const useGameStore = defineStore("game", {
         });
 
         // Flatten and process all session records
-        let allRecords = [];
+        let allRecords: DisplayHistoryRecord[] = [];
 
         Object.keys(recordsBySession).forEach((sessionId) => {
           const sessionRecords = Array.from(
@@ -249,19 +316,21 @@ export const useGameStore = defineStore("game", {
 
           if (session) {
             // Process all records in this session
-            const processedRecords = sessionRecords.map((record) => {
-              // Normalize record structure for compatibility
-              if (!record.id) record.id = nanoid();
-              if (!record.timestamp) record.timestamp = Date.now();
-              if (!record.gameType)
-                record.gameType = session.gameType || "standard";
+            const processedRecords = sessionRecords.map(
+              (record): DisplayHistoryRecord => {
+                // Normalize record structure for compatibility
+                if (!record.id) record.id = nanoid();
+                if (!record.timestamp) record.timestamp = Date.now();
+                if (!record.gameType)
+                  record.gameType = session.gameType || "standard";
 
-              return {
-                ...record,
-                session: Object.assign({}, session),
-                isCurrentSession: sessionId === state.currentSession?.id,
-              };
-            });
+                return {
+                  ...record,
+                  session: Object.assign({}, session),
+                  isCurrentSession: sessionId === state.currentSession?.id,
+                };
+              },
+            );
 
             allRecords = [...allRecords, ...processedRecords];
           }
@@ -285,7 +354,7 @@ export const useGameStore = defineStore("game", {
       }
     },
 
-    lastPlayedGameType(state) {
+    lastPlayedGameType(state): GameType {
       return (
         state.preferences.lastPlayedGameType ||
         state.preferences.gameType ||
@@ -295,14 +364,14 @@ export const useGameStore = defineStore("game", {
   },
 
   actions: {
-    resetGameData() {
+    resetGameData(): void {
       localStorage.removeItem("sessions");
       localStorage.removeItem("preferences");
       localStorage.removeItem("history");
       window.location.reload();
     },
 
-    initGameMode() {
+    initGameMode(): ModeState {
       // Create game mode with current preferences
       const newMode = createGameMode(this.gameType, {
         colorMode: this.mode,
@@ -321,7 +390,7 @@ export const useGameStore = defineStore("game", {
       return modeState;
     },
 
-    startOver() {
+    startOver(): void {
       // Create a new session
       const session = createSession({
         maxLife: this.maxLife,
@@ -349,7 +418,7 @@ export const useGameStore = defineStore("game", {
       this.startNewRound();
     },
 
-    startNewRound() {
+    startNewRound(): void {
       // Increment the round and reset lives
       this.currentRound++;
       this.lives = this.maxLife;
@@ -360,18 +429,19 @@ export const useGameStore = defineStore("game", {
         this.currentGameMode.startRound();
 
         // For contextual mode, ensure colorOptions are generated
+        // Contextual mode always has state and generateColorOptions here.
         if (
           this.gameType === "contextual" &&
-          (!this.currentGameMode.state.colorOptions ||
-            this.currentGameMode.state.colorOptions.length === 0)
+          (!this.currentGameMode.state!.colorOptions ||
+            this.currentGameMode.state!.colorOptions.length === 0)
         ) {
-          this.currentGameMode.state.colorOptions =
-            this.currentGameMode.generateColorOptions();
+          this.currentGameMode.state!.colorOptions =
+            this.currentGameMode.generateColorOptions!();
         }
       }
     },
 
-    recordRound(wasSuccess) {
+    recordRound(wasSuccess: boolean): void {
       if (!this.currentGameMode) return;
 
       try {
@@ -382,14 +452,15 @@ export const useGameStore = defineStore("game", {
         const record = this.currentGameMode.createHistoryRecord(
           wasSuccess,
           this.currentRound,
-          this.currentSession.id,
+          // Throws (and is caught below) if there is no session, as before.
+          this.currentSession!.id,
         );
 
         // Add common fields to ensure consistency
-        const completeRecord = {
+        const completeRecord: HistoryRecord = {
           id: nanoid(),
           timestamp: Date.now(),
-          sessionId: this.currentSession.id,
+          sessionId: this.currentSession!.id,
           round: this.currentRound,
           gameType: this.gameType,
           wasSuccess,
@@ -431,11 +502,12 @@ export const useGameStore = defineStore("game", {
       }
     },
 
-    async submitChallengeAttempt(record) {
+    async submitChallengeAttempt(record: HistoryRecord): Promise<void> {
       // Now called explicitly after try block
       const { submitAttempt } = useChallengeApi(); // Get API function
-      const payload = {
-        participantId: this.currentParticipantId,
+      // recordRound only calls this when both challenge IDs are set.
+      const payload: SubmitAttemptPayload = {
+        participantId: this.currentParticipantId!,
         winningStreak: this.winningStreak, // Submit the current winning streak
         sessionId: record.sessionId, // Include session ID
         deviceId: this.deviceId, // Include device ID for verification
@@ -455,7 +527,7 @@ export const useGameStore = defineStore("game", {
           `Submitting attempt for challenge ${this.currentChallengeId}`,
           payload,
         );
-        const result = await submitAttempt(this.currentChallengeId, payload);
+        const result = await submitAttempt(this.currentChallengeId!, payload);
         console.log("Attempt submission result:", result);
         // Optionally update local state based on result, though leaderboard handles display
       } catch (error) {
@@ -464,50 +536,50 @@ export const useGameStore = defineStore("game", {
       }
     },
 
-    checkGuess() {
+    checkGuess(): void {
       if (!this.currentGameMode) return;
 
       const isCorrect = this.currentGameMode.checkGuess();
       this.recordRound(isCorrect);
     },
 
-    updateUserColor(h, s, v) {
+    updateUserColor(h: number, s: number, v: number): void {
       if (this.currentGameMode?.updateUserColor) {
         this.currentGameMode.updateUserColor(h, s, v);
       }
     },
 
-    updateUserValueDifference(value) {
+    updateUserValueDifference(value: number): void {
       if (this.currentGameMode?.updateUserValueDifference) {
         this.currentGameMode.updateUserValueDifference(value);
       }
     },
 
     // Settings updates
-    updateMode(newMode) {
+    updateMode(newMode: ColorMode): void {
       this.preferences.mode = newMode;
     },
 
-    updateColorSpace(newColorSpace) {
+    updateColorSpace(newColorSpace: ColorSpace): void {
       this.preferences.colorSpace = newColorSpace;
 
       // If we have an active game mode, update its color space
       this.currentGameMode?.setColorSpace?.(newColorSpace);
     },
 
-    updatePrecision(newPrecision) {
+    updatePrecision(newPrecision: number): void {
       this.preferences.precision = newPrecision;
     },
 
-    updateMaxLife(newMaxLife) {
+    updateMaxLife(newMaxLife: number): void {
       this.preferences.maxLife = newMaxLife;
     },
 
-    updateRealtimePreview(preview) {
+    updateRealtimePreview(preview: boolean): void {
       this.preferences.realtimePreview = preview;
     },
 
-    updateGameType(newGameType) {
+    updateGameType(newGameType: GameType): void {
       this.preferences.gameType = newGameType;
       // Also update lastPlayedGameType
       this.preferences.lastPlayedGameType = newGameType;
@@ -520,33 +592,33 @@ export const useGameStore = defineStore("game", {
           : this.preferences.maxLife || 5;
     },
 
-    updateLastPlayedGameType(gameType) {
+    updateLastPlayedGameType(gameType: GameType | null): void {
       // Specifically update only the last played game type
       this.preferences.lastPlayedGameType = gameType;
     },
 
-    updateConfetti(enabled) {
+    updateConfetti(enabled: boolean): void {
       this.preferences.enableConfetti = enabled;
     },
 
     // Add new action for updating recall timeout
-    updateRecallTimeout(newTimeout) {
+    updateRecallTimeout(newTimeout: number): void {
       this.preferences.recallTimeout = newTimeout;
     },
 
-    updateDisplayName(newName) {
+    updateDisplayName(newName: string): void {
       if (newName && newName.trim().length > 0) {
         this.preferences.displayName = newName.trim().slice(0, 50); // Limit length
       }
     },
 
     // Server management
-    async updateChallengeServerUrl(newUrl) {
+    async updateChallengeServerUrl(newUrl: string): Promise<void> {
       this.challengeServerUrl = newUrl;
       await this.checkServerAvailability();
     },
 
-    async checkServerAvailability() {
+    async checkServerAvailability(): Promise<boolean> {
       try {
         const response = await fetch(`${this.challengeServerUrl}/health`);
         this.isServerAvailable = response.ok;
@@ -559,48 +631,50 @@ export const useGameStore = defineStore("game", {
     },
 
     // Toggle UI states
-    toggleRecordPopup() {
+    toggleRecordPopup(): void {
       this.recordPopupOpen = !this.recordPopupOpen;
     },
 
-    toggleSettingsPopup() {
+    toggleSettingsPopup(): void {
       this.settingsPopupOpen = !this.settingsPopupOpen;
     },
 
-    toggleAboutPopup() {
+    toggleAboutPopup(): void {
       this.aboutPopupOpen = !this.aboutPopupOpen;
     },
 
-    toggleResetPopup() {
+    toggleResetPopup(): void {
       this.resetPopupOpen = !this.resetPopupOpen;
     },
 
-    toggleCreateChallengePopup() {
+    toggleCreateChallengePopup(): void {
       this.createChallengePopupOpen = !this.createChallengePopupOpen;
     },
 
-    toggleChallengePopup() {
+    toggleChallengePopup(): void {
       // Action to toggle the new challenge popup
       this.challengePopupOpen = !this.challengePopupOpen;
     },
 
-    toggleLeaderboardPopup() {
+    toggleLeaderboardPopup(): void {
       this.leaderboardPopupOpen = !this.leaderboardPopupOpen;
     },
 
-    refreshGameRecords() {
+    refreshGameRecords(): DisplayHistoryRecord[] {
       console.log("Force refreshing game records");
       // This is a hack to force the store to recognize history has changed
       this.history = [...this.history];
       return this.lastTriesOfEachRound;
     },
 
-    migrateHistoryRecords() {
+    migrateHistoryRecords(): void {
       try {
         if (Array.isArray(this.history)) {
-          this.history = this.history.map((record) => {
+          // Persisted data may predate the current record shape.
+          const stored: unknown[] = this.history;
+          this.history = stored.map((record): HistoryRecord => {
             // Check if it's an old format record that needs migration
-            if (record?.sessionId && record.round && !record.id) {
+            if (isLegacyHistoryRecord(record)) {
               return {
                 id: nanoid(),
                 timestamp: Date.now(),
@@ -613,7 +687,7 @@ export const useGameStore = defineStore("game", {
                 actualColor: record.actualColor,
               };
             }
-            return record; // Already in new format or unrecognized
+            return record as HistoryRecord; // Already in new format or unrecognized
           });
         }
       } catch (error) {
@@ -622,7 +696,7 @@ export const useGameStore = defineStore("game", {
     },
 
     // Action to update participant details on the server (e.g., displayName)
-    async updateChallengeParticipantDetails() {
+    async updateChallengeParticipantDetails(): Promise<void> {
       if (!this.currentChallengeId || !this.currentParticipantId) {
         console.log(
           "Not currently in a challenge, skipping participant update.",
@@ -665,7 +739,7 @@ export const useGameStore = defineStore("game", {
     },
 
     // Initialize the store
-    async initStore() {
+    async initStore(): Promise<void> {
       await this.checkServerAvailability();
       if (!this.currentSession) {
         const session = createSession({

@@ -4,7 +4,7 @@ import confetti from "canvas-confetti";
  * Triggers a confetti celebration
  * @param {Object} options - Confetti options
  */
-export function celebrate(options = {}) {
+export function celebrate(options: confetti.Options = {}): void {
   const defaults = {
     particleCount: 100,
     spread: 70,
@@ -20,7 +20,7 @@ export function celebrate(options = {}) {
 /**
  * Trigger a special celebration for first-try correct answers
  */
-export function celebrateFirstTry() {
+export function celebrateFirstTry(): void {
   // Fire multiple bursts of confetti for a more impressive effect
 
   // First burst from the center

@@ -1,7 +1,17 @@
+import type {
+  AnyColor,
+  ColorModeState,
+  GameModeOptions,
+  ViewCallback,
+} from "../../types/game";
+import { asHSV } from "../../utils/colorTypes";
+import type { ViewCallbackEvent } from "./BaseMode";
 import { StandardMode } from "./StandardMode";
 
 export class RecallMode extends StandardMode {
-  constructor(options = {}) {
+  recallTimeout: number;
+
+  constructor(options: GameModeOptions = {}) {
     super(options);
     this.type = "recall";
     this.viewCallbacks = {};
@@ -9,11 +19,14 @@ export class RecallMode extends StandardMode {
   }
 
   // Register a callback function from the view component
-  registerViewCallback(event, callback) {
+  override registerViewCallback(
+    event: ViewCallbackEvent,
+    callback: ViewCallback,
+  ): void {
     this.viewCallbacks[event] = callback;
   }
 
-  initState() {
+  override initState(): ColorModeState {
     const baseState = super.initState();
     return {
       ...baseState,
@@ -24,11 +37,12 @@ export class RecallMode extends StandardMode {
     };
   }
 
-  generateColorOptions() {
-    const options = [];
+  override generateColorOptions(): AnyColor[] {
+    const options: AnyColor[] = [];
+    const randomColor = this.state!.randomColor;
 
     // Add the target color
-    options.push({ ...this.state.randomColor });
+    options.push({ ...randomColor });
 
     // Generate similar but incorrect colors (5 options)
     for (let i = 0; i < 5; i++) {
@@ -36,12 +50,12 @@ export class RecallMode extends StandardMode {
       const sVariation = Math.random() * 30 - 15;
       const vVariation = Math.random() * 30 - 15;
 
-      const h = Math.round((this.state.randomColor.h + hVariation + 360) % 360);
+      const h = Math.round((asHSV(randomColor).h + hVariation + 360) % 360);
       const s = Math.round(
-        Math.max(0, Math.min(100, this.state.randomColor.s + sVariation)),
+        Math.max(0, Math.min(100, asHSV(randomColor).s + sVariation)),
       );
       const v = Math.round(
-        Math.max(0, Math.min(100, this.state.randomColor.v + vVariation)),
+        Math.max(0, Math.min(100, asHSV(randomColor).v + vVariation)),
       );
 
       options.push({ h, s, v });
@@ -51,16 +65,17 @@ export class RecallMode extends StandardMode {
     return options.sort(() => Math.random() - 0.5);
   }
 
-  startRound() {
+  override startRound(): void | Promise<void> {
     super.startRound();
+    const state = this.state!;
 
     // Reset state for new round
-    this.state.colorVisible = true;
-    this.state.timerActive = true;
-    this.state.timeRemaining = this.recallTimeout;
+    state.colorVisible = true;
+    state.timerActive = true;
+    state.timeRemaining = this.recallTimeout;
 
     // Generate new color options
-    this.state.colorOptions = this.generateColorOptions();
+    state.colorOptions = this.generateColorOptions();
 
     // Call the onNewRound callback if registered
     if (
@@ -72,18 +87,20 @@ export class RecallMode extends StandardMode {
   }
 
   // Override checkGuess to require exact match, ignoring precision setting
-  checkGuess() {
+  override checkGuess(): boolean {
     // In recall mode, we need exact matches since user selects from predefined options
-    const hIsExact = this.state.randomColor.h === this.state.userColor.h;
-    const sIsExact = this.state.randomColor.s === this.state.userColor.s;
-    const vIsExact = this.state.randomColor.v === this.state.userColor.v;
+    const state = this.state!;
+    const hIsExact = state.randomColor.h === state.userColor.h;
+    const sIsExact = state.randomColor.s === state.userColor.s;
+    const vIsExact = state.randomColor.v === state.userColor.v;
 
     return hIsExact && sIsExact && vIsExact;
   }
 
   // Helper method to hide the color after timeout
-  hideColor() {
-    this.state.colorVisible = false;
-    this.state.timerActive = false;
+  hideColor(): void {
+    const state = this.state!;
+    state.colorVisible = false;
+    state.timerActive = false;
   }
 }

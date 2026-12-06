@@ -470,7 +470,7 @@
   </Modal>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useGameStore } from "../stores/game";
@@ -480,20 +480,43 @@ import {
   oklabToHsv,
   rgbToHsv,
 } from "../utils/colorSpaceUtils";
+import type {
+  AnyColor,
+  ColorSpace,
+  DisplayHistoryRecord,
+  GameType,
+  HistoryRecord,
+  HSVColor,
+  Session,
+} from "../types/game";
 import Modal from "./Modal.vue";
 import BaseSelect from "./base/BaseSelect.vue";
 
 const { t: $t } = useI18n();
+
+// A display record as this popup reads it. The store spreads history records
+// (which may predate the `type` field) into DisplayHistoryRecord, whose extra
+// fields are `unknown`; these are the ones the popup inspects.
+type RecordRow = DisplayHistoryRecord & {
+  sessionId?: string;
+  gameType?: GameType;
+  type?: HistoryRecord["type"];
+  actualColor?: AnyColor;
+  guessedColor?: AnyColor;
+  colorSpace?: ColorSpace;
+  actualDifference?: number;
+  guessedDifference?: number;
+};
 
 const store = useGameStore();
 const filterType = ref("all");
 const recordsPerPage = 10;
 const currentPage = ref(1);
 const recordsLoaded = ref(false);
-const rawRecords = ref([]);
+const rawRecords = ref<RecordRow[]>([]);
 
 // Function to extract records from the Pinia store
-function extractRecords() {
+function extractRecords(): RecordRow[] {
   try {
     // Get records directly from the store's getter
     rawRecords.value = store.lastTriesOfEachRound || [];
@@ -534,7 +557,7 @@ const availableSessions = computed(() => {
     return [];
 
   // Extract unique sessions from records
-  const sessions = {};
+  const sessions: Record<string, Session> = {};
   rawRecords.value.forEach((record) => {
     if (record.session && record.sessionId) {
       sessions[record.sessionId] = record.session;
@@ -549,7 +572,7 @@ const availableSessions = computed(() => {
 });
 
 // Format session date for display
-function formatSessionDate(timestamp) {
+function formatSessionDate(timestamp: number | undefined): string {
   try {
     if (!timestamp) return "Unknown";
     const date = new Date(timestamp * 1000);
@@ -624,7 +647,7 @@ onMounted(() => {
 });
 
 // Helper functions to check record types safely with support for old record format
-function isColorRecord(record) {
+function isColorRecord(record: RecordRow | undefined): boolean {
   if (!record) return false;
 
   // Check if it's explicitly a color record
@@ -646,8 +669,8 @@ function isColorRecord(record) {
   return false;
 }
 
-function isDifferenceRecord(record) {
-  return (
+function isDifferenceRecord(record: RecordRow | undefined): boolean {
+  return !!(
     record &&
     (record.type === "difference" ||
       (record.actualDifference !== undefined &&
@@ -656,13 +679,13 @@ function isDifferenceRecord(record) {
 }
 
 // Format game type for display with fallback
-function formatGameType(type) {
+function formatGameType(type: string | undefined): string {
   if (!type) return "Standard";
   return type.charAt(0).toUpperCase() + type.slice(1);
 }
 
 // Helper function to determine color format
-function getColorFormat(record) {
+function getColorFormat(record: RecordRow | undefined): string {
   if (!record?.actualColor) return "HSV";
 
   // More precise format detection
@@ -698,7 +721,7 @@ function getColorFormat(record) {
 }
 
 // Convert any color to HSV for comparison
-function convertToHsv(color) {
+function convertToHsv(color: AnyColor | undefined): HSVColor {
   if (!color) return { h: 0, s: 0, v: 0 };
 
   // Already HSV
@@ -720,7 +743,7 @@ function convertToHsv(color) {
 }
 
 // Get valid color style even if color values are missing
-function getColorStyle(color) {
+function getColorStyle(color: AnyColor | undefined): string {
   if (!color) return "background-color: gray;";
 
   // Handle OKLAB color space
@@ -767,7 +790,7 @@ const onClose = () => {
 };
 
 // Helper functions to calculate color differences
-function getHueDifference(record) {
+function getHueDifference(record: RecordRow | undefined): number {
   if (!record?.actualColor || !record?.guessedColor) return 0;
 
   // Convert both colors to HSV for comparison
@@ -781,7 +804,7 @@ function getHueDifference(record) {
   return diff;
 }
 
-function getSaturationDifference(record) {
+function getSaturationDifference(record: RecordRow | undefined): number {
   if (!record?.actualColor || !record?.guessedColor) return 0;
 
   // Convert both colors to HSV for comparison
@@ -791,7 +814,7 @@ function getSaturationDifference(record) {
   return Math.abs(actualHsv.s - guessedHsv.s);
 }
 
-function getValueDifference(record) {
+function getValueDifference(record: RecordRow | undefined): number {
   if (!record?.actualColor || !record?.guessedColor) return 0;
 
   // Convert both colors to HSV for comparison
@@ -802,42 +825,46 @@ function getValueDifference(record) {
 }
 
 // Helper functions to calculate RGB color differences
-function getRgbDifference(record, channel) {
-  if (!record?.actualColor?.[channel] || !record?.guessedColor?.[channel])
-    return 0;
+function getRgbDifference(
+  record: RecordRow | undefined,
+  channel: "r" | "g" | "b",
+): number {
+  const actual = record?.actualColor?.[channel];
+  const guessed = record?.guessedColor?.[channel];
+  if (!actual || !guessed) return 0;
 
   // Calculate percentage difference (0-100%) from the 0-255 range
-  const diff = Math.abs(
-    record.actualColor[channel] - record.guessedColor[channel],
-  );
+  const diff = Math.abs(actual - guessed);
   return diff / 2.55; // Convert to percentage (255/100 = 2.55)
 }
 
 // Helper functions to calculate OKLAB color differences
-function getOklabDifference(record, channel) {
-  if (!record?.actualColor?.[channel] || !record?.guessedColor?.[channel])
-    return 0;
+function getOklabDifference(
+  record: RecordRow | undefined,
+  channel: "L" | "a" | "b",
+): number {
+  const actual = record?.actualColor?.[channel];
+  const guessed = record?.guessedColor?.[channel];
+  if (!actual || !guessed) return 0;
 
   // Calculate percentage difference
   // For L: 0-100 is already percentage
   // For a & b: -100 to +100 range needs to be converted to percentage
   if (channel === "L") {
-    return Math.abs(record.actualColor[channel] - record.guessedColor[channel]);
+    return Math.abs(actual - guessed);
   }
 
   // a and b range from -100 to +100, so divide by 2 to get percentage
-  return (
-    Math.abs(record.actualColor[channel] - record.guessedColor[channel]) / 2
-  );
+  return Math.abs(actual - guessed) / 2;
 }
 
 // Format difference to show + or - prefix
-function formatDifference(value) {
+function formatDifference(value: number): string {
   return value.toFixed(1);
 }
 
 // Get CSS class based on whether the difference is within precision
-function getColorDifferenceClass(diff) {
+function getColorDifferenceClass(diff: number): string {
   const precision = 10; // Default precision
   return diff <= precision ? "bg-green-500" : "bg-red-500";
 }

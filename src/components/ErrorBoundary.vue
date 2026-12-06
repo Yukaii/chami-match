@@ -1,13 +1,15 @@
-<script setup>
+<script setup lang="ts">
 import { onErrorCaptured, ref, useSlots } from "vue";
 import { useI18n } from "vue-i18n";
 
 const { t } = useI18n();
-const error = ref(null);
+const error = ref<Error | null>(null);
 const slots = useSlots();
 
 onErrorCaptured((err) => {
-  error.value = err;
+  // Vue types captured errors as `unknown`; in practice they are Error
+  // instances, and a non-Error throw simply has no `stack` to show/copy.
+  error.value = err as Error;
   console.error("ErrorBoundary caught an error:", err);
   return false; // prevent error from propagating further
 });

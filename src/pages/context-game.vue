@@ -1,7 +1,9 @@
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from "vue";
 import { useGameStore } from "../stores/game";
-import GameNavBar from "./GameNavBar.vue";
+import type { AnyColor, HSVColor } from "../types/game";
+import { asHSV } from "../utils/colorTypes";
+import GameNavBar from "../components/GameNavBar.vue";
 
 const store = useGameStore();
 // Use computed for proper reactivity with the store
@@ -11,7 +13,7 @@ const currentRound = computed(() => store.currentRound);
 const selectedColorIndex = ref(-1);
 
 // Create a reactive local surroundingColor object
-const surroundingColor = reactive({
+const surroundingColor = reactive<HSVColor>({
   h: 0,
   s: 0,
   v: 0,
@@ -30,7 +32,10 @@ onMounted(() => {
 });
 
 // Generate surrounding color with controlled contrast
-function generateSurroundingColor(targetColor, contrastLevel = 30) {
+function generateSurroundingColor(
+  targetColor: HSVColor,
+  contrastLevel = 30,
+): HSVColor {
   // Create a color that contrasts with the target by a specific amount
   const hVariation = Math.random() > 0.5 ? contrastLevel : -contrastLevel;
   const sVariation = Math.random() * 20 - 10;
@@ -48,7 +53,8 @@ watch(
   () => store.randomColor,
   (newColor) => {
     if (newColor) {
-      const newSurroundingColor = generateSurroundingColor(newColor);
+      // This page only runs the contextual mode, whose colors are HSV.
+      const newSurroundingColor = generateSurroundingColor(asHSV(newColor));
       surroundingColor.h = newSurroundingColor.h;
       surroundingColor.s = newSurroundingColor.s;
       surroundingColor.v = newSurroundingColor.v;
@@ -67,9 +73,10 @@ watch(
   { deep: true },
 );
 
-function selectColor(color, index) {
+function selectColor(color: AnyColor, index: number) {
   selectedColorIndex.value = index;
-  store.updateUserColor(color.h, color.s, color.v);
+  const { h, s, v } = asHSV(color);
+  store.updateUserColor(h, s, v);
   store.checkGuess();
 }
 
