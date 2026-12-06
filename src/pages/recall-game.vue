@@ -62,6 +62,7 @@
                 isSelectedColor(color),
             }"
             :style="{ backgroundColor: colorHSVtoHex(color) }"
+            :aria-label="$t('colorOption', { n: index + 1 })"
             @click="selectColor(color)"
           ></div>
         </div>

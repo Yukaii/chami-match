@@ -34,7 +34,6 @@
   "play": "プレイ",
   "remove": "削除",
   "you": "あなた",
-
   "title": "チャミマッチ - 色を再現してみよう！",
   "mainTitle": "チャミマッチ",
   "subtitle": "色を再現してみよう！",
@@ -201,5 +200,6 @@
   },
   "confirmRemoveChallengeNotFoundMessage": "チャレンジ「{name}」に参加者として見つかりませんでした。リストから削除しますか？",
   "confirm": "確認",
-  "gameModeLabel": "モード"
+  "gameModeLabel": "モード",
+  "colorOption": "色の選択肢 {n}"
 }

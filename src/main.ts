@@ -1,7 +1,7 @@
 import { createHead } from "@unhead/vue/client";
 import { createPinia } from "pinia";
 import { createApp } from "vue";
-import { createGtag } from "vue-gtag";
+import { addGtag, createGtag } from "vue-gtag";
 import { initializeStores } from "./stores";
 
 import "./style.css";
@@ -23,6 +23,9 @@ app
       tagId: import.meta.env.VITE_GA_MEASUREMENT_ID,
       appName: "Chami Match",
       pageTracker: { router, useScreenview: true },
+      // Loaded below once the page is idle, so gtag.js stays off the
+      // critical path.
+      initMode: "manual",
     }),
   );
 
@@ -30,3 +33,18 @@ app
 initializeStores();
 
 app.mount("#app");
+
+// addGtag() loads gtag.js and starts router tracking (including the current
+// page view). Wait for `load`, then for idle time where supported.
+window.addEventListener(
+  "load",
+  () => {
+    const start = () => void addGtag();
+    if ("requestIdleCallback" in window) {
+      requestIdleCallback(start, { timeout: 3000 });
+    } else {
+      setTimeout(start, 1);
+    }
+  },
+  { once: true },
+);

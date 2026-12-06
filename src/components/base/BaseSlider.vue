@@ -2,13 +2,16 @@
   <div class="flex w-full items-center">
     <label
       v-if="label"
+      :for="inputId"
       class="mr-2 font-medium text-pink-500 dark:text-orange-300"
       >{{ label }}:</label
     >
     <div class="relative flex h-8 flex-1 items-center">
       <!-- Actual input slider that's invisible but handles interaction -->
       <input
+        :id="inputId"
         :value="modelValue"
+        :aria-label="ariaLabel"
         type="range"
         :min="min"
         :max="max"
@@ -56,7 +59,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, useId } from "vue";
 
 export type SliderVariant =
   | "default"
@@ -78,6 +81,8 @@ const props = withDefaults(
     step?: number | string;
     variant?: SliderVariant;
     label?: string;
+    /** Accessible name when the visible label lives outside this component. */
+    ariaLabel?: string;
     showValue?: boolean;
     className?: string;
   }>(),
@@ -87,10 +92,13 @@ const props = withDefaults(
     step: 1,
     variant: "default",
     label: "",
+    ariaLabel: undefined,
     showValue: true,
     className: "",
   },
 );
+
+const inputId = useId();
 
 // A range input's value is always a string; callers parse it (parseInt).
 const emit = defineEmits<{

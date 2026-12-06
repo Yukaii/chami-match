@@ -1,0 +1,17 @@
+# Chami Match
+
+> Chami Match is a free, browser-based game for training color perception. Players see a target color and try to reproduce or identify it, in English, Traditional Chinese or Japanese.
+
+The game runs entirely in the browser. Progress and settings are stored locally on the device. An optional challenge mode lets friends compete on a shared leaderboard through a small public API.
+
+## Game modes
+
+- [Standard](https://color.yukai.dev/game): match a target color with HSV, RGB or OKLAB sliders.
+- [Contextual](https://color.yukai.dev/context-game): pick the matching color while it sits on a distracting surround.
+- [Relative](https://color.yukai.dev/relative-game): estimate the brightness difference between two colors.
+- [Image](https://color.yukai.dev/image-game): find the color of a marked spot in a photo.
+- [Recall](https://color.yukai.dev/recall-game): memorize a color, then pick it after it disappears.
+
+## Project
+
+- [Source code](https://github.com/Yukaii/chami-match): Vue 3 + TypeScript frontend and a Hono API on Cloudflare Workers.

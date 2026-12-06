@@ -34,7 +34,6 @@
   "play": "遊玩",
   "remove": "移除",
   "you": "你",
-
   "title": "Chami Match - 辨識顏色！",
   "mainTitle": "Chami Match",
   "subtitle": "辨識顏色！",
@@ -201,5 +200,6 @@
   },
   "confirmRemoveChallengeNotFoundMessage": "在挑戰「{name}」中找不到您的參與紀錄。要將其從列表中移除嗎？",
   "confirm": "確認",
-  "gameModeLabel": "模式"
+  "gameModeLabel": "模式",
+  "colorOption": "顏色選項 {n}"
 }

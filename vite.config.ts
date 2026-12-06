@@ -1,3 +1,5 @@
+import { fileURLToPath } from "node:url";
+import VueI18nPlugin from "@intlify/unplugin-vue-i18n/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { unheadVueComposablesImports } from "@unhead/vue";
 import vue from "@vitejs/plugin-vue";
@@ -28,6 +30,16 @@ export default defineConfig(({ mode }) => ({
       exclude: mode === "production" ? ["src/pages/test-error.vue"] : [],
     }),
     vue(),
+    // Precompile locale JSON at build time and use vue-i18n's runtime-only
+    // build, which drops the message compiler from the bundle (and the
+    // `new Function` it needs).
+    VueI18nPlugin({
+      include: fileURLToPath(
+        new URL("./src/internationalization/languages/**", import.meta.url),
+      ),
+      runtimeOnly: true,
+      strictMessage: true,
+    }),
     tailwindcss(),
     AutoImport({
       dts: "src/auto-imports.d.ts",
@@ -43,6 +55,8 @@ export default defineConfig(({ mode }) => ({
     Components({ dts: "src/components.d.ts" }),
     VitePWA({
       registerType: "autoUpdate",
+      // Register the service worker with a deferred script, not a render-blocking one.
+      injectRegister: "script-defer",
       workbox: {
         globPatterns: ["**/*.{js,css,html,ico,png,svg}"],
       },

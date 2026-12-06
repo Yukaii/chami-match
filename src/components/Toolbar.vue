@@ -50,6 +50,7 @@
           <BaseButton
             variant="primary"
             size="sm"
+            :aria-label="$t('gameRecord.title')"
             @click="store.toggleRecordPopup()"
           >
             <ph-clock-counter-clockwise :size="20" />
@@ -58,7 +59,12 @@
         </BaseTooltip>
 
         <BaseTooltip>
-          <BaseButton variant="primary" size="sm" @click="openSettings">
+          <BaseButton
+            variant="primary"
+            size="sm"
+            :aria-label="$t('settings.title')"
+            @click="openSettings"
+          >
             <ph-gear-six :size="20" />
           </BaseButton>
           <template #tooltip>{{ $t("settings.title") }}</template>
@@ -68,6 +74,7 @@
           <BaseButton
             variant="primary"
             size="sm"
+            :aria-label="$t('about.title')"
             @click="store.toggleAboutPopup()"
           >
             <ph-question :size="20" />
