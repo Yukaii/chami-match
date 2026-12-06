@@ -144,3 +144,6 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           workingDirectory: server
           packageManager: bun
+          # Explicit: without it wrangler resolves the repo-root wrangler.jsonc
+          # (the frontend Worker) even from server/.
+          command: deploy --config wrangler.toml

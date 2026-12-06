@@ -98,6 +98,8 @@ export interface LeaderboardEntry {
   displayName: string;
   winningStreak: number; // Changed from score
   submittedAt: number; // Timestamp of the best streak submission
+  /** True only for the row of the `participantId` passed as a query param. */
+  isCurrentUser: boolean;
   // Add other relevant participant info if needed (e.g., userId)
 }
 

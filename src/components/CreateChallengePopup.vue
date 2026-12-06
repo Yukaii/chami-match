@@ -84,6 +84,7 @@ const submitCreateChallenge = async () => {
         id: result.id,
         name: result.name,
         accessCode: result.accessCode,
+        participantId: result.participantId,
         expiresAt: result.expiresAt, // Store the expiration time
         gameMode: store.gameType, // Use the game type selected for creation
       });
@@ -125,7 +126,7 @@ const getChallengeUrl = (): string => {
 </script>
 
 <template>
-  <Modal :is-open="true" @close="closePopup">
+  <Modal :is-open="true" @on-close="closePopup">
     <template #header>
       <h3 class="text-lg font-medium leading-6 text-gray-900 dark:text-white">
         {{

@@ -92,13 +92,6 @@ typecheck, server tests. The frontend has no unit tests; verify UI changes by ru
 - Env vars: `VITE_BASE_URL`, `VITE_API_BASE_URL`, `VITE_GA_MEASUREMENT_ID`
   (see `.env.production`). Put local overrides in `.env.local` (gitignored).
 
-## Known issues
-
-- Opening `/game` directly (cold load or refresh) with no in-memory round
-  crashes in `ColorBlock.vue` because `store.randomColor` is undefined.
-  Entering via the welcome screen's Start button works. This predates the
-  2026 dependency refresh.
-
 ## Deploy
 
 Everything deploys from `.github/workflows/ci.yml`, and only after the `check`
@@ -113,4 +106,7 @@ job passes. Both apps are Cloudflare Workers, deployed with wrangler using the
   preview when the PR closes.
 - API: the `chami-match-game-server` Worker (`server/wrangler.toml`) deploys
   from `main` only when `server/**` changed (or on manual dispatch).
+  **Always pass `--config wrangler.toml` to wrangler for the API.** Without
+  it, wrangler run from `server/` resolves the root `wrangler.jsonc` and
+  would deploy over the frontend Worker. The `dev` script and CI already do.
 - Builds bake in `.env.production`, so previews talk to the production API.

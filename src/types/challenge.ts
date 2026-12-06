@@ -107,6 +107,11 @@ export interface LeaderboardEntry {
   winningStreak: number;
   /** Unix ms of the best streak submission, or 0 if none. */
   submittedAt: number;
+  /**
+   * True for the row of the `participantId` sent with the request. Optional
+   * because older API deployments don't send it.
+   */
+  isCurrentUser?: boolean;
 }
 
 /** GET /api/challenges/:id/leaderboard */

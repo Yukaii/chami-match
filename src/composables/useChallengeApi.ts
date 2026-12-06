@@ -27,7 +27,10 @@ export interface ChallengeApi {
     challengeId: string,
     payload: SubmitAttemptPayload,
   ) => Promise<SubmitAttemptResponse>;
-  getLeaderboard: (challengeId: string) => Promise<LeaderboardResponse>;
+  getLeaderboard: (
+    challengeId: string,
+    participantId?: string | null,
+  ) => Promise<LeaderboardResponse>;
   getChallengeById: (challengeId: string) => Promise<PublicChallenge>;
 }
 
@@ -112,10 +115,16 @@ export function useChallengeApi(): ChallengeApi {
     return callApi(`/api/challenges/${challengeId}/attempts`, "POST", payload);
   };
 
+  // Passing our participantId lets the server flag our row (isCurrentUser)
+  // without exposing anyone's id in the response.
   const getLeaderboard = async (
     challengeId: string,
+    participantId?: string | null,
   ): Promise<LeaderboardResponse> => {
-    return callApi(`/api/challenges/${challengeId}/leaderboard`, "GET");
+    const query = participantId
+      ? `?participantId=${encodeURIComponent(participantId)}`
+      : "";
+    return callApi(`/api/challenges/${challengeId}/leaderboard${query}`, "GET");
   };
 
   // Function to get challenge details by ID (Correctly placed)
