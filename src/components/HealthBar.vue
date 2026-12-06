@@ -1,29 +1,21 @@
 <template>
-  <div class="flex space-x-2">
-    <div
+  <!-- Matte clay hearts. Always rendered outside the Neutral Viewing Mat. -->
+  <div
+    class="inline-flex items-center gap-1"
+    role="img"
+    :aria-label="
+      $t('studio.livesStatus', { n: store.lives, max: store.maxLife })
+    "
+  >
+    <span
       v-for="life in store.maxLife"
       :key="life"
-      class="heart-container transition-all duration-300"
-      :class="{
-        'animate-bounce-subtle': life <= store.lives,
-        'opacity-40': life > store.lives,
-        'delay-100': life === 2,
-        'delay-200': life === 3,
-        'delay-300': life === 4,
-        'delay-400': life === 5,
-      }"
+      class="heart inline-flex"
+      :class="{ 'is-lost': life > store.lives }"
+      aria-hidden="true"
     >
-      <PhHeart
-        :size="24"
-        weight="fill"
-        class="drop-shadow-md transition-colors duration-300"
-        :class="{
-          'text-pink-600 drop-shadow-[0_0_3px_rgba(219,39,119,0.5)]':
-            life <= store.lives,
-          'text-gray-400 dark:text-gray-600': life > store.lives,
-        }"
-      />
-    </div>
+      <PhHeart :size="20" weight="fill" />
+    </span>
   </div>
 </template>
 
@@ -35,7 +27,17 @@ const store = useGameStore();
 </script>
 
 <style scoped>
-.heart-container {
-  transform-origin: center bottom;
+.heart {
+  color: var(--color-heart);
+  transition:
+    transform 240ms var(--ease-spring),
+    opacity 220ms ease,
+    color 220ms ease;
+}
+
+.heart.is-lost {
+  color: var(--color-heart-lost);
+  opacity: 0.6;
+  transform: scale(0.85);
 }
 </style>

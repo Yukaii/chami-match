@@ -1,7 +1,7 @@
 <template>
   <div :class="className" @click="onClose">
     <div
-      class="animate-pop-in z-50 flex max-h-[80%] w-[90%] flex-col space-y-4 overflow-auto rounded-xl border-2 border-white/30 bg-gray-100 p-6 shadow-2xl transition-all duration-300 dark:border-gray-600/30 dark:bg-gray-800"
+      class="animate-pop-in z-50 flex max-h-[85%] w-[92%] flex-col space-y-4 overflow-auto rounded-2xl border border-paper-edge bg-paper p-5 text-ink shadow-[var(--shadow-card)] sm:p-6"
       :class="[sizeClass]"
       @click.stop
     >
@@ -42,7 +42,7 @@ const sizeClass = computed(() => {
 
 const className = computed(() => {
   return cn(
-    "fixed left-0 top-0 z-50 flex size-full items-center justify-center bg-black/50 backdrop-blur-xs",
+    "fixed left-0 top-0 z-50 flex size-full items-center justify-center bg-[rgb(44_38_35/0.45)] backdrop-blur-xs",
     props.modalClass,
     !props.isOpen && "hidden",
   );
@@ -60,18 +60,21 @@ const onClose = () => {
 @keyframes pop-in {
   0% {
     opacity: 0;
-    transform: scale(0.9) translateY(20px);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.02) translateY(-5px);
+    transform: scale(0.96) translateY(12px);
   }
   100% {
+    opacity: 1;
     transform: scale(1) translateY(0);
   }
 }
 
 .animate-pop-in {
-  animation: pop-in 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  animation: pop-in 0.24s var(--ease-studio) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pop-in {
+    animation: none;
+  }
 }
 </style>

@@ -1,13 +1,13 @@
 <template>
-  <div class="flex w-full items-center">
+  <div class="flex w-full items-center gap-2.5">
     <label
       v-if="label"
       :for="inputId"
-      class="mr-2 font-medium text-pink-500 dark:text-orange-300"
-      >{{ label }}:</label
+      class="w-8 shrink-0 rounded-lg border border-paper-edge bg-paper-warm py-1 text-center font-mono text-sm font-semibold text-ink"
+      >{{ label }}<span class="sr-only">:</span></label
     >
-    <div class="relative flex h-8 flex-1 items-center">
-      <!-- Actual input slider that's invisible but handles interaction -->
+    <div class="slider-wrap relative flex h-11 min-w-0 flex-1 items-center">
+      <!-- The real range input: invisible, full height (44px hit area). -->
       <input
         :id="inputId"
         :value="modelValue"
@@ -16,42 +16,36 @@
         :min="min"
         :max="max"
         :step="step"
-        :class="[
-          'toy-slider absolute z-10 size-full cursor-pointer opacity-0',
-          className,
-        ]"
+        :class="['studio-range absolute inset-0 z-10 size-full', className]"
         @input="handleInput"
-        @mousedown="isActive = true"
-        @mouseup="isActive = false"
-        @mouseleave="isActive = false"
+        @pointerdown="setActive(true)"
+        @pointerup="setActive(false)"
+        @pointercancel="setActive(false)"
+        @blur="setActive(false)"
       />
 
-      <!-- Visible slider track with gradient background that's always fully visible -->
+      <!-- Visible track. Inset by half a thumb so the thumb centre lines
+           up with the native thumb at both ends. -->
       <div
-        class="h-4 w-full overflow-hidden rounded-full border border-gray-300 shadow-inner dark:border-gray-600"
-        :class="[variantBackgroundClass]"
-      >
-        <!-- No progress bar filling - the background gradient is always visible -->
-      </div>
+        class="track pointer-events-none h-4 w-full rounded-full"
+        :class="trackGradient ? '' : variantBackgroundClass"
+        :style="trackGradient ? { background: trackGradient } : undefined"
+      />
 
-      <!-- Slider thumb/handle -->
+      <!-- Neutral ceramic thumb -->
       <div
-        class="absolute top-1/2 size-6 origin-center -translate-y-1/2 cursor-grab rounded-full border-2 border-gray-200 bg-white shadow-md transition-transform duration-75 ease-out hover:scale-110 active:cursor-grabbing dark:border-gray-500 dark:bg-gray-200"
-        :class="[isActive ? 'scale-110 ring-2 ring-pink-400' : '']"
+        class="thumb pointer-events-none absolute top-1/2"
+        :class="{ 'is-active': isActive }"
         :style="{
-          left: `calc(${percentage}% - ${percentage === 0 ? '0px' : percentage === 100 ? '24px' : '12px'})`,
+          left: `calc(${THUMB / 2}px + (100% - ${THUMB}px) * ${fraction})`,
         }"
-      >
-        <div
-          class="absolute inset-0 rounded-full bg-linear-to-b from-white to-gray-100 opacity-80 dark:from-gray-100 dark:to-gray-300"
-        ></div>
-      </div>
+      />
     </div>
 
-    <!-- Value display -->
     <div
       v-if="showValue"
-      class="ml-3 min-w-[65px] rounded-lg border border-gray-300 bg-linear-to-b from-gray-100 to-gray-200 px-4 py-2 text-center text-gray-800 shadow-md dark:border-gray-600 dark:from-gray-700 dark:to-gray-800 dark:text-white"
+      aria-hidden="true"
+      class="min-w-14 shrink-0 rounded-[9px] border border-[#d4d4d4] bg-[#efefef] px-1.5 py-[7px] text-center font-mono text-[13px] font-semibold text-[#2b2b2b] tabular-nums dark:border-[#3a3a3a] dark:bg-[#262626] dark:text-[#ededed]"
     >
       {{ modelValue }}
     </div>
@@ -80,6 +74,11 @@ const props = withDefaults(
     max?: number | string;
     step?: number | string;
     variant?: SliderVariant;
+    /**
+     * Optional CSS background for the track (e.g. a gradient built from the
+     * current color). Overrides the static `variant` gradient.
+     */
+    trackGradient?: string;
     label?: string;
     /** Accessible name when the visible label lives outside this component. */
     ariaLabel?: string;
@@ -91,6 +90,7 @@ const props = withDefaults(
     max: 100,
     step: 1,
     variant: "default",
+    trackGradient: undefined,
     label: "",
     ariaLabel: undefined,
     showValue: true,
@@ -98,19 +98,31 @@ const props = withDefaults(
   },
 );
 
+/** Thumb diameter in px; must match the native thumb width below. */
+const THUMB = 26;
+
 const inputId = useId();
 
 // A range input's value is always a string; callers parse it (parseInt).
 const emit = defineEmits<{
   "update:modelValue": [value: string];
+  /** true while the thumb is being dragged (pointer down). */
+  active: [value: boolean];
 }>();
 
 const isActive = ref(false);
 
-const percentage = computed(() => {
-  const numerator = Number(props.modelValue) - Number(props.min);
-  const denominator = Number(props.max) - Number(props.min);
-  return (numerator / denominator) * 100;
+function setActive(value: boolean) {
+  if (isActive.value === value) return;
+  isActive.value = value;
+  emit("active", value);
+}
+
+const fraction = computed(() => {
+  const span = Number(props.max) - Number(props.min);
+  if (!span) return 0;
+  const f = (Number(props.modelValue) - Number(props.min)) / span;
+  return Math.min(1, Math.max(0, f));
 });
 
 const variantBackgroundClass = computed(() => {
@@ -134,7 +146,7 @@ const variantBackgroundClass = computed(() => {
     case "b-axis":
       return "b-axis-slider";
     default:
-      return "bg-linear-to-r from-pink-400 to-pink-600";
+      return "neutral-slider";
   }
 });
 
@@ -144,21 +156,90 @@ const handleInput = (event: Event) => {
 </script>
 
 <style scoped>
-.toy-slider {
+.studio-range {
   -webkit-appearance: none;
   appearance: none;
-}
-
-.toy-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 24px;
-  height: 24px;
+  margin: 0;
+  background: transparent;
+  opacity: 0;
   cursor: pointer;
 }
 
-.toy-slider:focus {
+.studio-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 26px;
+  height: 26px;
+}
+
+.studio-range::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border: 0;
+}
+
+.track {
+  border: 1px solid rgb(44 38 35 / 0.22);
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.16);
+}
+
+.thumb {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #f9f9f9;
+  border: 2.5px solid #353535;
+  box-shadow:
+    0 2px 6px rgb(0 0 0 / 0.24),
+    inset 0 1px 0 #fff;
+  transform: translate(-50%, -50%);
+  transition:
+    transform 90ms var(--ease-spring),
+    box-shadow 120ms ease;
+}
+
+.thumb::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: #353535;
+  opacity: 0.22;
+}
+
+/* Drag + keyboard focus: soft charcoal halo, no pink ring. */
+.thumb.is-active,
+.studio-range:focus-visible ~ .thumb {
+  transform: translate(-50%, -50%) scale(1.16);
+  box-shadow:
+    0 0 0 4px rgb(44 38 35 / 0.22),
+    0 3px 8px rgb(0 0 0 / 0.25);
+}
+
+.studio-range:focus-visible ~ .thumb {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+:global(.dark) .thumb.is-active,
+:global(.dark) .studio-range:focus-visible ~ .thumb {
+  box-shadow:
+    0 0 0 4px rgb(237 237 237 / 0.25),
+    0 3px 8px rgb(0 0 0 / 0.4);
+}
+
+.studio-range:focus-visible {
   outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumb {
+    transition: none;
+  }
+}
+
+.neutral-slider {
+  background: linear-gradient(to right, #3a3a3a, #d9d9d9);
 }
 
 .hue-slider {

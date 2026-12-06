@@ -1,8 +1,6 @@
 <template>
   <Modal size="medium" :is-open="store.challengePopupOpen" @on-close="onClose">
-    <div
-      class="mb-4 text-center text-lg font-bold text-gray-900 dark:text-white"
-    >
+    <div class="mb-4 text-center text-lg font-bold text-ink">
       {{ $t("challenge.title") || "Challenges" }}
     </div>
 
@@ -128,7 +126,7 @@
 
     <!-- Close button or other actions if needed -->
     <div class="mt-6 flex justify-end">
-      <BaseButton variant="secondary" @click="onClose">
+      <BaseButton variant="paper" @click="onClose">
         {{ $t("close") || "Close" }}
       </BaseButton>
     </div>
@@ -150,11 +148,7 @@
         <BaseButton variant="danger" size="sm" @click="confirmRemoveChallenge">
           {{ $t("confirm") || "Confirm" }}
         </BaseButton>
-        <BaseButton
-          variant="secondary"
-          size="sm"
-          @click="cancelRemoveChallenge"
-        >
+        <BaseButton variant="paper" size="sm" @click="cancelRemoveChallenge">
           {{ $t("cancel") || "Cancel" }}
         </BaseButton>
       </div>
