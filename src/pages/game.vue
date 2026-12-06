@@ -165,48 +165,24 @@ const startChallenge = () => {
 <template>
   <StudioWorkbench :aya-expression="dragging ? 'thinking' : 'neutral'">
     <!-- Swatches on the 0%-chroma mat -->
-    <NeutralViewingMat>
-      <div
-        class="grid grid-cols-2 gap-[18px] lg:mx-auto lg:max-w-[520px] lg:gap-7"
-      >
-        <figure class="flex flex-col gap-2">
-          <ColorBlock :color="store.randomColor!" />
+    <NeutralViewingMat fill>
+      <div class="swatch-pair">
+        <figure class="swatch-fig">
+          <ColorBlock class="swatch" :color="store.randomColor!" />
           <figcaption class="mat-pill">{{ $t("actualColor") }}</figcaption>
         </figure>
-        <figure class="flex flex-col gap-2">
-          <ColorBlock :color="store.userColor!" />
+        <figure class="swatch-fig">
+          <ColorBlock class="swatch" :color="store.userColor!" />
           <figcaption class="mat-pill">{{ $t("guessedColor") }}</figcaption>
         </figure>
       </div>
     </NeutralViewingMat>
 
-    <!-- Mixing tray: color space, sliders, submit -->
-    <div class="paper-card flex flex-col gap-3 px-3 pt-3 pb-3 lg:px-5 lg:py-4">
-      <div class="flex justify-center lg:justify-start">
-        <div
-          class="inline-flex gap-1 rounded-xl border border-[#d5cab9] bg-[#e3dcd0] p-1 dark:border-[#4a423c] dark:bg-[#24201d]"
-          role="group"
-          :aria-label="$t('settings.colorSpace.label')"
-        >
-          <button
-            v-for="space in colorSpaces"
-            :key="space"
-            type="button"
-            class="min-h-11 rounded-[9px] px-4 font-mono text-xs font-semibold transition-colors lg:min-h-9"
-            :class="
-              colorSpace === space
-                ? 'bg-ink text-paper shadow-[0_2px_5px_rgb(44_38_35/0.2)]'
-                : 'text-ink-soft hover:text-ink'
-            "
-            :aria-pressed="colorSpace === space"
-            @click="changeColorSpace(space)"
-          >
-            {{ space.toUpperCase() }}
-          </button>
-        </div>
-      </div>
-
-      <div class="flex flex-col gap-1">
+    <!-- Mixing tray: sliders, then color space + submit on one row -->
+    <div
+      class="paper-card flex shrink-0 flex-col gap-3 px-3 pt-3 pb-3 max-lg:short:gap-2 max-lg:short:pt-2 lg:px-5 lg:py-4 lg:short:py-3"
+    >
+      <div class="flex flex-col gap-1 lg:short:gap-0">
         <!-- HSV Sliders -->
         <template v-if="colorSpace === 'hsv'">
           <BaseSlider
@@ -300,19 +276,37 @@ const startChallenge = () => {
         </template>
       </div>
 
-      <!-- Submit stays reachable while scrolling on small screens -->
+      <!-- Sticky so Submit stays reachable if a tiny screen still scrolls.
+           (The precision target is already shown above the mat.) -->
       <div
-        class="sticky bottom-0 z-10 -mx-3 bg-paper px-3 pt-1 pb-0.5 lg:static lg:mx-0 lg:flex lg:items-center lg:justify-between lg:bg-transparent lg:px-0 lg:pt-1"
+        class="sticky bottom-0 z-10 -mx-3 flex items-center gap-2 bg-paper px-3 pt-1 pb-0.5 lg:static lg:mx-0 lg:justify-between lg:gap-4 lg:bg-transparent lg:px-0"
       >
-        <span class="hidden text-xs text-ink-soft lg:inline">
-          {{ $t("precisionTarget") }}:
-          <strong class="font-mono">Δ ≤ {{ store.precision }}</strong>
-        </span>
+        <div
+          class="inline-flex shrink-0 gap-1 rounded-xl border border-[#d5cab9] bg-[#e3dcd0] p-1 dark:border-[#4a423c] dark:bg-[#24201d]"
+          role="group"
+          :aria-label="$t('settings.colorSpace.label')"
+        >
+          <button
+            v-for="space in colorSpaces"
+            :key="space"
+            type="button"
+            class="min-h-11 rounded-[9px] px-3 font-mono text-xs font-semibold transition-colors sm:px-4 lg:min-h-9"
+            :class="
+              colorSpace === space
+                ? 'bg-ink text-paper shadow-[0_2px_5px_rgb(44_38_35/0.2)]'
+                : 'text-ink-soft hover:text-ink'
+            "
+            :aria-pressed="colorSpace === space"
+            @click="changeColorSpace(space)"
+          >
+            {{ space.toUpperCase() }}
+          </button>
+        </div>
         <BaseButton
           variant="primary"
           size="lg"
           full-width
-          class-name="lg:w-auto lg:min-w-60"
+          class-name="min-w-0 flex-1 lg:w-auto lg:max-w-80 lg:min-w-60"
           @click="submit"
         >
           {{ $t("submit") }}
@@ -321,3 +315,37 @@ const startChallenge = () => {
     </div>
   </StudioWorkbench>
 </template>
+
+<style scoped>
+/* Two swatches, as large as the mat stage allows in both directions. The
+   width is at most half the stage (minus the gap); the height is at most
+   the stage minus the caption. Tall stages get squares; short ones go
+   wider, up to 1.4:1, before the width shrinks too. */
+.swatch-pair {
+  --gap: 18px;
+  --caption: 34px;
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap);
+}
+
+.swatch-fig {
+  --w: min((100cqw - var(--gap)) / 2, (100cqh - var(--caption)) * 1.4, 420px);
+  display: flex;
+  width: var(--w);
+  flex-direction: column;
+  gap: 8px;
+}
+
+.swatch-fig > .swatch {
+  height: min(var(--w), 100cqh - var(--caption));
+}
+
+@media (min-width: 64rem) {
+  .swatch-pair {
+    --gap: 28px;
+  }
+}
+</style>

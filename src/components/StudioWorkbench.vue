@@ -79,9 +79,12 @@ function openSettings() {
 </script>
 
 <template>
+  <!-- The grid is exactly one viewport tall, so a page's `fill` mat can take
+       the leftover height. If a screen is too short even for the mat's
+       minimum, the content overflows and this wrapper scrolls. -->
   <div class="h-full overflow-y-auto">
     <div
-      class="mx-auto grid min-h-full w-full max-w-xl grid-cols-1 gap-3 px-3 pt-3 pb-4 lg:max-w-[1400px] lg:grid-cols-[278px_minmax(0,1fr)_252px] lg:gap-[18px] lg:px-5 lg:py-4"
+      class="mx-auto grid h-full w-full max-w-xl grid-cols-1 gap-3 px-3 pt-3 pb-4 max-lg:short:gap-2 max-lg:short:pt-2 max-lg:short:pb-3 lg:max-w-[1400px] lg:grid-cols-[278px_minmax(0,1fr)_252px] lg:gap-[18px] lg:px-5 lg:py-4"
     >
       <!-- ============ LEFT RAIL (lg+) ============ -->
       <aside
@@ -122,7 +125,7 @@ function openSettings() {
           </div>
           <ol
             v-if="sessionRounds.length"
-            class="-mr-1 flex max-h-[340px] flex-col gap-2 overflow-y-auto pr-1"
+            class="-mr-1 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1"
           >
             <li
               v-for="record in sessionRounds"
@@ -174,18 +177,20 @@ function openSettings() {
       </aside>
 
       <!-- ============ CENTER WORKBENCH ============ -->
-      <div class="flex min-w-0 flex-col gap-3">
+      <div
+        class="flex min-h-0 min-w-0 flex-col gap-3 max-lg:short:gap-2 lg:short:gap-2.5"
+      >
         <GameNavBar @start-over="emit('startOver')" />
         <Toolbar tools-class="lg:hidden" />
 
         <!-- Lives + compact Aya strip (outside the mat) -->
         <div
-          class="paper-card flex items-center gap-2.5 px-2.5 py-2 lg:border-0 lg:bg-transparent lg:px-1 lg:py-0 lg:shadow-none"
+          class="paper-card flex items-center gap-2.5 px-2.5 py-2 max-lg:short:py-1.5 lg:border-0 lg:bg-transparent lg:px-1 lg:py-0 lg:shadow-none"
         >
           <AyaMascot
             class="shrink-0 lg:hidden"
             :expression="ayaExpression"
-            :size="44"
+            :size="40"
           />
           <div class="min-w-0 flex-1">
             <div class="flex items-center justify-between gap-2">

@@ -17,8 +17,14 @@ withDefaults(
     caption?: string;
     /** Hide the header (badge + tone toggle). */
     bare?: boolean;
+    /**
+     * Grow to fill the workbench's leftover height. The slot is then
+     * rendered in a `.mat-stage` size container, so the page can size its
+     * swatches with `cqw`/`cqh` and the round fits the viewport.
+     */
+    fill?: boolean;
   }>(),
-  { label: undefined, caption: undefined, bare: false },
+  { label: undefined, caption: undefined, bare: false, fill: false },
 );
 
 const store = useGameStore();
@@ -32,13 +38,14 @@ function setTone(tone: MatTone) {
 
 <template>
   <section
-    class="neutral-mat relative rounded-[18px] border-2 px-5 pt-4 pb-5 lg:px-7 lg:pt-5 lg:pb-6"
+    class="neutral-mat relative rounded-[18px] border-2 px-5 pt-4 pb-5 max-lg:short:pt-3 max-lg:short:pb-4 lg:px-7 lg:pt-4 lg:pb-5"
+    :class="{ 'flex min-h-0 flex-1 flex-col': fill }"
     :data-mat-tone="store.matTone"
     :aria-label="label ?? $t('studio.mat.label')"
   >
     <div
       v-if="!bare"
-      class="mb-3.5 flex flex-wrap items-center justify-between gap-2"
+      class="mb-3.5 flex flex-wrap items-center justify-between gap-2 short:mb-2.5"
     >
       <span class="mat-pill" aria-hidden="true">
         <span class="mat-dot" />
@@ -53,7 +60,7 @@ function setTone(tone: MatTone) {
           v-for="tone in tones"
           :key="tone"
           type="button"
-          class="mat-chip min-h-11 min-w-11 rounded-[7px] px-2.5 font-mono text-[11px] font-semibold lg:min-h-8"
+          class="mat-chip min-h-11 min-w-11 rounded-[7px] px-2.5 font-mono text-[11px] font-semibold max-lg:short:min-h-9 lg:min-h-8"
           :class="{ 'is-active': store.matTone === tone }"
           :aria-pressed="store.matTone === tone"
           @click="setTone(tone)"
@@ -67,11 +74,14 @@ function setTone(tone: MatTone) {
       </div>
     </div>
 
-    <p v-if="caption" class="mb-3.5 flex justify-center">
+    <p v-if="caption" class="mb-3.5 flex justify-center short:mb-2.5">
       <span class="mat-pill text-center">{{ caption }}</span>
     </p>
 
-    <slot />
+    <div v-if="fill" class="mat-stage">
+      <slot />
+    </div>
+    <slot v-else />
   </section>
 </template>
 
@@ -91,6 +101,15 @@ function setTone(tone: MatTone) {
 .neutral-mat[data-mat-tone="n5"] {
   --mat-bg: var(--color-mat-n5);
   --mat-edge: var(--color-mat-n5-border);
+}
+
+/* A size container gets no height from its content, only from flex-grow.
+   The floor keeps swatches judgeable on tiny screens (the workbench
+   scrolls instead). */
+.mat-stage {
+  container-type: size;
+  flex: 1 1 0;
+  min-height: 150px;
 }
 
 /* Focus rings inside the mat stay achromatic too. */

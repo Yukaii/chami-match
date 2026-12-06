@@ -41,14 +41,14 @@ function submit() {
       </p>
 
       <!-- Two chips on the neutral mat -->
-      <NeutralViewingMat>
-        <div class="flex w-full justify-center gap-8 lg:gap-12">
+      <NeutralViewingMat fill>
+        <div class="relative-pair">
           <div
-            class="size-32 rounded-[10px] border-2 border-white shadow-lg lg:size-44"
+            class="relative-chip rounded-[10px] border-2 border-white shadow-lg"
             :style="`background-color: hsl(${store.relativeColors.color1.h}, ${store.relativeColors.color1.s}%, ${store.relativeColors.color1.v}%)`"
           ></div>
           <div
-            class="size-32 rounded-[10px] border-2 border-white shadow-lg lg:size-44"
+            class="relative-chip rounded-[10px] border-2 border-white shadow-lg"
             :style="`background-color: hsl(${store.relativeColors.color2.h}, ${store.relativeColors.color2.s}%, ${store.relativeColors.color2.v}%)`"
           ></div>
         </div>
@@ -86,3 +86,30 @@ function submit() {
     </div>
   </StudioWorkbench>
 </template>
+
+<style scoped>
+/* Two chips as large as the mat stage allows (128px phone / 176px desktop
+   at most), shrinking with the stage height on short screens. */
+.relative-pair {
+  --gap: 2rem;
+  --max: 128px;
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap);
+}
+
+.relative-chip {
+  --size: min(100cqh - 8px, (100cqw - var(--gap)) / 2, var(--max));
+  width: var(--size);
+  height: var(--size);
+}
+
+@media (min-width: 64rem) {
+  .relative-pair {
+    --gap: 3rem;
+    --max: 176px;
+  }
+}
+</style>

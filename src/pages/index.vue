@@ -183,7 +183,7 @@ onMounted(() => {
 <template>
   <div class="h-full overflow-y-auto">
     <div
-      class="mx-auto grid min-h-full w-full max-w-xl grid-cols-1 content-start gap-3.5 px-4 pt-3.5 pb-6 lg:max-w-[1400px] lg:grid-cols-[330px_minmax(0,1fr)_280px] lg:grid-rows-[auto_1fr] lg:content-stretch lg:gap-5 lg:px-6 lg:py-6"
+      class="mx-auto grid min-h-full w-full max-w-xl grid-cols-1 content-start gap-3.5 px-4 pt-3.5 pb-6 max-lg:short:gap-2.5 max-lg:short:pt-2.5 max-lg:short:pb-4 lg:max-w-[1400px] lg:grid-cols-[330px_minmax(0,1fr)_280px] lg:grid-rows-[auto_1fr] lg:content-stretch lg:gap-5 lg:px-6 lg:py-6"
     >
       <!-- Mobile top bar -->
       <div class="flex items-center justify-between lg:hidden">
@@ -228,7 +228,7 @@ onMounted(() => {
             <span class="washi-tape -rotate-1">{{ $t("subtitle") }}</span>
           </div>
           <h1
-            class="font-display text-[26px] leading-tight font-bold lg:text-[38px] lg:leading-[1.1] lg:tracking-[-0.01em]"
+            class="font-display text-[26px] leading-tight font-bold max-lg:short:text-[22px] lg:text-[38px] lg:leading-[1.1] lg:tracking-[-0.01em]"
           >
             {{ $t("mainTitle") }}
           </h1>
@@ -249,7 +249,7 @@ onMounted(() => {
 
       <!-- Aya: compact banner on mobile, portrait card on desktop -->
       <aside
-        class="paper-card flex items-center gap-2.5 px-3 py-2.5 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:flex-col lg:items-stretch lg:gap-3.5 lg:p-5"
+        class="paper-card flex items-center gap-2.5 px-3 py-2.5 max-lg:short:py-2 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:flex-col lg:items-stretch lg:gap-3.5 lg:p-5"
         :aria-label="$t('studio.partner')"
       >
         <div class="hidden text-center lg:-mt-2 lg:block">
@@ -305,11 +305,11 @@ onMounted(() => {
 
       <!-- ===== Mobile: mode carousel (scroll-snap) ===== -->
       <section
-        class="paper-card relative p-4 lg:hidden"
+        class="paper-card relative p-4 short:p-3 lg:hidden"
         aria-roledescription="carousel"
         :aria-label="$t('studio.modes')"
       >
-        <div class="mb-3 flex items-center justify-between">
+        <div class="mb-3 flex items-center justify-between short:mb-1.5">
           <BaseButton
             variant="paper"
             size="sm"
@@ -354,7 +354,7 @@ onMounted(() => {
             :aria-hidden="index !== currentSlide"
           >
             <div
-              class="mx-auto mb-3 flex size-[86px] items-center justify-center rounded-2xl border-[3px] border-white text-white shadow-[0_6px_14px_rgb(44_38_35/0.16)] dark:border-[#3a332e]"
+              class="mx-auto mb-3 flex size-[86px] items-center short:mb-2 short:size-16 justify-center rounded-2xl border-[3px] border-white text-white shadow-[0_6px_14px_rgb(44_38_35/0.16)] dark:border-[#3a332e]"
               :style="{ background: MODE_PIGMENT[mode.type] }"
               aria-hidden="true"
               v-html="mode.icon"
@@ -374,7 +374,10 @@ onMounted(() => {
           </div>
         </div>
 
-        <div class="mt-3.5 flex justify-center gap-[7px]" aria-hidden="true">
+        <div
+          class="mt-3.5 flex justify-center gap-[7px] short:mt-2"
+          aria-hidden="true"
+        >
           <span
             v-for="(mode, index) in store.gameModes"
             :key="mode.type"
@@ -412,14 +415,7 @@ onMounted(() => {
             <PhLightning :size="18" aria-hidden="true" />
             {{ $t("studio.quickStartShort") }}
           </BaseButton>
-          <BaseButton variant="paper" @click="openSettings">
-            <PhGearSix :size="18" aria-hidden="true" />
-            {{ $t("settings.title") }}
-          </BaseButton>
-          <BaseButton variant="paper" @click="store.toggleAboutPopup()">
-            <PhQuestion :size="18" aria-hidden="true" />
-            {{ $t("about.title") }}
-          </BaseButton>
+          <!-- Settings and About live in the top bar's icon buttons. -->
         </div>
       </div>
 

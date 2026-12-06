@@ -104,59 +104,84 @@ const hasColorOptions = computed(() => {
 
     <!-- The distracting surround is part of the puzzle, so it lives inside
          the mat with an explicit caption. The options sit on plain mat. -->
-    <NeutralViewingMat :caption="$t('studio.mat.illusionZone')">
-      <div class="flex justify-center">
-        <div
-          class="grid grid-cols-3 gap-1 overflow-hidden rounded-[10px]"
-          role="img"
-          :aria-label="$t('gameModes.contextual.instructions')"
-        >
-          <template v-for="(row, rowIndex) in gridStructure" :key="rowIndex">
-            <template
-              v-for="(cell, cellIndex) in row"
-              :key="`${rowIndex}-${cellIndex}`"
-            >
-              <div
-                class="size-16 lg:size-20"
-                :class="{ 'border-2 border-white': cell === 'target' }"
-                :style="`background-color: hsl(${cell === 'target' ? store.randomColor?.h || 0 : surroundingColor.h},
+    <NeutralViewingMat fill :caption="$t('studio.mat.illusionZone')">
+      <div class="context-stage">
+        <div class="flex justify-center">
+          <div
+            class="grid grid-cols-3 gap-1 overflow-hidden rounded-[10px]"
+            role="img"
+            :aria-label="$t('gameModes.contextual.instructions')"
+          >
+            <template v-for="(row, rowIndex) in gridStructure" :key="rowIndex">
+              <template
+                v-for="(cell, cellIndex) in row"
+                :key="`${rowIndex}-${cellIndex}`"
+              >
+                <div
+                  class="context-cell"
+                  :class="{ 'border-2 border-white': cell === 'target' }"
+                  :style="`background-color: hsl(${cell === 'target' ? store.randomColor?.h || 0 : surroundingColor.h},
                   ${cell === 'target' ? store.randomColor?.s || 0 : surroundingColor.s}%,
                   ${cell === 'target' ? store.randomColor?.v || 0 : surroundingColor.v}%)`"
-              ></div>
+                ></div>
+              </template>
             </template>
-          </template>
+          </div>
         </div>
-      </div>
 
-      <div class="mt-6">
-        <h2 class="mb-3 flex justify-center">
-          <span class="mat-pill">{{
-            $t("gameModes.contextual.selectPrompt")
-          }}</span>
-        </h2>
+        <div class="mt-4">
+          <h2 class="mb-2.5 flex justify-center">
+            <span class="mat-pill">{{
+              $t("gameModes.contextual.selectPrompt")
+            }}</span>
+          </h2>
 
-        <p v-if="!hasColorOptions" class="flex justify-center">
-          <span class="mat-pill">
-            No color options available. Please try starting a new game.
-          </span>
-        </p>
+          <p v-if="!hasColorOptions" class="flex justify-center">
+            <span class="mat-pill">
+              No color options available. Please try starting a new game.
+            </span>
+          </p>
 
-        <div
-          class="mx-auto grid max-w-md grid-cols-3 gap-3 lg:max-w-lg lg:gap-4"
-        >
-          <button
-            v-for="(color, index) in store.colorOptions || []"
-            :key="index"
-            type="button"
-            class="mat-option h-16 w-full rounded-[10px] border border-black/12 lg:h-20"
-            :class="{ 'is-selected': selectedColorIndex === index }"
-            :style="`background-color: hsl(${color?.h || 0}, ${color?.s || 0}%, ${color?.v || 0}%)`"
-            :aria-label="$t('colorOption', { n: index + 1 })"
-            :aria-pressed="selectedColorIndex === index"
-            @click="color && selectColor(color, index)"
-          />
+          <div
+            class="mx-auto grid max-w-md grid-cols-3 gap-3 lg:max-w-lg lg:gap-4"
+          >
+            <button
+              v-for="(color, index) in store.colorOptions || []"
+              :key="index"
+              type="button"
+              class="mat-option context-option w-full rounded-[10px] border border-black/12"
+              :class="{ 'is-selected': selectedColorIndex === index }"
+              :style="`background-color: hsl(${color?.h || 0}, ${color?.s || 0}%, ${color?.v || 0}%)`"
+              :aria-label="$t('colorOption', { n: index + 1 })"
+              :aria-pressed="selectedColorIndex === index"
+              @click="color && selectColor(color, index)"
+            />
+          </div>
         </div>
       </div>
     </NeutralViewingMat>
   </StudioWorkbench>
 </template>
+
+<style scoped>
+/* One cell size `s` drives both the 3x3 illusion grid and the answer
+   buttons (6 options = 2 rows of 3). Stage content is 5s + ~76px (grid
+   and row gaps, spacing, the prompt pill), so s is the largest value that
+   fits the stage height, capped at 80px. */
+.context-stage {
+  --s: clamp(30px, (100cqh - 78px) / 5, 80px);
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.context-cell {
+  width: var(--s);
+  height: var(--s);
+}
+
+.context-option {
+  height: max(40px, var(--s));
+}
+</style>

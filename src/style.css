@@ -1,6 +1,9 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
+/* Short viewports (landscape laptops, phones with browser bars showing):
+   tighten vertical rhythm so a whole round fits without scrolling. */
+@custom-variant short (@media (max-height: 760px));
 
 /* ===================================================================
    Fonts (self-hosted, no third-party requests)
