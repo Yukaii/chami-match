@@ -18,7 +18,7 @@ import { computed, ref } from "vue";
 import { useRoundFeedback } from "../composables/useRoundFeedback";
 import { useStoryProgress } from "../composables/useStoryProgress";
 import { useGameStore } from "../stores/game";
-import type { AnyColor } from "../types/game";
+import type { AnyColor, GameType } from "../types/game";
 import { BOOK_SIZE } from "../utils/story";
 import {
   historyColorCss,
@@ -81,8 +81,14 @@ const sessionRounds = computed(() =>
         r.type === "difference"
           ? null
           : {
-              actual: historyColorCss(r.actualColor as AnyColor | undefined),
-              guess: historyColorCss(r.guessedColor as AnyColor | undefined),
+              actual: historyColorCss(
+                r.actualColor as AnyColor | undefined,
+                r.gameType as GameType | undefined,
+              ),
+              guess: historyColorCss(
+                r.guessedColor as AnyColor | undefined,
+                r.gameType as GameType | undefined,
+              ),
             },
       actualDifference: r.actualDifference as number | undefined,
       guessedDifference: r.guessedDifference as number | undefined,

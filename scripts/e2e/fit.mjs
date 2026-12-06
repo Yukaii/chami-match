@@ -66,8 +66,8 @@ for (const locale of locales) {
           const box = mat.getBoundingClientRect();
           let bottom = box.top;
           for (const el of mat.querySelectorAll("*")) {
-            const r = el.getBoundingClientRect();
-            if (r.height) bottom = Math.max(bottom, r.bottom);
+            const rect = el.getBoundingClientRect();
+            if (rect.height) bottom = Math.max(bottom, rect.bottom);
           }
           const spill = Math.round(bottom - box.bottom);
           if (spill > 1) out.push(`mat+${spill}`);

@@ -1,6 +1,8 @@
 // Presentation helpers for the Paint Studio UI. Display only: nothing here
 // feeds back into game logic.
 import type { AnyColor, GameType } from "../types/game";
+import { hsvToRgb } from "./index";
+import { oklabToRgb } from "./colorSpaceUtils";
 
 /** Muted gouache pigment per mode, used for the mode swatch tabs. */
 export const MODE_PIGMENT: Record<GameType, string> = {
@@ -33,19 +35,26 @@ export function isBasicGameType(type: GameType): boolean {
 }
 
 /**
- * CSS color for a stored history color, matching how RecordPopup renders
- * records (OKLAB as css oklab(), RGB as rgb(), otherwise HSV via hsl()).
+ * CSS color for a history swatch, replayed exactly as its mode drew it.
+ * Standard mode paints through ColorBlock (true HSV via hsvToRgb, and the
+ * game's own oklabToRgb scale); the option-based modes (contextual, image,
+ * recall) paint their `h,s,v` fields with CSS hsl(), so they replay as hsl.
  */
-export function historyColorCss(color: AnyColor | undefined): string {
+export function historyColorCss(
+  color: AnyColor | undefined,
+  gameType?: GameType,
+): string {
   if (!color) return "gray";
   if ("L" in color && "a" in color && "b" in color) {
-    const L = (color.L ?? 0) / 100;
-    const a = (color.a ?? 0) / 250;
-    const b = (color.b ?? 0) / 250;
-    return `oklab(${L} ${a} ${b})`;
+    const { r, g, b } = oklabToRgb(color.L ?? 0, color.a ?? 0, color.b ?? 0);
+    return `rgb(${r}, ${g}, ${b})`;
   }
   if ("r" in color && "g" in color && "b" in color) {
     return `rgb(${color.r ?? 0}, ${color.g ?? 0}, ${color.b ?? 0})`;
+  }
+  if (gameType === "standard") {
+    const { r, g, b } = hsvToRgb(color.h ?? 0, color.s ?? 0, color.v ?? 0);
+    return `rgb(${r}, ${g}, ${b})`;
   }
   return `hsl(${color.h ?? 0}, ${color.s ?? 0}%, ${color.v ?? 0}%)`;
 }

@@ -58,6 +58,7 @@ export function useStoryProgress() {
           ? null
           : historyColorCss(
               (r as { actualColor?: AnyColor }).actualColor ?? undefined,
+              r.gameType,
             ),
         delta: difference ? r.actualDifference : null,
         gold: isGold(r),

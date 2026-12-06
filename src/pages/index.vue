@@ -148,6 +148,7 @@ const recentSwatches = computed(() =>
     .map((r) =>
       historyColorCss(
         (r as { actualColor?: AnyColor }).actualColor ?? undefined,
+        r.gameType,
       ),
     ),
 );
