@@ -12,5 +12,8 @@
   },
   "workers_dev": true,
   "preview_urls": true,
+  // Required by `wrangler preview` (per-PR Previews). Empty = inherit the
+  // top-level settings above.
+  "previews": {},
   "observability": { "enabled": true },
 }
