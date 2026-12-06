@@ -162,15 +162,27 @@
   </Modal>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, ref } from "vue"; // Added computed
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import { useChallengeApi } from "../composables/useChallengeApi";
 import { useGameStore } from "../stores/game";
+import type {
+  JoinChallengePayload,
+  PublicParticipant,
+} from "../types/challenge";
+import type { GameType } from "../types/game";
 import Modal from "./Modal.vue";
 import BaseButton from "./base/BaseButton.vue";
 import BaseInput from "./base/BaseInput.vue";
+
+// The server strips `id` from participants (see PublicParticipant), but this
+// code still reads it; at runtime it is undefined.
+type ParticipantWithId = PublicParticipant & { id?: string };
+
+// Shape of errors this component probes in `rejoinChallenge`.
+type MaybeHttpError = { response?: { status?: number }; message?: unknown };
 
 const { t: $t } = useI18n();
 const store = useGameStore();
@@ -248,7 +260,7 @@ const {
 } = useChallengeApi();
 
 const accessCode = ref("");
-const challengeToRemoveId = ref(null); // State for confirmation
+const challengeToRemoveId = ref<string | null>(null); // State for confirmation
 
 // Computed property to get the name of the challenge to remove
 const challengeToRemoveName = computed(() => {
@@ -260,7 +272,7 @@ const challengeToRemoveName = computed(() => {
 });
 
 // Function to remove challenge from store
-const removeChallenge = (challengeId) => {
+const removeChallenge = (challengeId: string) => {
   store.joinedChallenges = store.joinedChallenges.filter(
     (c) => c.id !== challengeId,
   );
@@ -292,7 +304,7 @@ const handleJoinChallenge = async () => {
     return;
   }
 
-  const payload = {
+  const payload: JoinChallengePayload = {
     accessCode: accessCode.value.toUpperCase(), // Ensure uppercase
     deviceId: store.deviceId,
     displayName: store.preferences.displayName || "Player", // Use stored name
@@ -305,9 +317,8 @@ const handleJoinChallenge = async () => {
     console.log("Joined challenge:", challenge);
 
     // Find the participant record for the current device
-    const myParticipant = challenge.participants.find(
-      (p) => p.deviceId === store.deviceId,
-    );
+    const myParticipant: ParticipantWithId | undefined =
+      challenge.participants.find((p) => p.deviceId === store.deviceId);
 
     if (!myParticipant) {
       console.error(
@@ -321,7 +332,7 @@ const handleJoinChallenge = async () => {
 
     // Store challenge context in Pinia
     store.currentChallengeId = challenge.id;
-    store.currentParticipantId = myParticipant.id;
+    store.currentParticipantId = myParticipant.id as string | null;
 
     // Add to list of joined challenges (avoid duplicates), including expiration and gameMode
     if (!store.joinedChallenges.some((c) => c.id === challenge.id)) {
@@ -347,7 +358,8 @@ const handleJoinChallenge = async () => {
     }
 
     // Set the game type based on the challenge settings
-    store.updateGameType(challenge.settings.gameType);
+    // The server stores whatever game type the creator's client sent.
+    store.updateGameType(challenge.settings.gameType as GameType);
 
     // Find the route for the challenge's game type using store.gameModes
     const gameModeRoute =
@@ -359,7 +371,7 @@ const handleJoinChallenge = async () => {
 
     // Re-set challenge context after startOver clears it
     store.currentChallengeId = challenge.id;
-    store.currentParticipantId = myParticipant.id;
+    store.currentParticipantId = myParticipant.id as string | null;
 
     // Close the popup and navigate
     onClose();
@@ -374,7 +386,7 @@ const handleJoinChallenge = async () => {
   }
 };
 
-const rejoinChallenge = async (challengeId) => {
+const rejoinChallenge = async (challengeId: string) => {
   apiError.value = null; // Clear previous errors
   try {
     console.log("Rejoining challenge:", challengeId);
@@ -382,9 +394,8 @@ const rejoinChallenge = async (challengeId) => {
     console.log("Fetched challenge details:", challenge);
 
     // Find the participant record for the current device
-    const myParticipant = challenge.participants.find(
-      (p) => p.deviceId === store.deviceId,
-    );
+    const myParticipant: ParticipantWithId | undefined =
+      challenge.participants.find((p) => p.deviceId === store.deviceId);
 
     if (!myParticipant) {
       console.error(
@@ -417,10 +428,11 @@ const rejoinChallenge = async (challengeId) => {
 
     // Store challenge context in Pinia
     store.currentChallengeId = challenge.id;
-    store.currentParticipantId = myParticipant.id;
+    store.currentParticipantId = myParticipant.id as string | null;
 
     // Set the game type based on the challenge settings
-    store.updateGameType(challenge.settings.gameType);
+    // The server stores whatever game type the creator's client sent.
+    store.updateGameType(challenge.settings.gameType as GameType);
 
     // Find the route for the challenge's game type using store.gameModes
     const gameModeRoute =
@@ -432,7 +444,7 @@ const rejoinChallenge = async (challengeId) => {
 
     // Re-set challenge context after startOver clears it
     store.currentChallengeId = challenge.id;
-    store.currentParticipantId = myParticipant.id;
+    store.currentParticipantId = myParticipant.id as string | null;
 
     // Close the popup and navigate
     onClose();
@@ -442,12 +454,16 @@ const rejoinChallenge = async (challengeId) => {
     // Log the raw error first
     console.error("Failed to rejoin challenge:", err); // Keep logging raw error
 
+    const httpErr = (
+      typeof err === "object" && err !== null ? err : undefined
+    ) as MaybeHttpError | undefined;
+
     // Check specifically for 404 status or 'not found' message
     const isNotFoundError =
-      err?.response?.status === 404 ||
-      (err?.message &&
-        typeof err.message === "string" &&
-        err.message.toLowerCase().includes("not found"));
+      httpErr?.response?.status === 404 ||
+      (httpErr?.message &&
+        typeof httpErr.message === "string" &&
+        httpErr.message.toLowerCase().includes("not found"));
 
     if (isNotFoundError) {
       // Clear the general API error message
@@ -460,7 +476,9 @@ const rejoinChallenge = async (challengeId) => {
       challengeToRemoveId.value = null;
       // Set the general API error message
       apiError.value =
-        err?.message || $t("error.rejoinFailed") || "Error rejoining challenge";
+        (httpErr?.message as string | undefined) ||
+        $t("error.rejoinFailed") ||
+        "Error rejoining challenge";
       console.error("Rejoin API Error (Other):", apiError.value);
     }
   }

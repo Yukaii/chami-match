@@ -278,7 +278,7 @@
         variant="danger"
         fullWidth
         is3d
-        @click="store.toggleResetPopup(true)"
+        @click="store.toggleResetPopup()"
       >
         {{ $t("settings.resetGameData") }}
       </BaseButton>
@@ -286,7 +286,7 @@
   </Modal>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {
   PhArrowCounterClockwise,
   PhDeviceMobile,
@@ -296,6 +296,7 @@ import {
 import { computed, onMounted, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useGameStore } from "../stores/game";
+import type { ColorMode, ColorSpace } from "../types/game";
 import BaseButton from "./base/BaseButton.vue";
 import BaseInput from "./base/BaseInput.vue";
 
@@ -319,7 +320,20 @@ const isBasicGameType = computed(
 
 const isNotImageMode = computed(() => store.gameType !== "image");
 
-const settings = reactive({
+// `mode` and `colorSpace` are widened to string because the template assigns
+// them from inline literal lists (inferred as string[]); onApply narrows them.
+const settings = reactive<{
+  language: string;
+  precision: number;
+  mode: string;
+  colorSpace: string;
+  maxTries: number;
+  realtimePreview: boolean;
+  enableConfetti: boolean;
+  recallTimeout: number;
+  displayName: string;
+  serverUrl: string;
+}>({
   language: localStorage.getItem("lang") || navigator.language || "zh-TW",
   precision: store.precision,
   mode: store.mode,
@@ -339,7 +353,7 @@ const resetServerUrl = () => {
 // Theme handling
 const currentTheme = ref(localStorage.getItem("theme") || "system");
 
-const applyTheme = (theme) => {
+const applyTheme = (theme: string) => {
   if (theme === "system") {
     // Remove any theme class to respect system preference
     document.documentElement.classList.remove("dark", "light");
@@ -360,7 +374,7 @@ const applyTheme = (theme) => {
   }
 };
 
-function setTheme(theme) {
+function setTheme(theme: string) {
   currentTheme.value = theme;
 
   applyTheme(theme);
@@ -398,8 +412,9 @@ const onApply = async () => {
 
   // Update other settings
   store.updatePrecision(settings.precision);
-  store.updateMode(settings.mode);
-  store.updateColorSpace(settings.colorSpace);
+  // Only values from the template's fixed option lists are ever assigned.
+  store.updateMode(settings.mode as ColorMode);
+  store.updateColorSpace(settings.colorSpace as ColorSpace);
   store.updateMaxLife(settings.maxTries);
   store.updateRealtimePreview(settings.realtimePreview);
   store.updateConfetti(settings.enableConfetti);
@@ -409,7 +424,7 @@ const onApply = async () => {
   onClose();
 };
 
-const handleChangeLanguage = (lang) => {
+const handleChangeLanguage = (lang: string) => {
   settings.language = lang;
   locale.value = lang;
   localStorage.setItem("lang", lang);

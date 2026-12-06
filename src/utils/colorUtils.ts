@@ -1,21 +1,22 @@
 import { useGameStore } from "../stores/game";
 import { oklabToRgb } from "./colorSpaceUtils";
 import { hsvToRgb } from "./index";
+import type { AnyColor, HSVColor } from "../types/game";
 
 /**
  * Convert color object to a hex string for CSS based on the current color space
  * @param {Object} color - Color object with properties depending on color space
  * @returns {string} - Hex color string (e.g., "#ff0000")
  */
-export function colorHSVtoHex(color) {
+export function colorHSVtoHex(color: AnyColor | null | undefined): string {
   if (!color || typeof color !== "object") {
     return "#000000";
   }
 
   // Get the current color space from the store
-  let r;
-  let g;
-  let b;
+  let r: number;
+  let g: number;
+  let b: number;
   let store;
 
   try {
@@ -67,7 +68,7 @@ export function colorHSVtoHex(color) {
  * @param {number} b - Blue value (0-255)
  * @returns {string} - Hex color string (e.g., "#ff0000")
  */
-export function rgbToHex(r, g, b) {
+export function rgbToHex(r: number, g: number, b: number): string {
   return `#${componentToHex(r)}${componentToHex(g)}${componentToHex(b)}`;
 }
 
@@ -76,7 +77,7 @@ export function rgbToHex(r, g, b) {
  * @param {number} c - Color component (0-255)
  * @returns {string} - Two-character hex string
  */
-function componentToHex(c) {
+function componentToHex(c: number): string {
   const hex = Math.max(0, Math.min(255, Math.round(c))).toString(16);
   return hex.length === 1 ? `0${hex}` : hex;
 }
@@ -87,7 +88,7 @@ function componentToHex(c) {
  * @param {Object} color2 - Second color in HSV format {h, s, v}
  * @returns {number} - Contrast ratio between the colors
  */
-export function getContrastRatio(color1, color2) {
+export function getContrastRatio(color1: HSVColor, color2: HSVColor): number {
   const rgb1 = hsvToRgb(color1.h, color1.s, color1.v);
   const rgb2 = hsvToRgb(color2.h, color2.s, color2.v);
 
@@ -108,7 +109,7 @@ export function getContrastRatio(color1, color2) {
  * @param {number} b - Blue value (0-255)
  * @returns {number} - Luminance value
  */
-function calculateLuminance(r, g, b) {
+function calculateLuminance(r: number, g: number, b: number): number {
   // Convert RGB to sRGB
   const sR = r / 255;
   const sG = g / 255;

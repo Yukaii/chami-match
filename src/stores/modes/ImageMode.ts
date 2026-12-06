@@ -1,8 +1,28 @@
 import { reactive } from "vue";
+import type {
+  AnyColor,
+  ColorModeState,
+  GameModeOptions,
+  HSVColor,
+} from "../../types/game";
+import { asHSV } from "../../utils/colorTypes";
 import { ContextualMode } from "./ContextualMode";
 
+interface ColorRegion {
+  x: number;
+  y: number;
+  color: HSVColor;
+  score?: number;
+}
+
+interface ColorRegionAnalysis {
+  color: HSVColor;
+  consistency: number;
+  area: number;
+}
+
 // Utility function for generating a fallback color
-function generateFallbackColor() {
+function generateFallbackColor(): HSVColor {
   return {
     h: Math.floor(Math.random() * 360),
     s: Math.floor(Math.random() * 70) + 30, // Ensure some saturation
@@ -11,16 +31,17 @@ function generateFallbackColor() {
 }
 
 // Convert RGB to HSV
-function rgbToHsv(r, g, b) {
+function rgbToHsv(r: number, g: number, b: number): HSVColor {
   r /= 255;
   g /= 255;
   b /= 255;
 
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
-  let h;
+  // max always equals one of r, g, b, so a switch case assigns h.
+  let h!: number;
   // biome-ignore lint/style/useConst: <explanation>
-  let s;
+  let s: number;
   const v = max;
 
   const d = max - min;
@@ -51,10 +72,14 @@ function rgbToHsv(r, g, b) {
 }
 
 // Find a suitable color region in an image
-function findSuitableColorRegion(ctx, width, height) {
+function findSuitableColorRegion(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+): ColorRegion {
   try {
     // Try several random spots to find a good color region
-    let bestRegion = null;
+    let bestRegion: ColorRegion | null = null;
     let bestScore = -1;
     const attempts = 500; // Increased from 10 to get more candidate regions
     const radius = 30;
@@ -119,7 +144,7 @@ function findSuitableColorRegion(ctx, width, height) {
 }
 
 // Analyze a region for color consistency and quality
-function analyzeColorRegion(imageData) {
+function analyzeColorRegion(imageData: ImageData): ColorRegionAnalysis {
   const width = imageData.width;
   const height = imageData.height;
   const data = imageData.data;
@@ -188,7 +213,7 @@ function analyzeColorRegion(imageData) {
   const area = similarPixels / (width * height); // 0 to 1, portion of region with similar colors
 
   // Calculate average RGB of similar pixels
-  let finalColor;
+  let finalColor: HSVColor;
   if (colorCount > 0) {
     const avgR = Math.round(sumR / colorCount);
     const avgG = Math.round(sumG / colorCount);
@@ -208,7 +233,7 @@ function analyzeColorRegion(imageData) {
 }
 
 // Preload an image to ensure it's available
-async function preloadImage(url) {
+async function preloadImage(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.crossOrigin = "anonymous";
@@ -219,7 +244,12 @@ async function preloadImage(url) {
 }
 
 export class ImageMode extends ContextualMode {
-  constructor(options = {}) {
+  prefetchedImages: string[];
+  prefetchBatchSize: number;
+  prefetchThreshold: number;
+  prefetchInProgress: boolean;
+
+  constructor(options: GameModeOptions = {}) {
     super(options);
     this.type = "image";
     this.viewCallbacks = {};
@@ -232,9 +262,9 @@ export class ImageMode extends ContextualMode {
     this.prefetchImageBatch();
   }
 
-  initState() {
+  override initState(): ColorModeState {
     const baseState = super.initState();
-    return reactive({
+    return reactive<ColorModeState>({
       ...baseState,
       imageUrl: null,
       imageLoading: false,
@@ -250,18 +280,18 @@ export class ImageMode extends ContextualMode {
   }
 
   // Generate a random image URL
-  generateRandomImageUrl() {
+  generateRandomImageUrl(): string {
     const size = 600;
     return `https://picsum.photos/${size}/${size}?_=${Date.now()}-${Math.random()}`;
   }
 
   // Prefetch a batch of images in the background
-  async prefetchImageBatch() {
+  async prefetchImageBatch(): Promise<void> {
     if (this.prefetchInProgress) return;
 
     this.prefetchInProgress = true;
     try {
-      const prefetchPromises = [];
+      const prefetchPromises: Promise<string | null>[] = [];
       for (let i = 0; i < this.prefetchBatchSize; i++) {
         const url = this.generateRandomImageUrl();
         prefetchPromises.push(
@@ -286,11 +316,12 @@ export class ImageMode extends ContextualMode {
     }
   }
 
-  async fetchRandomImage() {
-    this.state.imageLoading = true;
+  async fetchRandomImage(): Promise<string | undefined> {
+    const state = this.state!;
+    state.imageLoading = true;
     // Clear previous image and target region
-    this.state.imageUrl = null;
-    Object.assign(this.state.targetRegion, {
+    state.imageUrl = null;
+    Object.assign(state.targetRegion!, {
       x: 0,
       y: 0,
       radius: 20,
@@ -298,7 +329,7 @@ export class ImageMode extends ContextualMode {
     });
 
     try {
-      let url;
+      let url: string | undefined;
 
       // Use a prefetched image if available
       if (this.prefetchedImages.length > 0) {
@@ -318,20 +349,22 @@ export class ImageMode extends ContextualMode {
         );
       }
 
-      this.state.imageUrl = url;
+      state.imageUrl = url;
       return url;
     } catch (error) {
       console.error("Error fetching random image:", error);
       // Generate a new URL in case of error
       const fallbackUrl = this.generateRandomImageUrl();
-      this.state.imageUrl = fallbackUrl;
+      state.imageUrl = fallbackUrl;
       return fallbackUrl;
     } finally {
-      this.state.imageLoading = false;
+      state.imageLoading = false;
     }
   }
 
-  async selectRandomColorFromImage(imageElement) {
+  async selectRandomColorFromImage(
+    imageElement: HTMLImageElement | null | undefined,
+  ): Promise<HSVColor> {
     console.log(
       "ColorMode.selectRandomColorFromImage called with element:",
       imageElement
@@ -360,7 +393,8 @@ export class ImageMode extends ContextualMode {
 
       const canvas = document.createElement("canvas");
       // Set willReadFrequently to true to optimize for multiple getImageData() calls
-      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      // A null context makes drawImage throw below, which falls back.
+      const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
 
       canvas.width = width;
       canvas.height = height;
@@ -390,19 +424,19 @@ export class ImageMode extends ContextualMode {
       console.log("Selected color region:", { x, y, color });
 
       // Ensure we're updating existing reactive object instead of creating new one
-      Object.assign(this.state.targetRegion, {
+      Object.assign(this.state!.targetRegion!, {
         x: Number(x) || 0,
         y: Number(y) || 0,
         radius: 20,
         targetRegionReady: true,
       });
-      this.state.targetRegionReady = true;
+      this.state!.targetRegionReady = true;
 
       return color;
     } catch (error) {
       console.error("Error in selectRandomColorFromImage:", error);
       // Initialize fallback target region
-      this.state.targetRegion = {
+      this.state!.targetRegion = {
         x: 0,
         y: 0,
         radius: 20,
@@ -412,7 +446,7 @@ export class ImageMode extends ContextualMode {
     }
   }
 
-  resetUserInput() {
+  override resetUserInput(): void {
     // Properly initialize userColor if it doesn't exist
     if (!this.state) {
       console.warn("State is undefined in resetUserInput");
@@ -434,7 +468,9 @@ export class ImageMode extends ContextualMode {
     }
   }
 
-  setTargetColorAndGenerateOptions(color) {
+  setTargetColorAndGenerateOptions(
+    color: AnyColor | null | undefined,
+  ): AnyColor[] {
     try {
       if (!this.state) {
         this.state = this.initState();
@@ -446,13 +482,14 @@ export class ImageMode extends ContextualMode {
       }
 
       // Set the target color
-      this.state.randomColor = { ...color };
+      const hsv = asHSV(color);
+      this.state.randomColor = { ...hsv };
 
       // Generate color options array first
-      const options = [];
+      const options: AnyColor[] = [];
 
       // Add the target color
-      options.push({ ...color });
+      options.push({ ...hsv });
 
       // Generate variations
       for (let i = 0; i < 5; i++) {
@@ -461,9 +498,9 @@ export class ImageMode extends ContextualMode {
         const vVariation = Math.floor(Math.random() * 40 - 20);
 
         options.push({
-          h: (color.h + hVariation + 360) % 360,
-          s: Math.max(10, Math.min(100, color.s + sVariation)),
-          v: Math.max(10, Math.min(100, color.v + vVariation)),
+          h: (hsv.h + hVariation + 360) % 360,
+          s: Math.max(10, Math.min(100, hsv.s + sVariation)),
+          v: Math.max(10, Math.min(100, hsv.v + vVariation)),
         });
       }
 
@@ -474,18 +511,18 @@ export class ImageMode extends ContextualMode {
     } catch (error) {
       console.error("Error in setTargetColorAndGenerateOptions:", error);
       const fallbackOptions = Array(6)
-        .fill()
+        .fill(undefined)
         .map(() => generateFallbackColor());
-      this.state.colorOptions = fallbackOptions;
+      this.state!.colorOptions = fallbackOptions;
       return fallbackOptions;
     }
   }
 
   // Override generateColorOptions to ensure we create good options for image colors
-  generateColorOptions() {
+  override generateColorOptions(): AnyColor[] {
     try {
-      const options = [];
-      const baseColor = this.state.randomColor;
+      const options: AnyColor[] = [];
+      const baseColor = asHSV(this.state!.randomColor);
 
       // Always add the target color first
       options.push({ ...baseColor });
@@ -508,12 +545,12 @@ export class ImageMode extends ContextualMode {
     } catch (error) {
       console.error("Error generating color options:", error);
       return Array(6)
-        .fill()
+        .fill(undefined)
         .map(() => generateFallbackColor());
     }
   }
 
-  async startRound() {
+  override async startRound(): Promise<void> {
     try {
       // Make sure we have prefetched images before starting the round
       if (this.prefetchedImages.length === 0 && !this.prefetchInProgress) {
@@ -537,11 +574,12 @@ export class ImageMode extends ContextualMode {
   }
 
   // Override checkGuess to match the ContextualMode behavior
-  checkGuess() {
+  override checkGuess(): boolean {
     // In color mode, we need exact matches since user selects from predefined options
-    const hIsExact = this.state.randomColor.h === this.state.userColor.h;
-    const sIsExact = this.state.randomColor.s === this.state.userColor.s;
-    const vIsExact = this.state.randomColor.v === this.state.userColor.v;
+    const state = this.state!;
+    const hIsExact = state.randomColor.h === state.userColor.h;
+    const sIsExact = state.randomColor.s === state.userColor.s;
+    const vIsExact = state.randomColor.v === state.userColor.v;
 
     return hIsExact && sIsExact && vIsExact;
   }

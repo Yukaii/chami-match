@@ -27,7 +27,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { PhHeart } from "@phosphor-icons/vue";
 import { useGameStore } from "../stores/game";
 

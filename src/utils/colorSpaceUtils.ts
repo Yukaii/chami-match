@@ -3,6 +3,8 @@
  * Provides functions to convert between HSV, RGB, and OKLAB color spaces
  */
 
+import type { HSVColor, OklabColor, RGBColor } from "../types/game";
+
 /**
  * Convert HSV color values to RGB
  * @param {number} h - Hue (0-360)
@@ -10,15 +12,16 @@
  * @param {number} v - Value (0-100)
  * @returns {Object} RGB values (r, g, b) in range 0-255
  */
-export function hsvToRgb(h, s, v) {
+export function hsvToRgb(h: number, s: number, v: number): RGBColor {
   // Normalize values to the range used in calculations
   h = h / 360;
   s = s / 100;
   v = v / 100;
 
-  let r;
-  let g;
-  let b;
+  // Assigned in every branch below (i % 6 is 0..5 for finite input).
+  let r!: number;
+  let g!: number;
+  let b!: number;
 
   if (s === 0) {
     // Achromatic (grey)
@@ -79,7 +82,7 @@ export function hsvToRgb(h, s, v) {
  * @param {number} b - Blue (0-255)
  * @returns {Object} HSV values (h: 0-360, s: 0-100, v: 0-100)
  */
-export function rgbToHsv(r, g, b) {
+export function rgbToHsv(r: number, g: number, b: number): HSVColor {
   // Normalize RGB values
   r = r / 255;
   g = g / 255;
@@ -89,7 +92,8 @@ export function rgbToHsv(r, g, b) {
   const min = Math.min(r, g, b);
   const diff = max - min;
 
-  let h;
+  // max always equals one of r, g, b, so a case below assigns h.
+  let h!: number;
   const s = max === 0 ? 0 : diff / max;
   const v = max;
 
@@ -124,7 +128,7 @@ export function rgbToHsv(r, g, b) {
  * @param {number} v - Value (0-100)
  * @returns {Object} OKLAB values (L: 0-100, a: -128 to 127, b: -128 to 127)
  */
-export function hsvToOklab(h, s, v) {
+export function hsvToOklab(h: number, s: number, v: number): OklabColor {
   // For simplicity, we'll use a simplified approximation
   // Convert HSV to RGB first
   const rgb = hsvToRgb(h, s, v);
@@ -154,7 +158,7 @@ export function hsvToOklab(h, s, v) {
  * @param {number} b - Blue-yellow axis (-128 to 127)
  * @returns {Object} HSV values (h: 0-360, s: 0-100, v: 0-100)
  */
-export function oklabToHsv(L, a, b) {
+export function oklabToHsv(L: number, a: number, b: number): HSVColor {
   // Simplified approximation for demo purposes
   // This is not an accurate OKLAB to HSV conversion
 
@@ -184,7 +188,7 @@ export function oklabToHsv(L, a, b) {
  * @param {number} b - Blue-yellow axis (-128 to 127)
  * @returns {Object} RGB values (r, g, b) in range 0-255
  */
-export function oklabToRgb(L, a, b) {
+export function oklabToRgb(L: number, a: number, b: number): RGBColor {
   // Simplified approximation for demo purposes
   // This is not an accurate OKLAB to RGB conversion
 

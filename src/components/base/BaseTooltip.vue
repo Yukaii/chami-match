@@ -10,20 +10,21 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from "vue";
 
-const props = defineProps({
-  position: {
-    type: String,
-    default: "bottom",
-    validator: (value) => ["top", "right", "bottom", "left"].includes(value),
+export type TooltipPosition = "top" | "right" | "bottom" | "left";
+
+const props = withDefaults(
+  defineProps<{
+    position?: TooltipPosition;
+    className?: string;
+  }>(),
+  {
+    position: "bottom",
+    className: "",
   },
-  className: {
-    type: String,
-    default: "",
-  },
-});
+);
 
 const positionClass = computed(() => {
   switch (props.position) {

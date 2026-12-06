@@ -86,22 +86,25 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useGameStore } from "../stores/game";
+import { RecallMode } from "../stores/modes";
+import type { AnyColor, ModeState } from "../types/game";
+import { asHSV } from "../utils/colorTypes";
 import { colorHSVtoHex } from "../utils/colorUtils";
-import GameNavBar from "./GameNavBar.vue";
-import HealthBar from "./HealthBar.vue";
-import Toolbar from "./Toolbar.vue";
-import BaseButton from "./base/BaseButton.vue";
+import GameNavBar from "../components/GameNavBar.vue";
+import HealthBar from "../components/HealthBar.vue";
+import Toolbar from "../components/Toolbar.vue";
+import BaseButton from "../components/base/BaseButton.vue";
 
 const { t } = useI18n();
 const store = useGameStore();
-const state = computed(() => store.currentModeState || {});
-const lastSelectedColor = ref(null);
+const state = computed((): ModeState => store.currentModeState || {});
+const lastSelectedColor = ref<AnyColor | null>(null);
 const userHasSelected = ref(false);
-const timer = ref(null);
+const timer = ref<ReturnType<typeof setInterval> | null>(null);
 
 // Initialize the game
 onMounted(() => {
@@ -141,8 +144,10 @@ watch(
 watch(
   () => state.value.timeRemaining,
   (newTime) => {
-    if (newTime <= 0 && state.value.timerActive) {
-      store.currentGameMode.hideColor();
+    if (newTime !== undefined && newTime <= 0 && state.value.timerActive) {
+      // This page always runs RecallMode (set in onMounted).
+      const mode = store.currentGameMode;
+      if (mode instanceof RecallMode) mode.hideColor();
     }
   },
 );
@@ -172,11 +177,15 @@ function startTimer() {
   // Only start if color should be visible
   if (state.value.colorVisible && state.value.timerActive) {
     timer.value = setInterval(() => {
-      if (state.value.timeRemaining > 0) {
+      if (
+        state.value.timeRemaining !== undefined &&
+        state.value.timeRemaining > 0
+      ) {
         state.value.timeRemaining -= 1;
       } else {
         clearTimer();
-        store.currentGameMode.hideColor();
+        const mode = store.currentGameMode;
+        if (mode instanceof RecallMode) mode.hideColor();
       }
     }, 1000);
   }
@@ -189,16 +198,17 @@ function clearTimer() {
   }
 }
 
-function selectColor(color) {
+function selectColor(color: AnyColor) {
   // Only allow selection when color is hidden
   if (!state.value.colorVisible) {
-    store.updateUserColor(color.h, color.s, color.v);
+    const { h, s, v } = asHSV(color);
+    store.updateUserColor(h, s, v);
     lastSelectedColor.value = { ...color };
     userHasSelected.value = true;
   }
 }
 
-function isSelectedColor(color) {
+function isSelectedColor(color: AnyColor) {
   if (!state.value.userColor) return false;
   return (
     state.value.userColor.h === color.h &&

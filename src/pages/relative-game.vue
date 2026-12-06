@@ -1,9 +1,9 @@
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted } from "vue";
 import { useGameStore } from "../stores/game";
-import GameNavBar from "./GameNavBar.vue";
-import BaseButton from "./base/BaseButton.vue";
-import BaseSlider from "./base/BaseSlider.vue";
+import GameNavBar from "../components/GameNavBar.vue";
+import BaseButton from "../components/base/BaseButton.vue";
+import BaseSlider from "../components/base/BaseSlider.vue";
 
 const store = useGameStore();
 
@@ -21,8 +21,12 @@ onMounted(() => {
 
 // Create a computed property for the slider - using proper Pinia reactivity
 const valueDifference = computed({
-  get: () => store.userValueDifference,
-  set: (value) => store.updateUserValueDifference(Number.parseInt(value, 10)),
+  // The slider only renders once relativeColors exists, by which point the
+  // mode state (and userValueDifference) has been initialized.
+  get: () => store.userValueDifference as number,
+  // BaseSlider emits the input's string value; parseInt coerces to string.
+  set: (value: number | string) =>
+    store.updateUserValueDifference(Number.parseInt(String(value), 10)),
 });
 
 function submit() {

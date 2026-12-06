@@ -16,7 +16,9 @@
         :disabled="disabled"
         :maxlength="maxLength"
         :class="inputClasses"
-        @input="$emit('update:modelValue', $event.target.value)"
+        @input="
+          $emit('update:modelValue', ($event.target as HTMLInputElement).value)
+        "
         @blur="$emit('blur', $event)"
         @focus="$emit('focus', $event)"
       />
@@ -42,74 +44,54 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from "vue";
 import { cn } from "../../utils";
 
-const props = defineProps({
-  modelValue: {
-    type: [String, Number],
-    default: "",
+export type InputVariant = "default" | "success" | "error";
+export type InputSize = "sm" | "md" | "lg";
+
+const props = withDefaults(
+  defineProps<{
+    modelValue?: string | number;
+    id?: string;
+    label?: string;
+    type?: string;
+    placeholder?: string;
+    disabled?: boolean;
+    variant?: InputVariant;
+    size?: InputSize;
+    maxLength?: string | number;
+    helper?: string;
+    error?: string;
+    is3d?: boolean;
+    fullWidth?: boolean;
+    className?: string;
+    overrideStyles?: boolean;
+  }>(),
+  {
+    modelValue: "",
+    id: () => `input-${Math.random().toString(36).substring(2, 9)}`,
+    label: "",
+    type: "text",
+    placeholder: "",
+    disabled: false,
+    variant: "default",
+    size: "md",
+    maxLength: undefined,
+    helper: "",
+    error: "",
+    is3d: false,
+    fullWidth: true,
+    className: "",
+    overrideStyles: false,
   },
-  id: {
-    type: String,
-    default: () => `input-${Math.random().toString(36).substring(2, 9)}`,
-  },
-  label: {
-    type: String,
-    default: "",
-  },
-  type: {
-    type: String,
-    default: "text",
-  },
-  placeholder: {
-    type: String,
-    default: "",
-  },
-  disabled: {
-    type: Boolean,
-    default: false,
-  },
-  variant: {
-    type: String,
-    default: "default",
-    validator: (value) => ["default", "success", "error"].includes(value),
-  },
-  size: {
-    type: String,
-    default: "md",
-    validator: (value) => ["sm", "md", "lg"].includes(value),
-  },
-  maxLength: {
-    type: [String, Number],
-    default: undefined,
-  },
-  helper: {
-    type: String,
-    default: "",
-  },
-  error: {
-    type: String,
-    default: "",
-  },
-  is3d: {
-    type: Boolean,
-    default: false,
-  },
-  fullWidth: {
-    type: Boolean,
-    default: true,
-  },
-  className: {
-    type: String,
-    default: "",
-  },
-  overrideStyles: {
-    type: Boolean,
-    default: false,
-  },
-});
+);
+
+// Pre-existing quirk kept as-is: props never carry `$slots`, so these lookups
+// are always undefined and the prefix/suffix padding is never applied.
+const propSlots = (props as unknown as { $slots?: Record<string, unknown> })
+  .$slots;
 
 const sizeClasses = computed(() => ({
   sm: "px-2 py-1 text-sm",
@@ -132,8 +114,8 @@ const inputClasses = computed(() => {
     "block rounded-lg border transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2",
     sizeClasses.value[props.size],
     props.fullWidth ? "w-full" : "",
-    props.$slots?.prefix ? "pl-10" : "",
-    props.$slots?.suffix ? "pr-10" : "",
+    propSlots?.prefix ? "pl-10" : "",
+    propSlots?.suffix ? "pr-10" : "",
     props.disabled
       ? "cursor-not-allowed opacity-50 bg-gray-100 dark:bg-gray-700"
       : "",
@@ -150,7 +132,11 @@ const inputClasses = computed(() => {
   return cn(...baseClasses, variant, props.className);
 });
 
-defineEmits(["update:modelValue", "blur", "focus"]);
+defineEmits<{
+  "update:modelValue": [value: string];
+  blur: [event: FocusEvent];
+  focus: [event: FocusEvent];
+}>();
 </script>
 
 <style scoped>

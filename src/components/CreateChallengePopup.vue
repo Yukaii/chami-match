@@ -1,9 +1,13 @@
-<script setup>
+<script setup lang="ts">
 import { PhCheck } from "@phosphor-icons/vue";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useChallengeApi } from "../composables/useChallengeApi";
 import { useGameStore } from "../stores/game";
+import type {
+  CreateChallengePayload,
+  CreateChallengeResponse,
+} from "../types/challenge";
 import Modal from "./Modal.vue";
 import BaseButton from "./base/BaseButton.vue";
 import BaseInput from "./base/BaseInput.vue";
@@ -12,19 +16,27 @@ import BaseSelect from "./base/BaseSelect.vue";
 const { t: $t } = useI18n();
 const store = useGameStore();
 const { createChallenge, isLoading, error } = useChallengeApi();
-const emit = defineEmits(["close", "challengeCreated"]);
+const emit = defineEmits<{
+  close: [];
+  challengeCreated: [];
+}>();
+
+type ExpiresIn = NonNullable<CreateChallengePayload["expiresIn"]>;
 
 const challengeName = ref("");
-const expiration = ref("1h"); // Default expiration
-const createdChallengeInfo = ref(null); // To store { id, accessCode, name, expiresAt }
+const expiration = ref<ExpiresIn | null>("1h"); // Default expiration
+const createdChallengeInfo = ref<CreateChallengeResponse | null>(null); // To store { id, accessCode, name, expiresAt }
 const showCopiedMessage = ref(false);
 
-const expirationOptions = [
+// Vue's `<option :value>` type excludes null, but at runtime a null value is
+// bound as-is and v-model yields it; `submitCreateChallenge` maps it to
+// undefined. Typed as undefined only to satisfy the template check.
+const expirationOptions: { value: ExpiresIn | undefined; label: string }[] = [
   { value: "1h", label: "1 Hour" },
   { value: "24h", label: "24 Hours" },
   { value: "3d", label: "3 Days" },
   { value: "7d", label: "7 Days" },
-  { value: null, label: "Never" }, // Represent 'Never' as null or undefined
+  { value: null as unknown as undefined, label: "Never" }, // Represent 'Never' as null or undefined
 ];
 
 const resetForm = () => {
@@ -45,7 +57,7 @@ const submitCreateChallenge = async () => {
     return;
   }
 
-  const payload = {
+  const payload: CreateChallengePayload = {
     name: challengeName.value,
     expiresIn: expiration.value || undefined, // Send undefined if 'Never' selected
     gameMode: store.gameType, // Use the correct game type here
@@ -102,7 +114,7 @@ const copyToClipboard = async () => {
   }
 };
 
-const getChallengeUrl = () => {
+const getChallengeUrl = (): string => {
   if (!createdChallengeInfo.value?.accessCode) return "";
   // Construct the URL with the current origin and root path, adding the challenge code as a query parameter
   const baseUrl = `${window.location.origin}/`; // Use root path with template literal

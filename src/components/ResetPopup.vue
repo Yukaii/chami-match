@@ -23,7 +23,7 @@
   </Modal>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { useGameStore } from "../stores/game";
 import BaseButton from "./base/BaseButton.vue";
 

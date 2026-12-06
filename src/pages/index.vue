@@ -1,12 +1,12 @@
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Carousel, Navigation, Pagination, Slide } from "vue3-carousel";
 // Removed useChallengeApi import
 import { useGameStore } from "../stores/game";
 // Removed Modal import
-import ChallengePopup from "./ChallengePopup.vue"; // Import the new popup
-import BaseButton from "./base/BaseButton.vue";
+import ChallengePopup from "../components/ChallengePopup.vue"; // Import the new popup
+import BaseButton from "../components/base/BaseButton.vue";
 import "vue3-carousel/dist/carousel.css";
 
 const store = useGameStore();
@@ -19,7 +19,7 @@ const route = useRoute();
 const currentSlide = ref(0);
 // Removed accessCode ref
 // Removed showJoinConfirmPopup ref
-const challengeCodeFromUrl = ref(null); // State for code from URL (still needed for onMounted check)
+const challengeCodeFromUrl = ref<string | null>(null); // State for code from URL (still needed for onMounted check)
 
 // Get the current game mode based on slide index
 const currentGameMode = computed(() => {

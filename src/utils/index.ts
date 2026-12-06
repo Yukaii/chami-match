@@ -1,21 +1,22 @@
-import { clsx } from "clsx";
+import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import type { RGBColor } from "../types/game";
 
-export function cn(...inputs) {
+export function cn(...inputs: ClassValue[]): string {
   return twMerge(clsx(inputs));
 }
 
-export function hsvToRgb(h, s, v) {
-  let r;
-  let g;
-  let b;
+export function hsvToRgb(h: number, s: number, v: number): RGBColor {
+  let r: number;
+  let g: number;
+  let b: number;
 
-  let i;
+  let i: number;
   // biome-ignore lint/style/useConst: <explanation>
-  let f;
-  let p;
-  let q;
-  let t;
+  let f: number;
+  let p: number;
+  let q: number;
+  let t: number;
 
   s /= 100;
   v /= 100;

@@ -79,7 +79,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {
   PhArrowsClockwise,
   PhChartLine,
@@ -107,7 +107,7 @@ const isFlipping = ref(false);
 
 // Fix: Watch the store getters directly with proper function
 watch(
-  () => [store.winningStreak, store.currentRound],
+  () => [store.winningStreak, store.currentRound] as const,
   ([count, round], [prevCount, prevRound]) => {
     if (round === 1) {
       // round reset

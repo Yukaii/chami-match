@@ -11,51 +11,49 @@
   </button>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed } from "vue";
 import { cn } from "../../utils";
 
-const props = defineProps({
-  variant: {
-    type: String,
-    default: "primary",
-    validator: (value) =>
-      ["primary", "secondary", "danger", "outline", "ghost"].includes(value),
-  },
-  size: {
-    type: String,
-    default: "md",
-    validator: (value) => ["xs", "sm", "md", "lg"].includes(value),
-  },
-  type: {
-    type: String,
-    default: "button",
-  },
-  fullWidth: {
-    type: Boolean,
-    default: false,
-  },
-  disabled: {
-    type: Boolean,
-    default: false,
-  },
-  is3d: {
-    type: Boolean,
-    default: false,
-  },
-  // Updated to match attribute in the template
-  className: {
-    type: String,
-    default: "",
-  },
-  // Add a new prop to control whether className should completely override styles
-  overrideStyles: {
-    type: Boolean,
-    default: false,
-  },
-});
+// "info" and "danger_outline" are passed by existing callers (GameNavBar,
+// ChallengePopup) but have no styles below; they're accepted so those usages
+// typecheck, and resolve to no variant classes exactly as before.
+export type ButtonVariant =
+  | "primary"
+  | "secondary"
+  | "danger"
+  | "outline"
+  | "ghost"
+  | "info"
+  | "danger_outline";
+export type ButtonSize = "xs" | "sm" | "md" | "lg";
 
-const variantClasses = computed(() => ({
+const props = withDefaults(
+  defineProps<{
+    variant?: ButtonVariant;
+    size?: ButtonSize;
+    type?: "button" | "submit" | "reset";
+    fullWidth?: boolean;
+    disabled?: boolean;
+    is3d?: boolean;
+    // Updated to match attribute in the template
+    className?: string;
+    // Add a new prop to control whether className should completely override styles
+    overrideStyles?: boolean;
+  }>(),
+  {
+    variant: "primary",
+    size: "md",
+    type: "button",
+    fullWidth: false,
+    disabled: false,
+    is3d: false,
+    className: "",
+    overrideStyles: false,
+  },
+);
+
+const variantClasses = computed<Partial<Record<ButtonVariant, string>>>(() => ({
   primary:
     "bg-linear-to-b from-pink-500 to-pink-600 dark:from-pink-500 dark:to-pink-700 text-white hover:from-pink-400 hover:to-pink-500 focus:from-pink-400 focus:to-pink-500 dark:hover:from-pink-400 dark:hover:to-pink-600 dark:focus:from-pink-400 dark:focus:to-pink-600 focus:ring-pink-400 dark:focus:ring-pink-500 border-b-4 border-pink-700 dark:border-pink-800",
   secondary:
@@ -98,7 +96,9 @@ const buttonClasses = computed(() => {
   return cn(...baseClasses, variant, props.className);
 });
 
-defineEmits(["click"]);
+defineEmits<{
+  click: [event: MouseEvent];
+}>();
 </script>
 
 <style scoped>

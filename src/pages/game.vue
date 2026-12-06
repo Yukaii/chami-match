@@ -1,10 +1,11 @@
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
 import { useChallengeApi } from "../composables/useChallengeApi"; // Import the composable
 import { useGameStore } from "../stores/game";
-import GameNavBar from "./GameNavBar.vue";
-import BaseButton from "./base/BaseButton.vue";
-import BaseSlider from "./base/BaseSlider.vue";
+import type { ColorSpace } from "../types/game";
+import GameNavBar from "../components/GameNavBar.vue";
+import BaseButton from "../components/base/BaseButton.vue";
+import BaseSlider from "../components/base/BaseSlider.vue";
 
 const store = useGameStore();
 const {
@@ -23,44 +24,49 @@ onMounted(() => {
   }
 });
 
+// Slider values. BaseSlider emits the input's string value, so these hold a
+// number initially and a numeric string after the first drag. parseInt
+// coerces its argument to a string anyway; String() makes that explicit.
+type SliderValue = number | string;
+
 // HSV values
-const userH = ref(store.userColor?.h || 0);
-const userS = ref(store.userColor?.s || 0);
-const userV = ref(store.userColor?.v || 0);
+const userH = ref<SliderValue>(store.userColor?.h || 0);
+const userS = ref<SliderValue>(store.userColor?.s || 0);
+const userV = ref<SliderValue>(store.userColor?.v || 0);
 
 // RGB values
-const userR = ref(store.userColor?.r || 0);
-const userG = ref(store.userColor?.g || 0);
-const userB = ref(store.userColor?.b || 0);
+const userR = ref<SliderValue>(store.userColor?.r || 0);
+const userG = ref<SliderValue>(store.userColor?.g || 0);
+const userB = ref<SliderValue>(store.userColor?.b || 0);
 
 // OKLAB values
-const userL = ref(store.userColor?.L || 0);
-const userA = ref(store.userColor?.a || 0);
-const userB_lab = ref(store.userColor?.b || 0);
+const userL = ref<SliderValue>(store.userColor?.L || 0);
+const userA = ref<SliderValue>(store.userColor?.a || 0);
+const userB_lab = ref<SliderValue>(store.userColor?.b || 0);
 
 // Computed values for the current color space
-const colorValues = computed(() => {
+const colorValues = computed((): [number, number, number] => {
   if (colorSpace.value === "rgb") {
     return [
-      Number.parseInt(userR.value, 10),
-      Number.parseInt(userG.value, 10),
-      Number.parseInt(userB.value, 10),
+      Number.parseInt(String(userR.value), 10),
+      Number.parseInt(String(userG.value), 10),
+      Number.parseInt(String(userB.value), 10),
     ];
   }
 
   if (colorSpace.value === "oklab") {
     return [
-      Number.parseInt(userL.value, 10),
-      Number.parseInt(userA.value, 10),
-      Number.parseInt(userB_lab.value, 10),
+      Number.parseInt(String(userL.value), 10),
+      Number.parseInt(String(userA.value), 10),
+      Number.parseInt(String(userB_lab.value), 10),
     ];
   }
 
   // Default: HSV
-  const hsv = [
-    Number.parseInt(userH.value, 10),
-    Number.parseInt(userS.value, 10),
-    Number.parseInt(userV.value, 10),
+  const hsv: [number, number, number] = [
+    Number.parseInt(String(userH.value), 10),
+    Number.parseInt(String(userS.value), 10),
+    Number.parseInt(String(userV.value), 10),
   ];
 
   if (mode.value === "B/W") {
@@ -72,8 +78,10 @@ const colorValues = computed(() => {
 });
 
 // Change the color space
-const changeColorSpace = (space) => {
-  store.updateColorSpace(space);
+// The template iterates a literal ['hsv', 'rgb', 'oklab'] array, which the
+// template type checker widens to string[].
+const changeColorSpace = (space: string) => {
+  store.updateColorSpace(space as ColorSpace);
 };
 
 const submit = () => {
@@ -108,8 +116,8 @@ const startChallenge = () => {
     </div>
 
     <div class="flex gap-2 my-2">
-      <ColorBlock :color="store.randomColor" />
-      <ColorBlock :color="store.userColor" />
+      <ColorBlock :color="store.randomColor!" />
+      <ColorBlock :color="store.userColor!" />
     </div>
 
     <!-- Color Space Selector -->
