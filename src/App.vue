@@ -10,7 +10,7 @@ import ResetPopup from "./components/ResetPopup.vue";
 import SettingsPopup from "./components/SettingsPopup.vue";
 import { useGameStore } from "./stores/game"; // Import store
 
-const { t, locale } = useI18n();
+const { t } = useI18n();
 const store = useGameStore(); // Use the store
 
 // Theme handling moved to the ThemeToggle component and app initialization
@@ -22,30 +22,16 @@ onMounted(() => {
   }
 });
 
-watch(
-  locale,
-  () => {
-    useHead({
-      title: t("title"),
-      meta: [
-        {
-          name: "description",
-          content: t("description"),
-        },
-      ],
-    });
-
-    useSeoMeta({
-      title: t("title"),
-      description: t("description"),
-      ogDescription: t("description"),
-      ogTitle: t("title"),
-      ogImage: `${import.meta.env.VITE_BASE_URL}/og.png`,
-      twitterCard: "summary_large_image",
-    });
-  },
-  { immediate: true },
-);
+// Getters keep the tags reactive to `locale` changes; unhead v2+ requires
+// these composables to run in setup (not inside a watcher callback).
+useSeoMeta({
+  title: () => t("title"),
+  description: () => t("description"),
+  ogDescription: () => t("description"),
+  ogTitle: () => t("title"),
+  ogImage: `${import.meta.env.VITE_BASE_URL}/og.png`,
+  twitterCard: "summary_large_image",
+});
 </script>
 
 <template>

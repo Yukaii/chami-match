@@ -4,6 +4,7 @@ import { Hono } from "hono";
 import { cors } from "hono/cors"; // Import cors
 import { HTTPException } from "hono/http-exception";
 import { v4 as uuidv4 } from "uuid"; // Import uuid
+import { z } from "zod";
 import { getStore, initializeStore } from "./store"; // Import getStore and initializeStore
 import type { Environment } from "./store"; // Import Environment type
 import {
@@ -74,12 +75,12 @@ app.post(
   zValidator("json", CreateChallengePayloadSchema, (result, c) => {
     if (!result.success) {
       // Log the validation errors for debugging
-      console.error("Validation failed:", result.error.errors);
+      console.error("Validation failed:", result.error.issues);
       // Return a more specific error response
       return c.json(
         {
           message: "Validation Failed",
-          errors: result.error.flatten().fieldErrors, // Send flattened errors
+          errors: z.flattenError(result.error).fieldErrors, // Send flattened errors
         },
         400,
       );
@@ -166,7 +167,7 @@ app.post(
       return c.json(
         {
           message: "Validation Failed",
-          errors: result.error.flatten().fieldErrors,
+          errors: z.flattenError(result.error).fieldErrors,
         },
         400,
       );
@@ -272,7 +273,7 @@ app.post(
       // Log the validation errors and the received payload for debugging
       console.error(
         "Attempt Submission Validation failed:",
-        JSON.stringify(result.error.errors, null, 2),
+        JSON.stringify(result.error.issues, null, 2),
       );
       // Log the raw body text to see exactly what was received
       c.req
@@ -284,7 +285,7 @@ app.post(
       return c.json(
         {
           message: "Validation Failed",
-          errors: result.error.flatten().fieldErrors,
+          errors: z.flattenError(result.error).fieldErrors,
         },
         400,
       );
