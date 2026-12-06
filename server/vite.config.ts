@@ -3,7 +3,7 @@ import adapter from "@hono/vite-dev-server/bun";
 import { defineConfig } from "vite";
 
 // Use function form of defineConfig to access the command
-export default defineConfig(({ command }) => {
+export default defineConfig(() => {
   return {
     plugins: [
       devServer({

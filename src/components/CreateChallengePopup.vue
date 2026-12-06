@@ -116,14 +116,18 @@ const getChallengeUrl = () => {
   <Modal :is-open="true" @close="closePopup">
     <template #header>
       <h3 class="text-lg font-medium leading-6 text-gray-900 dark:text-white">
-        {{ createdChallengeInfo ? $t('challenge.createdTitle') : $t('challenge.createTitle') }}
+        {{
+          createdChallengeInfo
+            ? $t("challenge.createdTitle")
+            : $t("challenge.createTitle")
+        }}
       </h3>
     </template>
 
     <div class="mt-2">
       <template v-if="!createdChallengeInfo">
         <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">
-          {{ $t('challenge.setupInfo') }}
+          {{ $t("challenge.setupInfo") }}
         </p>
         <form @submit.prevent="submitCreateChallenge">
           <div class="mb-4">
@@ -143,7 +147,11 @@ const getChallengeUrl = () => {
               :label="$t('challenge.expiresIn')"
               is3d
             >
-              <option v-for="option in expirationOptions" :key="option.value ?? 'null'" :value="option.value">
+              <option
+                v-for="option in expirationOptions"
+                :key="option.value ?? 'null'"
+                :value="option.value"
+              >
                 {{ option.label }}
               </option>
             </BaseSelect>
@@ -152,33 +160,51 @@ const getChallengeUrl = () => {
           <p v-if="error" class="text-sm text-red-500 mb-3">{{ error }}</p>
 
           <div class="mt-4 flex justify-end space-x-2">
-            <BaseButton type="button" variant="secondary" @click="closePopup">{{ $t('cancel') }}</BaseButton>
+            <BaseButton type="button" variant="secondary" @click="closePopup">{{
+              $t("cancel")
+            }}</BaseButton>
             <BaseButton type="submit" variant="primary" :disabled="isLoading">
-              {{ isLoading ? $t('loading') : $t('create') }}
+              {{ isLoading ? $t("loading") : $t("create") }}
             </BaseButton>
           </div>
         </form>
       </template>
       <template v-else>
-         <p class="text-sm text-gray-700 dark:text-gray-300 mb-2">
-            {{ $t('challenge.shareCode') }}
-         </p>
-         <div class="p-3 bg-gray-100 dark:bg-gray-700 rounded font-mono text-center text-xl tracking-widest my-3">
-            {{ createdChallengeInfo.accessCode }}
-         </div>
-         <p v-if="createdChallengeInfo.expiresAt" class="text-xs text-gray-500 dark:text-gray-400 text-center mb-3">
-            Expires: {{ new Date(createdChallengeInfo.expiresAt).toLocaleString() }}
-         </p>
-         <div class="flex justify-center space-x-2">
-             <BaseButton variant="secondary" @click="copyToClipboard()" class="relative">
-                {{ $t('challenge.copyLink') }} <!-- Changed text to Copy Link -->
-                <span v-if="showCopiedMessage" class="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-2 py-1 rounded text-sm flex items-center gap-1">
-                  <PhCheck class="h-4 w-4" weight="bold" />
-                  {{ $t('challenge.copied') }}
-                </span>
-             </BaseButton>
-             <BaseButton variant="primary" @click="closePopup">{{ $t('challenge.done') }}</BaseButton>
-         </div>
+        <p class="text-sm text-gray-700 dark:text-gray-300 mb-2">
+          {{ $t("challenge.shareCode") }}
+        </p>
+        <div
+          class="p-3 bg-gray-100 dark:bg-gray-700 rounded font-mono text-center text-xl tracking-widest my-3"
+        >
+          {{ createdChallengeInfo.accessCode }}
+        </div>
+        <p
+          v-if="createdChallengeInfo.expiresAt"
+          class="text-xs text-gray-500 dark:text-gray-400 text-center mb-3"
+        >
+          Expires:
+          {{ new Date(createdChallengeInfo.expiresAt).toLocaleString() }}
+        </p>
+        <div class="flex justify-center space-x-2">
+          <BaseButton
+            variant="secondary"
+            @click="copyToClipboard()"
+            class="relative"
+          >
+            {{ $t("challenge.copyLink") }}
+            <!-- Changed text to Copy Link -->
+            <span
+              v-if="showCopiedMessage"
+              class="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-2 py-1 rounded text-sm flex items-center gap-1"
+            >
+              <PhCheck class="h-4 w-4" weight="bold" />
+              {{ $t("challenge.copied") }}
+            </span>
+          </BaseButton>
+          <BaseButton variant="primary" @click="closePopup">{{
+            $t("challenge.done")
+          }}</BaseButton>
+        </div>
       </template>
     </div>
   </Modal>

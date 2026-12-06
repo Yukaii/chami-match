@@ -1,5 +1,8 @@
 <template>
-  <div class="aspect-square w-full max-w-[50%] rounded-lg" :style="{ backgroundColor: colorStr }" />
+  <div
+    class="aspect-square w-full max-w-[50%] rounded-lg"
+    :style="{ backgroundColor: colorStr }"
+  />
 </template>
 
 <script setup>

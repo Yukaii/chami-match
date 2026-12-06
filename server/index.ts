@@ -1,4 +1,4 @@
-import type { ExecutionContext, KVNamespace } from "@cloudflare/workers-types"; // Import ExecutionContext and KVNamespace
+import type { ExecutionContext } from "@cloudflare/workers-types";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import { cors } from "hono/cors"; // Import cors
@@ -6,7 +6,6 @@ import { HTTPException } from "hono/http-exception";
 import { v4 as uuidv4 } from "uuid"; // Import uuid
 import { getStore, initializeStore } from "./store"; // Import getStore and initializeStore
 import type { Environment } from "./store"; // Import Environment type
-import type { IChallengeStore } from "./store/base"; // Import base interface if needed elsewhere
 import {
   type Attempt, // Import Attempt type
   type Challenge,

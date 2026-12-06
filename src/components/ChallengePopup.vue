@@ -1,12 +1,20 @@
 <template>
   <Modal size="medium" :is-open="store.challengePopupOpen" @on-close="onClose">
-    <div class="mb-4 text-center text-lg font-bold text-gray-900 dark:text-white">{{ $t('challenge.title') || 'Challenges' }}</div>
+    <div
+      class="mb-4 text-center text-lg font-bold text-gray-900 dark:text-white"
+    >
+      {{ $t("challenge.title") || "Challenges" }}
+    </div>
 
     <!-- Challenge content will go here -->
     <div class="space-y-4">
       <!-- Join Challenge Section -->
       <div class="border-t pt-4 dark:border-gray-700">
-        <h3 class="text-lg font-semibold mb-2 text-center text-gray-700 dark:text-gray-300">{{ $t('joinChallenge') }}</h3>
+        <h3
+          class="text-lg font-semibold mb-2 text-center text-gray-700 dark:text-gray-300"
+        >
+          {{ $t("joinChallenge") }}
+        </h3>
         <div class="flex gap-2">
           <div class="flex-1">
             <BaseInput
@@ -25,69 +33,129 @@
             :disabled="isApiLoading || accessCode.length !== 6"
             @click="handleJoinChallenge"
           >
-            {{ isApiLoading ? $t('loading') : $t('join') }}
+            {{ isApiLoading ? $t("loading") : $t("join") }}
           </BaseButton>
         </div>
-        <p v-if="apiError" class="text-red-500 text-sm mt-1 text-center">{{ apiError }}</p>
+        <p v-if="apiError" class="text-red-500 text-sm mt-1 text-center">
+          {{ apiError }}
+        </p>
       </div>
 
       <!-- Joined Challenges List -->
-      <div v-if="activeChallenges.length > 0" class="border-t pt-4 dark:border-gray-700">
-        <h3 class="text-lg font-semibold mb-2 text-center text-gray-700 dark:text-gray-300">{{ $t('joinedChallengesTitle') || 'Joined Challenges' }}</h3>
+      <div
+        v-if="activeChallenges.length > 0"
+        class="border-t pt-4 dark:border-gray-700"
+      >
+        <h3
+          class="text-lg font-semibold mb-2 text-center text-gray-700 dark:text-gray-300"
+        >
+          {{ $t("joinedChallengesTitle") || "Joined Challenges" }}
+        </h3>
         <ul class="space-y-2 max-h-40 overflow-y-auto">
-          <li v-for="challenge in activeChallenges" :key="challenge.id" class="flex justify-between items-center p-2 bg-gray-100 dark:bg-gray-700 rounded">
-            <div class="flex-1 min-w-0 mr-2"> <!-- Wrapper for text content -->
-              <p class="truncate font-medium">{{ challenge.name }} ({{ challenge.accessCode }})</p>
-              <p v-if="challenge.gameMode" class="text-xs text-gray-500 dark:text-gray-400 truncate">
-                {{ $t(`gameModes.${challenge.gameMode}.name`, challenge.gameMode) }} <!-- Display game mode -->
+          <li
+            v-for="challenge in activeChallenges"
+            :key="challenge.id"
+            class="flex justify-between items-center p-2 bg-gray-100 dark:bg-gray-700 rounded"
+          >
+            <div class="flex-1 min-w-0 mr-2">
+              <!-- Wrapper for text content -->
+              <p class="truncate font-medium">
+                {{ challenge.name }} ({{ challenge.accessCode }})
+              </p>
+              <p
+                v-if="challenge.gameMode"
+                class="text-xs text-gray-500 dark:text-gray-400 truncate"
+              >
+                {{
+                  $t(`gameModes.${challenge.gameMode}.name`, challenge.gameMode)
+                }}
+                <!-- Display game mode -->
               </p>
             </div>
-            <BaseButton variant="outline" size="xs" @click="rejoinChallenge(challenge.id)" class="flex-shrink-0"> <!-- Prevent button shrinking -->
-              {{ $t('play') || 'Play' }}
+            <BaseButton
+              variant="outline"
+              size="xs"
+              @click="rejoinChallenge(challenge.id)"
+              class="flex-shrink-0"
+            >
+              <!-- Prevent button shrinking -->
+              {{ $t("play") || "Play" }}
             </BaseButton>
           </li>
         </ul>
       </div>
 
       <!-- Expired/Unavailable Challenges List -->
-      <div v-if="expiredChallenges.length > 0" class="border-t pt-4 dark:border-gray-700">
-        <h3 class="text-lg font-semibold mb-2 text-center text-gray-500 dark:text-gray-400">{{ $t('expiredChallengesTitle') || 'Expired Challenges' }}</h3>
+      <div
+        v-if="expiredChallenges.length > 0"
+        class="border-t pt-4 dark:border-gray-700"
+      >
+        <h3
+          class="text-lg font-semibold mb-2 text-center text-gray-500 dark:text-gray-400"
+        >
+          {{ $t("expiredChallengesTitle") || "Expired Challenges" }}
+        </h3>
         <ul class="space-y-2 max-h-20 overflow-y-auto">
-          <li v-for="challenge in expiredChallenges" :key="challenge.id" class="flex justify-between items-center p-2 bg-gray-200 dark:bg-gray-800 rounded opacity-60">
-            <span class="truncate mr-2 text-gray-500 dark:text-gray-400">{{ challenge.name }} ({{ challenge.accessCode }})</span>
-             <BaseButton variant="danger_outline" size="xs" @click="removeChallenge(challenge.id)">
-               {{ $t('remove') || 'Remove' }}
-             </BaseButton>
+          <li
+            v-for="challenge in expiredChallenges"
+            :key="challenge.id"
+            class="flex justify-between items-center p-2 bg-gray-200 dark:bg-gray-800 rounded opacity-60"
+          >
+            <span class="truncate mr-2 text-gray-500 dark:text-gray-400"
+              >{{ challenge.name }} ({{ challenge.accessCode }})</span
+            >
+            <BaseButton
+              variant="danger_outline"
+              size="xs"
+              @click="removeChallenge(challenge.id)"
+            >
+              {{ $t("remove") || "Remove" }}
+            </BaseButton>
           </li>
         </ul>
       </div>
 
       <!-- Server Unavailable Message -->
-       <div v-if="!store.isServerAvailable" class="border-t pt-4 dark:border-gray-700">
-          <div class="text-center text-red-500 dark:text-red-400">
-            {{ $t('serverUnavailable') }}
-          </div>
+      <div
+        v-if="!store.isServerAvailable"
+        class="border-t pt-4 dark:border-gray-700"
+      >
+        <div class="text-center text-red-500 dark:text-red-400">
+          {{ $t("serverUnavailable") }}
         </div>
+      </div>
     </div>
 
     <!-- Close button or other actions if needed -->
     <div class="mt-6 flex justify-end">
-       <BaseButton variant="secondary" @click="onClose">
-         {{ $t('close') || 'Close' }}
-       </BaseButton>
+      <BaseButton variant="secondary" @click="onClose">
+        {{ $t("close") || "Close" }}
+      </BaseButton>
     </div>
 
     <!-- Confirmation Dialog Section -->
-    <div v-if="challengeToRemoveId" class="mt-4 p-4 border border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20 rounded">
+    <div
+      v-if="challengeToRemoveId"
+      class="mt-4 p-4 border border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20 rounded"
+    >
       <p class="text-sm text-red-700 dark:text-red-300 mb-3">
-        {{ $t('confirmRemoveChallengeNotFoundMessage', { name: challengeToRemoveName }) || `You were not found in "${challengeToRemoveName}". Remove it from your list?` }}
+        {{
+          $t("confirmRemoveChallengeNotFoundMessage", {
+            name: challengeToRemoveName,
+          }) ||
+          `You were not found in "${challengeToRemoveName}". Remove it from your list?`
+        }}
       </p>
       <div class="flex justify-end gap-2">
         <BaseButton variant="danger" size="sm" @click="confirmRemoveChallenge">
-          {{ $t('confirm') || 'Confirm' }}
+          {{ $t("confirm") || "Confirm" }}
         </BaseButton>
-        <BaseButton variant="secondary" size="sm" @click="cancelRemoveChallenge">
-          {{ $t('cancel') || 'Cancel' }}
+        <BaseButton
+          variant="secondary"
+          size="sm"
+          @click="cancelRemoveChallenge"
+        >
+          {{ $t("cancel") || "Cancel" }}
         </BaseButton>
       </div>
     </div>

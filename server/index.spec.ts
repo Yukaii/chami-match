@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { beforeEach, describe, expect, it } from "bun:test";
 import { v4 as uuidv4 } from "uuid"; // Import uuid for generating test IDs
 import { appInstance as app } from "./index"; // Import named export for testing
 import { getStore } from "./store"; // Import getStore instead of store
@@ -7,7 +7,6 @@ import type {
   Challenge,
   CreateChallengePayload,
   JoinChallengePayload,
-  LeaderboardEntry, // Add LeaderboardEntry
   LeaderboardResponse, // Add LeaderboardResponse
   Participant,
   SubmitAttemptPayload, // Add SubmitAttemptPayload
@@ -780,7 +779,6 @@ describe("Challenge API", () => {
 
   describe("GET /api/challenges/:id", () => {
     let createdChallenge: CreateSuccessResponse;
-    let creator: Participant;
 
     beforeEach(async () => {
       // Already async, good
@@ -807,7 +805,6 @@ describe("Challenge API", () => {
       const creatorP = initialChallengeState.participants[0];
       if (!creatorP)
         throw new Error("Setup failed: Creator participant is undefined");
-      creator = creatorP;
     });
 
     it("should return the full challenge details for a valid ID", async () => {

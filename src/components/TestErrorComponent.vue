@@ -54,23 +54,33 @@ onMounted(() => {
 
     <div class="space-y-4">
       <div class="space-x-2">
-        <button class="rounded-sm bg-red-600 px-3 py-1 text-white" @click="triggerRenderError">
+        <button
+          class="rounded-sm bg-red-600 px-3 py-1 text-white"
+          @click="triggerRenderError"
+        >
           Render Error
         </button>
-        <button class="rounded-sm bg-orange-600 px-3 py-1 text-white" @click="triggerMethodError">
+        <button
+          class="rounded-sm bg-orange-600 px-3 py-1 text-white"
+          @click="triggerMethodError"
+        >
           Method Error
         </button>
-        <button class="rounded-sm bg-yellow-600 px-3 py-1 text-white" @click="triggerComputedError">
+        <button
+          class="rounded-sm bg-yellow-600 px-3 py-1 text-white"
+          @click="triggerComputedError"
+        >
           Computed Error
         </button>
-        <button class="rounded-sm bg-green-600 px-3 py-1 text-white" @click="triggerLifecycleError">
+        <button
+          class="rounded-sm bg-green-600 px-3 py-1 text-white"
+          @click="triggerLifecycleError"
+        >
           Lifecycle Error
         </button>
       </div>
 
-      <div>
-        Current error type: {{ errorType }}
-      </div>
+      <div>Current error type: {{ errorType }}</div>
 
       <!-- This will cause a render error if shouldError is true -->
       <div v-if="shouldError">
@@ -78,9 +88,7 @@ onMounted(() => {
       </div>
 
       <!-- This will show computed error -->
-      <div>
-        Computed value: {{ errorProneComputed }}
-      </div>
+      <div>Computed value: {{ errorProneComputed }}</div>
     </div>
   </div>
 </template>

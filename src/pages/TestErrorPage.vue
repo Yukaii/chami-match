@@ -34,18 +34,36 @@ const triggerAsyncError = async () => {
     <h1 class="mb-6 text-2xl font-bold">Error Boundary Test Page</h1>
 
     <div class="mb-6 space-y-2">
-      <p>This page allows you to test different error scenarios to see how the ErrorBoundary component handles them.</p>
-      <p class="text-yellow-500">Remember to comment out or remove this page before production!</p>
+      <p>
+        This page allows you to test different error scenarios to see how the
+        ErrorBoundary component handles them.
+      </p>
+      <p class="text-yellow-500">
+        Remember to comment out or remove this page before production!
+      </p>
     </div>
 
     <div class="mb-6 space-x-3">
-      <button class="rounded-sm bg-blue-600 px-4 py-2 text-white" @click="resetComponent">
+      <button
+        class="rounded-sm bg-blue-600 px-4 py-2 text-white"
+        @click="resetComponent"
+      >
         Reset Component
       </button>
-      <button class="rounded-sm bg-purple-600 px-4 py-2 text-white" @click="triggerAsyncError">
+      <button
+        class="rounded-sm bg-purple-600 px-4 py-2 text-white"
+        @click="triggerAsyncError"
+      >
         Async Error
       </button>
-      <button class="rounded-sm bg-red-600 px-4 py-2 text-white" @click="() => { throw new Error('Direct Error') }">
+      <button
+        class="rounded-sm bg-red-600 px-4 py-2 text-white"
+        @click="
+          () => {
+            throw new Error('Direct Error');
+          }
+        "
+      >
         Direct Error
       </button>
     </div>

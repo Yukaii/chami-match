@@ -1,6 +1,10 @@
 <template>
   <div class="w-auto">
-    <label v-if="label" :for="id" class="mb-2 block font-medium text-gray-900 dark:text-white">
+    <label
+      v-if="label"
+      :for="id"
+      class="mb-2 block font-medium text-gray-900 dark:text-white"
+    >
       {{ label }}
     </label>
     <div class="relative group w-fit" :class="{ 'w-full': fullWidth }">
@@ -16,20 +20,35 @@
         <option v-if="placeholder" value="" disabled>{{ placeholder }}</option>
         <slot></slot>
       </select>
-      <div 
+      <div
         class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 transition-transform duration-200"
         :class="{
-          'group-hover:-translate-y-0.5 group-focus-within:-translate-y-1 group-active:translate-y-0.5': is3d,
-          'transform-none': !is3d
+          'group-hover:-translate-y-0.5 group-focus-within:-translate-y-1 group-active:translate-y-0.5':
+            is3d,
+          'transform-none': !is3d,
         }"
       >
-        <svg class="h-5 w-5 text-gray-400 dark:text-gray-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-          <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
+        <svg
+          class="h-5 w-5 text-gray-400 dark:text-gray-500"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path
+            fillRule="evenodd"
+            d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+            clipRule="evenodd"
+          />
         </svg>
       </div>
     </div>
-    <p v-if="helper" class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ helper }}</p>
-    <p v-if="error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ error }}</p>
+    <p v-if="helper" class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+      {{ helper }}
+    </p>
+    <p v-if="error" class="mt-1 text-sm text-red-600 dark:text-red-400">
+      {{ error }}
+    </p>
   </div>
 </template>
 
@@ -155,7 +174,7 @@ select:focus {
 @-moz-document url-prefix() {
   select {
     text-indent: 0.01px;
-    text-overflow: '';
+    text-overflow: "";
     padding-right: 2rem;
   }
 }

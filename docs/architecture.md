@@ -1,6 +1,7 @@
 # Chami Match - Architecture and Project Structure Documentation
 
 ## Table of Contents
+
 - [Overview](#overview)
 - [Application Architecture](#application-architecture)
 - [Project Structure](#project-structure)
@@ -93,6 +94,7 @@ All game modes inherit from a base `BaseMode` class that defines the common inte
 ```
 
 Each mode implements the following methods:
+
 - `initState()`: Initialize mode-specific state
 - `startRound()`: Start a new round with a new target color
 - `checkGuess()`: Check if the user's guess matches the target
@@ -105,6 +107,7 @@ The application uses Pinia for state management with the following stores:
 ### Game Store (`stores/game.js`)
 
 The main store that manages:
+
 - Game sessions
 - User preferences
 - Game history
@@ -112,6 +115,7 @@ The main store that manages:
 - UI state (popups, settings)
 
 Key features:
+
 - Persistent storage using `useStorage` from VueUse
 - Game session tracking
 - Score and statistics calculation
@@ -121,14 +125,14 @@ Key features:
 
 Vue Router is used for navigation between different screens:
 
-| Path | Component | Description |
-|------|-----------|-------------|
-| `/` | `WelcomeScreen` | Landing page with game mode selection |
-| `/game` | `GameScreen` | Standard color matching game |
-| `/context-game` | `ContextGameScreen` | Contextual color selection game |
-| `/relative-game` | `RelativeGameScreen` | Relative brightness/contrast game |
-| `/image-game` | `ImageGameScreen` | Image-based color matching |
-| `/recall-game` | `RecallGameScreen` | Color memory/recall game |
+| Path             | Component            | Description                           |
+| ---------------- | -------------------- | ------------------------------------- |
+| `/`              | `WelcomeScreen`      | Landing page with game mode selection |
+| `/game`          | `GameScreen`         | Standard color matching game          |
+| `/context-game`  | `ContextGameScreen`  | Contextual color selection game       |
+| `/relative-game` | `RelativeGameScreen` | Relative brightness/contrast game     |
+| `/image-game`    | `ImageGameScreen`    | Image-based color matching            |
+| `/recall-game`   | `RecallGameScreen`   | Color memory/recall game              |
 
 A special `/test-error` route is available in non-production environments for testing error handling.
 
@@ -183,6 +187,7 @@ The application automatically detects the user's browser language and falls back
 ### Color Utilities (`utils/colorUtils.js`)
 
 Functions for color manipulation and conversion:
+
 - `colorHSVtoHex()`: Convert HSV color to hex string
 - `rgbToHex()`: Convert RGB values to hex string
 - `getContrastRatio()`: Calculate contrast ratio between colors
@@ -192,6 +197,7 @@ Functions for color manipulation and conversion:
 ### Confetti Utilities (`utils/confetti.js`)
 
 Functions for celebratory effects:
+
 - `celebrateFirstTry()`: Display confetti animation when user gets the correct color on first try
 
 ## Theme Management

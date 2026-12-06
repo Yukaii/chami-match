@@ -59,12 +59,12 @@ class StandardMode extends BaseMode {
 
   // Initialize mode-specific state
   initState(): {
-    randomColor: { h: number, s: number, v: number },
-    userColor: { h: number, s: number, v: number }
+    randomColor: { h: number; s: number; v: number };
+    userColor: { h: number; s: number; v: number };
   };
 
   // Generate a random color based on the mode (Color or B/W)
-  generateRandomColor(): { h: number, s: number, v: number };
+  generateRandomColor(): { h: number; s: number; v: number };
 
   // Start a new round with a new random color
   startRound(): void;
@@ -76,10 +76,14 @@ class StandardMode extends BaseMode {
   checkGuess(): boolean;
 
   // Create a history record of the attempt
-  createHistoryRecord(wasSuccess: boolean, round: number, sessionId: string): {
-    type: string,
-    guessedColor: { h: number, s: number, v: number },
-    actualColor: { h: number, s: number, v: number }
+  createHistoryRecord(
+    wasSuccess: boolean,
+    round: number,
+    sessionId: string,
+  ): {
+    type: string;
+    guessedColor: { h: number; s: number; v: number };
+    actualColor: { h: number; s: number; v: number };
   };
 }
 ```
@@ -94,29 +98,33 @@ class ContextualMode extends BaseMode {
 
   // Initialize mode-specific state
   initState(): {
-    randomColor: { h: number, s: number, v: number },
-    userColor: { h: number, s: number, v: number },
-    colorOptions: Array<{ h: number, s: number, v: number }>
+    randomColor: { h: number; s: number; v: number };
+    userColor: { h: number; s: number; v: number };
+    colorOptions: Array<{ h: number; s: number; v: number }>;
   };
 
   // Generate color options including the target color
-  generateColorOptions(): Array<{ h: number, s: number, v: number }>;
+  generateColorOptions(): Array<{ h: number; s: number; v: number }>;
 
   // Start a new round
   startRound(): void;
 
   // Select a color from the options
-  selectColor(color: { h: number, s: number, v: number }): void;
+  selectColor(color: { h: number; s: number; v: number }): void;
 
   // Check if the selected color matches the target
   checkGuess(): boolean;
 
   // Create a history record of the attempt
-  createHistoryRecord(wasSuccess: boolean, round: number, sessionId: string): {
-    type: string,
-    guessedColor: { h: number, s: number, v: number },
-    actualColor: { h: number, s: number, v: number },
-    options: Array<{ h: number, s: number, v: number }>
+  createHistoryRecord(
+    wasSuccess: boolean,
+    round: number,
+    sessionId: string,
+  ): {
+    type: string;
+    guessedColor: { h: number; s: number; v: number };
+    actualColor: { h: number; s: number; v: number };
+    options: Array<{ h: number; s: number; v: number }>;
   };
 }
 ```
@@ -131,19 +139,19 @@ class RelativeMode extends BaseMode {
 
   // Initialize mode-specific state
   initState(): {
-    randomColor: { h: number, s: number, v: number },
-    surroundingColor: { h: number, s: number, v: number },
-    userValueDifference: number,
+    randomColor: { h: number; s: number; v: number };
+    surroundingColor: { h: number; s: number; v: number };
+    userValueDifference: number;
     relativeColors: {
-      target: { h: number, s: number, v: number },
-      surrounding: { h: number, s: number, v: number }
-    }
+      target: { h: number; s: number; v: number };
+      surrounding: { h: number; s: number; v: number };
+    };
   };
 
   // Generate random colors for the target and surrounding
   generateRandomColor(): {
-    target: { h: number, s: number, v: number },
-    surrounding: { h: number, s: number, v: number }
+    target: { h: number; s: number; v: number };
+    surrounding: { h: number; s: number; v: number };
   };
 
   // Start a new round
@@ -156,14 +164,18 @@ class RelativeMode extends BaseMode {
   checkGuess(): boolean;
 
   // Create a history record of the attempt
-  createHistoryRecord(wasSuccess: boolean, round: number, sessionId: string): {
-    type: string,
-    guessedDifference: number,
-    actualDifference: number,
+  createHistoryRecord(
+    wasSuccess: boolean,
+    round: number,
+    sessionId: string,
+  ): {
+    type: string;
+    guessedDifference: number;
+    actualDifference: number;
     relativeColors: {
-      target: { h: number, s: number, v: number },
-      surrounding: { h: number, s: number, v: number }
-    }
+      target: { h: number; s: number; v: number };
+      surrounding: { h: number; s: number; v: number };
+    };
   };
 }
 ```
@@ -178,30 +190,34 @@ class ImageMode extends BaseMode {
 
   // Initialize mode-specific state
   initState(): {
-    randomColor: { h: number, s: number, v: number },
-    userColor: { h: number, s: number, v: number },
-    colorOptions: Array<{ h: number, s: number, v: number }>,
-    imageUrl: string
+    randomColor: { h: number; s: number; v: number };
+    userColor: { h: number; s: number; v: number };
+    colorOptions: Array<{ h: number; s: number; v: number }>;
+    imageUrl: string;
   };
 
   // Generate color options for the current image
-  generateColorOptions(): Array<{ h: number, s: number, v: number }>;
+  generateColorOptions(): Array<{ h: number; s: number; v: number }>;
 
   // Start a new round with a new image
   startRound(): void;
 
   // Select a color from the options
-  selectColor(color: { h: number, s: number, v: number }): void;
+  selectColor(color: { h: number; s: number; v: number }): void;
 
   // Check if the selected color matches the target
   checkGuess(): boolean;
 
   // Create a history record of the attempt
-  createHistoryRecord(wasSuccess: boolean, round: number, sessionId: string): {
-    type: string,
-    guessedColor: { h: number, s: number, v: number },
-    actualColor: { h: number, s: number, v: number },
-    imageUrl: string
+  createHistoryRecord(
+    wasSuccess: boolean,
+    round: number,
+    sessionId: string,
+  ): {
+    type: string;
+    guessedColor: { h: number; s: number; v: number };
+    actualColor: { h: number; s: number; v: number };
+    imageUrl: string;
   };
 }
 ```
@@ -219,16 +235,16 @@ class RecallMode extends StandardMode {
 
   // Initialize mode-specific state
   initState(): {
-    randomColor: { h: number, s: number, v: number },
-    userColor: { h: number, s: number, v: number },
-    colorOptions: Array<{ h: number, s: number, v: number }>,
-    colorVisible: boolean,
-    timerActive: boolean,
-    timeRemaining: number
+    randomColor: { h: number; s: number; v: number };
+    userColor: { h: number; s: number; v: number };
+    colorOptions: Array<{ h: number; s: number; v: number }>;
+    colorVisible: boolean;
+    timerActive: boolean;
+    timeRemaining: number;
   };
 
   // Generate color options including the target color
-  generateColorOptions(): Array<{ h: number, s: number, v: number }>;
+  generateColorOptions(): Array<{ h: number; s: number; v: number }>;
 
   // Start a new round
   startRound(): void;
@@ -298,15 +314,15 @@ interface GameGetters {
 
   // Current game mode state accessors
   currentModeState: object | null;
-  randomColor: { h: number, s: number, v: number } | null;
-  userColor: { h: number, s: number, v: number } | null;
+  randomColor: { h: number; s: number; v: number } | null;
+  userColor: { h: number; s: number; v: number } | null;
   relativeColors: {
-    target: { h: number, s: number, v: number },
-    surrounding: { h: number, s: number, v: number }
+    target: { h: number; s: number; v: number };
+    surrounding: { h: number; s: number; v: number };
   } | null;
   userValueDifference: number | null;
-  surroundingColor: { h: number, s: number, v: number } | null;
-  colorOptions: Array<{ h: number, s: number, v: number }>;
+  surroundingColor: { h: number; s: number; v: number } | null;
+  colorOptions: Array<{ h: number; s: number; v: number }>;
 
   // Game statistics
   winRate: string;
@@ -363,7 +379,7 @@ interface GameActions {
 
 ```typescript
 // Convert HSV color object to a hex string for CSS
-function colorHSVtoHex(color: { h: number, s: number, v: number }): string;
+function colorHSVtoHex(color: { h: number; s: number; v: number }): string;
 
 // Convert RGB values to hex string
 function rgbToHex(r: number, g: number, b: number): string;
@@ -373,15 +389,19 @@ function componentToHex(c: number): string;
 
 // Calculate the contrast ratio between two colors
 function getContrastRatio(
-  color1: { h: number, s: number, v: number },
-  color2: { h: number, s: number, v: number }
+  color1: { h: number; s: number; v: number },
+  color2: { h: number; s: number; v: number },
 ): number;
 
 // Calculate relative luminance of an RGB color according to WCAG
 function calculateLuminance(r: number, g: number, b: number): number;
 
 // Convert HSV to RGB
-function hsvToRgb(h: number, s: number, v: number): { r: number, g: number, b: number };
+function hsvToRgb(
+  h: number,
+  s: number,
+  v: number,
+): { r: number; g: number; b: number };
 ```
 
 ### Confetti Utilities

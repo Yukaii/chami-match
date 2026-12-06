@@ -358,7 +358,7 @@ const positionUpdateTrigger = ref(0);
 // Create a reactive computed property for the adjusted position
 const adjustedTargetPosition = computed(() => {
   // Including positionUpdateTrigger in the computation makes this reactive
-  positionUpdateTrigger.value;
+  void positionUpdateTrigger.value;
   if (!getTargetRegion.value || getTargetRegion.value.x === undefined) {
     return { x: 0, y: 0 };
   }
@@ -396,7 +396,7 @@ watch([imageWrapperRef, imageElement], ([newWrapper, newImage]) => {
     <div class="flex h-full flex-col items-center gap-4">
       <!-- Game instructions -->
       <div class="text-center">
-        <p>{{ $t('gameModes.color.instructions') }}</p>
+        <p>{{ $t("gameModes.color.instructions") }}</p>
       </div>
 
       <!-- Image container -->
@@ -405,8 +405,13 @@ watch([imageWrapperRef, imageElement], ([newWrapper, newImage]) => {
         class="relative flex-1 w-full max-w-md mx-auto overflow-hidden image-container"
       >
         <!-- Loading spinner -->
-        <div v-if="!imageLoaded || imageProcessing" class="absolute inset-0 flex items-center justify-center bg-gray-100 dark:bg-gray-800">
-          <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-pink-500"></div>
+        <div
+          v-if="!imageLoaded || imageProcessing"
+          class="absolute inset-0 flex items-center justify-center bg-gray-100 dark:bg-gray-800"
+        >
+          <div
+            class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-pink-500"
+          ></div>
         </div>
 
         <!-- Image with target circle -->
@@ -422,23 +427,34 @@ watch([imageWrapperRef, imageElement], ([newWrapper, newImage]) => {
               class="object-contain rounded-lg game-image"
               crossorigin="anonymous"
               @load="handleImageLoad"
-              @error="console.error('Image failed to load:', store.currentModeState.imageUrl)"
+              @error="
+                console.error(
+                  'Image failed to load:',
+                  store.currentModeState.imageUrl,
+                )
+              "
             />
 
             <!-- Target circle overlay - now using computed adjustedTargetPosition -->
             <div
-              v-if="imageLoaded && !imageProcessing && getTargetRegion?.x !== undefined"
+              v-if="
+                imageLoaded &&
+                !imageProcessing &&
+                getTargetRegion?.x !== undefined
+              "
               class="absolute pointer-events-none shadow-lg overflow-hidden rounded-full"
-              :class="{ 'border-black border-2': isTargetColorLight, 'border-white border-2': !isTargetColorLight }"
+              :class="{
+                'border-black border-2': isTargetColorLight,
+                'border-white border-2': !isTargetColorLight,
+              }"
               :style="{
                 width: `${targetCircleSize}px`,
                 height: `${targetCircleSize}px`,
-                top: `${adjustedTargetPosition.y - targetCircleSize/2}px`,
-                left: `${adjustedTargetPosition.x - targetCircleSize/2}px`,
-                zIndex: 10
+                top: `${adjustedTargetPosition.y - targetCircleSize / 2}px`,
+                left: `${adjustedTargetPosition.x - targetCircleSize / 2}px`,
+                zIndex: 10,
               }"
-            >
-            </div>
+            ></div>
           </div>
         </div>
 
@@ -450,8 +466,11 @@ watch([imageWrapperRef, imageElement], ([newWrapper, newImage]) => {
           class="absolute top-0 left-0 bg-black/50 text-white p-2 text-xs"
         >
           <div>Target: {{ getTargetRegion.x }}, {{ getTargetRegion.y }}</div>
-          <div>Adjusted: {{ getAdjustedPosition(getTargetRegion.x, getTargetRegion.y).x }},
-               {{ getAdjustedPosition(getTargetRegion.x, getTargetRegion.y).y }}</div>
+          <div>
+            Adjusted:
+            {{ getAdjustedPosition(getTargetRegion.x, getTargetRegion.y).x }},
+            {{ getAdjustedPosition(getTargetRegion.x, getTargetRegion.y).y }}
+          </div>
           <div>Scale: {{ imageScaleFactor.x }}, {{ imageScaleFactor.y }}</div>
           <div>Image: {{ displayedImageWidth }}x{{ displayedImageHeight }}</div>
         </div>
@@ -460,7 +479,7 @@ watch([imageWrapperRef, imageElement], ([newWrapper, newImage]) => {
       <!-- Color selection options -->
       <div class="relative mt-4 w-full flex flex-col">
         <h3 class="mb-2 text-center text-lg font-bold">
-          {{ $t('gameModes.color.selectPrompt') }}
+          {{ $t("gameModes.color.selectPrompt") }}
         </h3>
 
         <div class="grid min-h-15 w-full grid-cols-3 gap-3 color-grid">
@@ -470,8 +489,10 @@ watch([imageWrapperRef, imageElement], ([newWrapper, newImage]) => {
               :key="index"
               class="min-h-8 rounded-lg transition-transform hover:scale-105 color-button"
               :class="{
-                'border-2 border-transparent hover:border-white': selectedColorIndex !== index,
-                'border-4 border-white ring-2 ring-offset-2 selected': selectedColorIndex === index
+                'border-2 border-transparent hover:border-white':
+                  selectedColorIndex !== index,
+                'border-4 border-white ring-2 ring-offset-2 selected':
+                  selectedColorIndex === index,
               }"
               :style="`background-color: hsl(${color?.h || 0}, ${color?.s || 0}%, ${color?.v || 0}%);`"
               @click="selectColor(color, index)"

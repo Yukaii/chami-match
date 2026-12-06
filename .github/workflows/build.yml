@@ -2,9 +2,9 @@ name: Build
 
 on:
   push:
-    branches: ['main']
+    branches: ["main"]
   pull_request:
-    branches: ['main']
+    branches: ["main"]
 
 jobs:
   build:
@@ -22,7 +22,7 @@ jobs:
       - name: Install server dependencies
         working-directory: ./server
         run: bun install
-      
+
       - name: Run server tests
         working-directory: ./server
         run: bun test

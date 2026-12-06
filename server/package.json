@@ -1,16 +1,8 @@
 {
   "name": "server",
-  "module": "index.ts",
-  "type": "module",
   "private": true,
-  "devDependencies": {
-    "@hono/vite-dev-server": "^0.19.0",
-    "@types/bun": "latest",
-    "vite": "^6.2.4"
-  },
-  "peerDependencies": {
-    "typescript": "^5"
-  },
+  "type": "module",
+  "module": "index.ts",
   "scripts": {
     "dev": "bunx wrangler dev",
     "test": "bun test"
@@ -22,5 +14,13 @@
     "hono": "^4.7.5",
     "uuid": "^11.1.0",
     "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@hono/vite-dev-server": "^0.19.0",
+    "@types/bun": "latest",
+    "vite": "^6.2.4"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
   }
 }

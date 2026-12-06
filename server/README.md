@@ -58,7 +58,7 @@ All endpoints are prefixed with `/api`.
     ```bash
     bun run dev
     ```
-    *(Note: The `dev` script needs to be added to `package.json` if not already present)*
+    _(Note: The `dev` script needs to be added to `package.json` if not already present)_
 3.  **Run Tests:**
     ```bash
     bun test
