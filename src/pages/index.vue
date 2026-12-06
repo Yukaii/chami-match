@@ -410,7 +410,7 @@ onMounted(() => {
           </p>
           <BaseButton variant="paper" @click="quickStartLastGame">
             <PhLightning :size="18" aria-hidden="true" />
-            {{ $t("quickStart") }}
+            {{ $t("studio.quickStartShort") }}
           </BaseButton>
           <BaseButton variant="paper" @click="openSettings">
             <PhGearSix :size="18" aria-hidden="true" />
