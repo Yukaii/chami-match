@@ -507,6 +507,7 @@ watch([imageWrapperRef, imageElement], ([newWrapper, newImage]) => {
                   selectedColorIndex === index,
               }"
               :style="`background-color: hsl(${color?.h || 0}, ${color?.s || 0}%, ${color?.v || 0}%);`"
+              :aria-label="$t('colorOption', { n: index + 1 })"
               @click="selectColor(color, index)"
             />
           </template>

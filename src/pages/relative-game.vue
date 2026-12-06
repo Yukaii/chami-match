@@ -73,6 +73,7 @@ function submit() {
         }}</label>
         <BaseSlider
           v-model="valueDifference"
+          :aria-label="$t('gameModes.relative.valueDifference')"
           :min="1"
           :max="100"
           variant="default"

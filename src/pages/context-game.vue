@@ -156,6 +156,7 @@ const hasColorOptions = computed(() => {
                 selectedColorIndex === index,
             }"
             :style="`background-color: hsl(${color?.h || 0}, ${color?.s || 0}%, ${color?.v || 0}%)`"
+            :aria-label="$t('colorOption', { n: index + 1 })"
             @click="color && selectColor(color, index)"
           />
         </div>

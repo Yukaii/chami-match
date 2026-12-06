@@ -200,5 +200,6 @@
   },
   "confirmRemoveChallengeNotFoundMessage": "You were not found in \"{name}\". Remove it from your list?",
   "confirm": "Confirm",
-  "gameModeLabel": "Mode"
+  "gameModeLabel": "Mode",
+  "colorOption": "Color option {n}"
 }

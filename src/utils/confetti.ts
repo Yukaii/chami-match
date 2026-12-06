@@ -1,20 +1,29 @@
-import confetti from "canvas-confetti";
+import type { Options } from "canvas-confetti";
+
+// canvas-confetti is only needed after a correct first try, so keep it out of
+// the startup bundle and load it on first use. The PWA precaches the chunk.
+type Confetti = typeof import("canvas-confetti");
+let confettiModule: Promise<Confetti> | undefined;
+const loadConfetti = () =>
+  (confettiModule ??= import("canvas-confetti").then((m) => m.default));
 
 /**
  * Triggers a confetti celebration
- * @param {Object} options - Confetti options
+ * @param options - Confetti options
  */
-export function celebrate(options: confetti.Options = {}): void {
+export function celebrate(options: Options = {}): void {
   const defaults = {
     particleCount: 100,
     spread: 70,
     origin: { y: 0.6 },
   };
 
-  confetti({
-    ...defaults,
-    ...options,
-  });
+  void loadConfetti().then((confetti) =>
+    confetti({
+      ...defaults,
+      ...options,
+    }),
+  );
 }
 
 /**

@@ -97,7 +97,7 @@ onMounted(() => {
       <h1 class="mb-1 text-4xl font-bold text-pink-600 dark:text-orange-300">
         {{ $t("mainTitle") }}
       </h1>
-      <p class="mb-2 text-xl font-semibold text-pink-500 dark:text-orange-200">
+      <p class="mb-2 text-xl font-semibold text-pink-600 dark:text-orange-200">
         {{ $t("subtitle") }}
       </p>
       <p class="text-lg text-gray-600 dark:text-gray-200">

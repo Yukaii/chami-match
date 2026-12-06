@@ -10,7 +10,11 @@ import ResetPopup from "./components/ResetPopup.vue";
 import SettingsPopup from "./components/SettingsPopup.vue";
 import { useGameStore } from "./stores/game"; // Import store
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
+
+// Keep <html lang> in sync with the UI language so screen readers pick the
+// right voice (index.html ships a static fallback).
+useHead({ htmlAttrs: { lang: () => locale.value } });
 const store = useGameStore(); // Use the store
 
 // Theme handling moved to the ThemeToggle component and app initialization
@@ -36,11 +40,11 @@ useSeoMeta({
 
 <template>
   <div class="app-container h-full">
-    <div class="app-content h-full">
+    <main class="app-content h-full">
       <ErrorBoundary>
         <router-view />
       </ErrorBoundary>
-    </div>
+    </main>
     <ErrorBoundary>
       <SettingsPopup />
     </ErrorBoundary>
