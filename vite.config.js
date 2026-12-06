@@ -8,8 +8,13 @@ import { VitePWA } from "vite-plugin-pwa";
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  esbuild: {
-    drop: ["console", "debugger"],
+  build: {
+    rolldownOptions: {
+      output: {
+        // Vite 8 bundles with Rolldown + Oxc; this replaces the old `esbuild.drop`.
+        minify: { compress: { dropConsole: true, dropDebugger: true } },
+      },
+    },
   },
   plugins: [
     vue(),

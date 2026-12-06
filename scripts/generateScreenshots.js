@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { chromium } from "playwright";
+import { chromium } from "playwright-chromium";
 
 // Get directory paths
 const __filename = fileURLToPath(import.meta.url);

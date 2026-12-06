@@ -1,7 +1,7 @@
-import { createHead } from "@unhead/vue";
+import { createHead } from "@unhead/vue/client";
 import { createPinia } from "pinia";
 import { createApp } from "vue";
-import VueGtag from "vue-gtag";
+import { createGtag } from "vue-gtag";
 import { initializeStores } from "./stores";
 
 import "./style.css";
@@ -19,13 +19,11 @@ app
   .use(router)
   .use(createPinia())
   .use(
-    VueGtag,
-    {
+    createGtag({
+      tagId: import.meta.env.VITE_GA_MEASUREMENT_ID,
       appName: "Chami Match",
-      pageTrackerScreenviewEnabled: true,
-      config: { id: import.meta.env.VITE_GA_MEASUREMENT_ID },
-    },
-    router,
+      pageTracker: { router, useScreenview: true },
+    }),
   );
 
 // Initialize all stores that need initialization
