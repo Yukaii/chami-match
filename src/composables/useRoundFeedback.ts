@@ -5,6 +5,7 @@
 //
 // Everything here is presentation; the store only publishes the event.
 import { onBeforeUnmount, ref, watch, type Ref } from "vue";
+import { useI18n } from "vue-i18n";
 import type { AyaExpression } from "../components/AyaMascot.vue";
 import { useGameStore } from "../stores/game";
 import type { RoundEvent } from "../types/game";
@@ -12,6 +13,8 @@ import { useStudioAudio } from "./useStudioAudio";
 
 /** How long Aya reacts before going back to the page's expression. */
 export const REACTION_MS = 1600;
+/** A story unlock line stays up longer, so it can actually be read. */
+const STORY_REACTION_MS = 4000;
 /** Lines per reaction kind in `studio.aya.reactions.*` (all locales). */
 const LINE_VARIANTS = 3;
 
@@ -21,7 +24,7 @@ export interface AyaReaction {
   expression: AyaExpression;
   /** i18n key */
   line: string;
-  params?: Record<string, number>;
+  params?: Record<string, number | string>;
 }
 
 function prefersReducedMotion() {
@@ -42,6 +45,7 @@ const SHAKE: Keyframe[] = [
 export function useRoundFeedback(shakeTargets: Ref<HTMLElement | null>[]) {
   const store = useGameStore();
   const { play } = useStudioAudio();
+  const { t: translate } = useI18n();
 
   const reaction = ref<AyaReaction | null>(null);
   const stampVisible = ref(false);
@@ -72,15 +76,29 @@ export function useRoundFeedback(shakeTargets: Ref<HTMLElement | null>[]) {
 
   function react(event: RoundEvent) {
     const kind: ReactionKind = event.milestone ? "milestone" : event.kind;
-    reaction.value = {
-      expression: event.kind === "miss" ? "surprised" : "happy",
-      line: pickLine(kind),
-      params: event.milestone ? { n: event.milestone } : undefined,
-    };
+    const unlock = event.storyUnlock;
+    // A story unlock outranks the usual line: it announces the chapter
+    // (or the full book); the scene itself waits for the welcome page.
+    reaction.value = unlock
+      ? unlock === "finale"
+        ? { expression: "happy", line: "studio.aya.reactions.bookComplete" }
+        : {
+            expression: "happy",
+            line: "studio.aya.reactions.chapterUnlocked",
+            params: { title: translate(`story.chapters.${unlock}.title`) },
+          }
+      : {
+          expression: event.kind === "miss" ? "surprised" : "happy",
+          line: pickLine(kind),
+          params: event.milestone ? { n: event.milestone } : undefined,
+        };
     if (reactionTimer) clearTimeout(reactionTimer);
-    reactionTimer = later(() => {
-      reaction.value = null;
-    }, REACTION_MS);
+    reactionTimer = later(
+      () => {
+        reaction.value = null;
+      },
+      unlock ? STORY_REACTION_MS : REACTION_MS,
+    );
   }
 
   function shake() {
@@ -110,6 +128,8 @@ export function useRoundFeedback(shakeTargets: Ref<HTMLElement | null>[]) {
         play("miss");
         shake();
       }
+
+      if (event.storyUnlock && !event.milestone) play("combo", 380);
 
       if (event.milestone) {
         // Windchime after the match sound has had its moment.

@@ -15,7 +15,8 @@
     "copied": "Copied!",
     "done": "Done",
     "setupInfo": "Set up a challenge for your friends based on the current game settings.",
-    "expiresAt": "Expires At"
+    "expiresAt": "Expires At",
+    "expiresOn": "Expires: {date}"
   },
   "joinChallenge": "Join a Challenge",
   "joinChallengeConfirmTitle": "Join Challenge?",
@@ -151,7 +152,8 @@
       "description": "Match the central color surrounded by similar colors - a harder challenge!",
       "instructions": "Choose the color that matches the center square",
       "selectPrompt": "Select the matching color:",
-      "lastSelection": "Your last selection:"
+      "lastSelection": "Your last selection:",
+      "noOptions": "No color options available. Please try starting a new game."
     },
     "relative": {
       "name": "Value Difference Mode",
@@ -173,7 +175,8 @@
       "toggleTargetCircle": {
         "show": "Show Target Circle",
         "hide": "Hide Target Circle"
-      }
+      },
+      "imageAlt": "Photo to sample the target color from"
     },
     "recall": {
       "name": "Recall Mode",
@@ -201,7 +204,8 @@
     "joinVerificationFailed": "Error: Could not verify participation after joining.",
     "joinFailed": "Error joining challenge",
     "rejoinParticipantNotFound": "Error: You don't seem to be a participant in this challenge anymore.",
-    "rejoinFailed": "Error rejoining challenge"
+    "rejoinFailed": "Error rejoining challenge",
+    "createFailed": "Error creating challenge"
   },
   "confirmRemoveChallengeNotFoundMessage": "You were not found in \"{name}\". Remove it from your list?",
   "confirm": "Confirm",
@@ -273,11 +277,306 @@
           "{n} in a row! What a streak.",
           "{n}-round streak! Steady hands.",
           "{n} straight! The studio is cheering."
-        ]
+        ],
+        "chapterUnlocked": "New chapter: {title}!",
+        "bookComplete": "Square 100! Our book is full!"
       }
     },
     "sound": "Sound effects",
     "goldStamp": "Gold stamp",
-    "quickStartShort": "Last mode"
+    "quickStartShort": "Last mode",
+    "milestoneReached": "{m}-round streak reached! On to the next goal.",
+    "swatchBook": "Swatch book"
+  },
+  "sketchbook": {
+    "title": "Swatch Book",
+    "open": "Swatch book",
+    "back": "Back to the studio",
+    "chapterLabel": "Ch. {n}",
+    "locked": "Opens at {n} swatches",
+    "replay": "Replay scene",
+    "prologue": "Prologue",
+    "finale": "Finale",
+    "goldCount": "{n} gold stamps",
+    "squareEmpty": "Square {n}, not filled yet",
+    "squareMatched": "Square {n}, matched",
+    "squareGold": "Square {n}, matched first try, gold stamp",
+    "squareDelta": "Square {n}, value difference {d}",
+    "squareDeltaGold": "Square {n}, value difference {d}, gold stamp",
+    "postcard": "Make my postcard",
+    "postcardWorking": "Painting your postcard…",
+    "postcardSaved": "Postcard saved!",
+    "postcardFailed": "Couldn't make the postcard. Please try again.",
+    "storyProgress": "Story progress"
+  },
+  "scene": {
+    "label": "Story scene",
+    "next": "Next",
+    "skip": "Skip",
+    "continue": "Continue",
+    "lessonLabel": "Studio note",
+    "hint": "Tap, Enter or Space to continue",
+    "postcardPrompt": "Aya's postcard of our 100 hues"
+  },
+  "story": {
+    "prologue": [
+      {
+        "speaker": "aya",
+        "line": "I found an old swatch book on the studio shelf."
+      },
+      {
+        "speaker": "aya",
+        "line": "A hundred everyday shades, mostly faded blank."
+      },
+      {
+        "speaker": "aya",
+        "line": "I want to restore it for my spring exhibition."
+      },
+      {
+        "speaker": "aya",
+        "line": "Every swatch you match fills a square here!"
+      }
+    ],
+    "chapters": {
+      "1": {
+        "title": "Morning Sill",
+        "subtitle": "First light on the workbench",
+        "unlock": [
+          {
+            "speaker": "aya",
+            "line": "Morning! The sunlight on the sill is so soft."
+          },
+          {
+            "speaker": "aya",
+            "line": "Page one says: read the light before the hue."
+          },
+          {
+            "speaker": "aya",
+            "line": "Mixing alone, I always second-guess myself."
+          },
+          {
+            "speaker": "aya",
+            "line": "With you as my partner, my hand feels steadier."
+          },
+          {
+            "speaker": "aya",
+            "line": "Let's gather the first ten morning swatches."
+          }
+        ],
+        "lesson": {
+          "title": "Value Before Hue",
+          "body": "Human vision reads lightness (value) faster and more sharply than hue, which is why value carries the shape of everything we see. When a mix feels slightly off, it is often too light or too dark rather than the wrong hue—try squinting to blur the color and compare brightness first. Value Difference Mode is a great place to sharpen that instinct."
+        },
+        "sketchbookHeader": "Ch. 1 · Morning light & value",
+        "idle": [
+          "Morning light is clear—ready to mix a few?",
+          "Wait—do I have gouache on my cheek again?",
+          "Unsure? Try squinting to check lightness first."
+        ]
+      },
+      "2": {
+        "title": "Botanical Glasshouse",
+        "subtitle": "When surrounding hues play tricks",
+        "unlock": [
+          {
+            "speaker": "aya",
+            "line": "Ten done! Let's paint in the glasshouse today."
+          },
+          {
+            "speaker": "aya",
+            "line": "Odd—this gray pot looks rosy next to the leaves."
+          },
+          {
+            "speaker": "yanagi",
+            "line": "Haha, vivid green nudges nearby gray toward red."
+          },
+          {
+            "speaker": "aya",
+            "line": "Oh, Prof. Yanagi! Sketching in here too?"
+          },
+          {
+            "speaker": "yanagi",
+            "line": "I am. That linen swatch book… it takes me back."
+          },
+          {
+            "speaker": "aya",
+            "line": "Wait, you know it? Let's fill this page first!"
+          }
+        ],
+        "lesson": {
+          "title": "Simultaneous Contrast",
+          "body": "Your visual system never judges a color in isolation—it constantly compares every patch against what surrounds it. The same gray looks faintly rosy inside bright green and brighter against a dark field, an effect called simultaneous contrast. Try Contextual Mode to feel that pull firsthand, and see why a neutral viewing mat keeps your eyes honest."
+        },
+        "sketchbookHeader": "Ch. 2 · Glasshouse & surround",
+        "idle": [
+          "Don't let all this bright green fool your eye.",
+          "Prof. Yanagi really recognized this old book…",
+          "Light swatch hard to judge? Try a mid-gray mat."
+        ]
+      },
+      "3": {
+        "title": "After-Rain Alley",
+        "subtitle": "Quiet hues hidden in rainy shade",
+        "unlock": [
+          {
+            "speaker": "aya",
+            "line": "A spring shower just left the alley glistening."
+          },
+          {
+            "speaker": "aya",
+            "line": "Honestly… I worry rainy grays look too plain."
+          },
+          {
+            "speaker": "aya",
+            "line": "Yet sampling that wet stone—it's actually blue!"
+          },
+          {
+            "speaker": "aya",
+            "line": "My brain called it gray, but sky light dyed it."
+          },
+          {
+            "speaker": "aya",
+            "line": "Wait… the slanted margin notes look so familiar."
+          },
+          {
+            "speaker": "aya",
+            "line": "Could that be Yanagi's writing? Onward to fifty!"
+          }
+        ],
+        "lesson": {
+          "title": "Color Constancy",
+          "body": "Under cool rain clouds or warm sunset light, your brain automatically discounts the light source so familiar surfaces still seem their usual color. That habit—color constancy—is helpful in daily life, yet it hides the real slate-blues and warm ochres sitting in shadows. Image Color Mode helps you isolate one true spot and see past your brain's assumptions."
+        },
+        "sketchbookHeader": "Ch. 3 · Wet brick & shifting light",
+        "idle": [
+          "The rain stopped—wet brick turns so much deeper.",
+          "Don't assume stone is gray—look at the light.",
+          "These margin notes really match Yanagi's hand…"
+        ]
+      },
+      "4": {
+        "title": "Twilight Gallery",
+        "subtitle": "The secret past square eighty",
+        "unlock": [
+          {
+            "speaker": "aya",
+            "line": "Fifty swatches! Evening glow fills the gallery."
+          },
+          {
+            "speaker": "aya",
+            "line": "Wait—the notes stop at eighty. Twenty are blank."
+          },
+          {
+            "speaker": "yanagi",
+            "line": "Caught me. That was mine, thirty years ago."
+          },
+          {
+            "speaker": "aya",
+            "line": "Wait—you almost quit painting back then?"
+          },
+          {
+            "speaker": "yanagi",
+            "line": "Colors felt dull, so I mixed one shade a day."
+          },
+          {
+            "speaker": "yanagi",
+            "line": "By eighty, joy returned. The rest are yours."
+          },
+          {
+            "speaker": "aya",
+            "line": "Then those last twenty belong to our light now!"
+          }
+        ],
+        "lesson": {
+          "title": "Visual White Balance",
+          "body": "Spend a few minutes under warm sunset or lamp light and your eyes quietly dial down their sensitivity to warm tones—just like a camera adjusting its white balance. Because of this chromatic adaptation, neutral grays can briefly look cool blue-violet right afterward. When Standard Mode mixes start drifting, glance at the neutral mat for a beat to reset your eyes."
+        },
+        "sketchbookHeader": "Ch. 4 · Dusk glow & white balance",
+        "idle": [
+          "Under warm dusk lamps, white paper turns cream.",
+          "Those twenty blank squares are waiting for us.",
+          "Eyes tired? Rest a moment on neutral gray."
+        ]
+      },
+      "5": {
+        "title": "Exhibition Opening",
+        "subtitle": "Twenty fresh squares of our own",
+        "unlock": [
+          {
+            "speaker": "aya",
+            "line": "Eighty swatches! From here, every page is blank."
+          },
+          {
+            "speaker": "aya",
+            "line": "No old notes here—just the light we find today."
+          },
+          {
+            "speaker": "yanagi",
+            "line": "The gallery wall is ready. Your swatches shine."
+          },
+          {
+            "speaker": "aya",
+            "line": "I used to paint from memory—always too vivid."
+          },
+          {
+            "speaker": "yanagi",
+            "line": "Holding subtle tints in mind—that's real seeing."
+          },
+          {
+            "speaker": "aya",
+            "line": "Let's finish these last twenty for opening day!"
+          }
+        ],
+        "lesson": {
+          "title": "Memory Color Drift",
+          "body": "The moment a color vanishes, memory quietly simplifies it—pulling it toward familiar labels like \"sky blue\" or \"leaf green\" and subtly boosting its saturation. Because of this memory color drift, we tend to remember shades as louder than the gentle tints we actually saw. Recall Mode trains your eye to hold subtle, real-world colors faithfully in mind."
+        },
+        "sketchbookHeader": "Ch. 5 · Memory & the final twenty",
+        "idle": [
+          "Gallery lights are set—just a few swatches left!",
+          "Recalling a tint? Beware the over-vivid trap.",
+          "Soon all 100 everyday hues will fill the wall!"
+        ]
+      }
+    },
+    "finale": [
+      {
+        "speaker": "aya",
+        "line": "Swatch one hundred—pinned! The wall is complete!"
+      },
+      {
+        "speaker": "aya",
+        "line": "Look by the door—Prof. Yanagi is smiling at us."
+      },
+      {
+        "speaker": "aya",
+        "line": "Someone pointed at our rain-blue: \"I saw that!\""
+      },
+      {
+        "speaker": "aya",
+        "line": "The finest hues hid in everyday light all along."
+      },
+      {
+        "speaker": "aya",
+        "line": "Here's a postcard of our colors—for you to keep."
+      },
+      {
+        "speaker": "aya",
+        "line": "Your seat in the studio is always open, partner!"
+      }
+    ],
+    "postcard": {
+      "title": "100 Hues of Everyday Light",
+      "body": "From morning sill to twilight gallery, here is the everyday light we mixed together at Hiyori Studio."
+    },
+    "recap": {
+      "progress": "{n} / {total} everyday swatches collected",
+      "nextChapter": "Match {n} more to unlock the next chapter",
+      "complete": "Exhibition complete—all 100 hues!"
+    },
+    "characters": {
+      "aya": "Aya",
+      "yanagi": "Prof. Yanagi"
+    }
   }
 }
