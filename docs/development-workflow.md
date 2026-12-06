@@ -17,8 +17,7 @@ This document outlines the development workflow for the Chami Match application,
 
 To work on the Chami Match project, you'll need:
 
-- Node.js (v16+)
-- npm or bun package manager
+- [Bun](https://bun.sh) 1.3+ (package manager, script runner and test runner)
 - A modern code editor (VS Code recommended)
 - Basic knowledge of Vue.js, Pinia, and Vue Router
 
@@ -34,9 +33,8 @@ To work on the Chami Match project, you'll need:
 2. Install dependencies:
 
    ```bash
-   npm install
-   # or
    bun install
+   bun install --cwd server
    ```
 
 3. Create a `.env` file for local development:
@@ -51,8 +49,6 @@ To work on the Chami Match project, you'll need:
 Start the development server with hot-reload:
 
 ```bash
-npm run dev
-# or
 bun run dev
 ```
 
@@ -87,16 +83,12 @@ chami-match/
 ### Development Build
 
 ```bash
-npm run dev
-# or
 bun run dev
 ```
 
 ### Production Build
 
 ```bash
-npm run build
-# or
 bun run build
 ```
 
@@ -105,8 +97,6 @@ The production build will be output to the `dist/` directory.
 ### Preview Production Build
 
 ```bash
-npm run preview
-# or
 bun run preview
 ```
 
@@ -115,10 +105,12 @@ bun run preview
 ### Running Tests
 
 ```bash
-npm run test
-# or
-bun run test
+bun run check              # lint, format check, build, server typecheck + tests
+bun run --cwd server test  # server tests only
 ```
+
+Linting uses [oxlint](https://oxc.rs/docs/guide/usage/linter) and formatting uses
+[oxfmt](https://oxc.rs/docs/guide/usage/formatter): `bun run lint:fix` and `bun run format`.
 
 ### Adding New Tests
 

@@ -1,4 +1,4 @@
-name: Deploy Server to Cloudflare Pages
+name: Deploy Server to Cloudflare Workers
 
 on:
   workflow_dispatch: # Allows manual triggering
@@ -14,19 +14,22 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      deployments: write # Required for cloudflare/pages-action
+      deployments: write
     name: Deploy Server
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Bun
-        uses: oven-sh/setup-bun@v1
-        with:
-          bun-version: latest
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install server dependencies
+        working-directory: ./server
+        run: bun install --frozen-lockfile
 
       - name: Deploy with Wrangler
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           workingDirectory: server
+          packageManager: bun
