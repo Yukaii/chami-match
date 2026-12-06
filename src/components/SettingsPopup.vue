@@ -1,51 +1,64 @@
 <template>
   <Modal size="medium" :is-open="store.settingsPopupOpen" @on-close="onClose">
-    <div class="mb-4 text-center text-lg font-bold text-gray-900 dark:text-white">{{ $t('settings.title') }}</div>
+    <div
+      class="mb-4 text-center text-lg font-bold text-gray-900 dark:text-white"
+    >
+      {{ $t("settings.title") }}
+    </div>
 
-<!-- Server Settings -->
-<div class="mb-4">
-<div class="mb-2 text-xl font-bold text-pink-600 dark:text-pink-400">{{ $t('settings.serverSettings') }}</div>
-<hr class="mb-4 border-gray-400" />
+    <!-- Server Settings -->
+    <div class="mb-4">
+      <div class="mb-2 text-xl font-bold text-pink-600 dark:text-pink-400">
+        {{ $t("settings.serverSettings") }}
+      </div>
+      <hr class="mb-4 border-gray-400" />
 
-<!-- Challenge Server URL -->
-<div class="mb-4">
-  <BaseInput
-    id="serverUrl"
-    v-model="settings.serverUrl"
-    :label="$t('settings.serverUrl')"
-    :placeholder="defaultServerUrl"
-    is3d
-  >
-    <template #suffix>
-      <BaseButton
-        variant="secondary"
-        size="sm"
-        is3d
-        class="flex items-center gap-1"
-        @click="resetServerUrl"
-      >
-        <ph-arrow-counter-clockwise size="18" />
-        {{ $t('settings.resetToDefault') }}
-      </BaseButton>
-    </template>
-  </BaseInput>
-  <div v-if="store.isServerAvailable" class="mt-1 text-sm text-green-600 dark:text-green-400">
-    {{ $t('settings.serverStatus.available') }}
-  </div>
-  <div v-else class="mt-1 text-sm text-red-600 dark:text-red-400">
-    {{ $t('settings.serverStatus.unavailable') }}
-  </div>
-</div>
-</div>
+      <!-- Challenge Server URL -->
+      <div class="mb-4">
+        <BaseInput
+          id="serverUrl"
+          v-model="settings.serverUrl"
+          :label="$t('settings.serverUrl')"
+          :placeholder="defaultServerUrl"
+          is3d
+        >
+          <template #suffix>
+            <BaseButton
+              variant="secondary"
+              size="sm"
+              is3d
+              class="flex items-center gap-1"
+              @click="resetServerUrl"
+            >
+              <ph-arrow-counter-clockwise size="18" />
+              {{ $t("settings.resetToDefault") }}
+            </BaseButton>
+          </template>
+        </BaseInput>
+        <div
+          v-if="store.isServerAvailable"
+          class="mt-1 text-sm text-green-600 dark:text-green-400"
+        >
+          {{ $t("settings.serverStatus.available") }}
+        </div>
+        <div v-else class="mt-1 text-sm text-red-600 dark:text-red-400">
+          {{ $t("settings.serverStatus.unavailable") }}
+        </div>
+      </div>
+    </div>
 
-<!-- UI Options -->
-<div class="mb-4">
-<div class="mb-2 text-xl font-bold text-pink-600 dark:text-pink-400">{{ $t('settings.UIOptions') }}</div>
-<hr class="mb-4 border-gray-400" />
+    <!-- UI Options -->
+    <div class="mb-4">
+      <div class="mb-2 text-xl font-bold text-pink-600 dark:text-pink-400">
+        {{ $t("settings.UIOptions") }}
+      </div>
+      <hr class="mb-4 border-gray-400" />
 
       <!-- Dark Mode - NEW -->
       <div class="mb-4">
-        <label class="mb-2 block font-bold text-gray-900 dark:text-white">{{ $t('settings.theme.title') }}</label>
+        <label class="mb-2 block font-bold text-gray-900 dark:text-white">{{
+          $t("settings.theme.title")
+        }}</label>
         <div class="flex space-x-2">
           <BaseButton
             v-for="theme in ['system', 'dark', 'light']"
@@ -66,7 +79,9 @@
 
       <!-- Language -->
       <div class="mb-4">
-        <label class="mb-2 block font-bold text-gray-900 dark:text-white">{{ $t('settings.language') }}</label>
+        <label class="mb-2 block font-bold text-gray-900 dark:text-white">{{
+          $t("settings.language")
+        }}</label>
         <div class="flex space-x-2">
           <BaseButton
             v-for="lang in languages"
@@ -83,17 +98,23 @@
 
       <!-- Confetti Effect -->
       <div class="mb-4">
-        <label class="mb-2 block font-bold text-gray-900 dark:text-white">{{ $t('settings.confetti.label') }}</label>
+        <label class="mb-2 block font-bold text-gray-900 dark:text-white">{{
+          $t("settings.confetti.label")
+        }}</label>
         <div class="flex space-x-2">
           <BaseButton
             v-for="value in [true, false]"
             :key="value.toString()"
-            :variant="settings.enableConfetti === value ? 'primary' : 'secondary'"
+            :variant="
+              settings.enableConfetti === value ? 'primary' : 'secondary'
+            "
             size="sm"
             is3d
             @click="settings.enableConfetti = value"
           >
-            {{ value ? $t('settings.confetti.on') : $t('settings.confetti.off') }}
+            {{
+              value ? $t("settings.confetti.on") : $t("settings.confetti.off")
+            }}
           </BaseButton>
         </div>
       </div>
@@ -108,17 +129,20 @@
           is3d
         />
       </div>
-
     </div>
 
     <!-- Game Options - Only shown in game mode -->
     <div v-if="store.settingsMode === 'game'">
-      <div class="mb-2 text-xl font-bold text-gray-900 dark:text-white">{{ $t('settings.gameOptions') }}</div>
+      <div class="mb-2 text-xl font-bold text-gray-900 dark:text-white">
+        {{ $t("settings.gameOptions") }}
+      </div>
       <hr class="mb-4 border-gray-400" />
 
       <!-- Precision - Only shown when NOT in contextual mode or image mode -->
       <div v-if="isBasicGameType" class="mb-4">
-        <label class="mb-2 block font-bold text-gray-900 dark:text-white">{{ $t('settings.precision.label') }}</label>
+        <label class="mb-2 block font-bold text-gray-900 dark:text-white">{{
+          $t("settings.precision.label")
+        }}</label>
         <div class="flex space-x-2">
           <BaseButton
             v-for="value in [3, 5, 10, 20, 30]"
@@ -135,7 +159,9 @@
 
       <!-- Color Mode - Not shown in image mode -->
       <div v-if="isNotImageMode" class="mb-4">
-        <label class="mb-2 block font-bold text-gray-900 dark:text-white">{{ $t('settings.colorMode.label') }}</label>
+        <label class="mb-2 block font-bold text-gray-900 dark:text-white">{{
+          $t("settings.colorMode.label")
+        }}</label>
         <div class="flex space-x-2">
           <BaseButton
             v-for="value in ['Color', 'B/W']"
@@ -152,7 +178,9 @@
 
       <!-- Color Space - Only shown in standard mode -->
       <div v-if="store.gameType === 'standard'" class="mb-4">
-        <label class="mb-2 block font-bold text-gray-900 dark:text-white">{{ $t('settings.colorSpace.label') || 'Color Space' }}</label>
+        <label class="mb-2 block font-bold text-gray-900 dark:text-white">{{
+          $t("settings.colorSpace.label") || "Color Space"
+        }}</label>
         <div class="flex space-x-2">
           <BaseButton
             v-for="value in ['hsv', 'rgb', 'oklab']"
@@ -169,7 +197,9 @@
 
       <!-- Max Tries -->
       <div v-if="isBasicGameType" class="mb-4">
-        <label class="mb-2 block font-bold text-gray-900 dark:text-white">{{ $t('settings.maxTries.label') }}</label>
+        <label class="mb-2 block font-bold text-gray-900 dark:text-white">{{
+          $t("settings.maxTries.label")
+        }}</label>
         <div class="flex space-x-2">
           <BaseButton
             v-for="value in [3, 5, 10]"
@@ -186,29 +216,37 @@
 
       <!-- Realtime Preview -->
       <div v-if="isBasicGameType" class="mb-4">
-        <label class="mb-2 block font-bold text-gray-900 dark:text-white">{{ $t('settings.realtimePreview.label') }}</label>
+        <label class="mb-2 block font-bold text-gray-900 dark:text-white">{{
+          $t("settings.realtimePreview.label")
+        }}</label>
         <div class="flex space-x-2">
           <BaseButton
             v-for="value in [true, false]"
             :key="value.toString()"
-            :variant="settings.realtimePreview === value ? 'primary' : 'secondary'"
+            :variant="
+              settings.realtimePreview === value ? 'primary' : 'secondary'
+            "
             size="sm"
             is3d
             @click="settings.realtimePreview = value"
           >
-            {{ value ? 'On' : 'Off' }}
+            {{ value ? "On" : "Off" }}
           </BaseButton>
         </div>
       </div>
 
       <!-- Recall Timeout - Only shown when in recall mode -->
       <div v-if="store.gameType === 'recall'" class="mb-4">
-        <label class="mb-2 block font-bold text-gray-900 dark:text-white">{{ $t('settings.recallTimeout.label') }}</label>
+        <label class="mb-2 block font-bold text-gray-900 dark:text-white">{{
+          $t("settings.recallTimeout.label")
+        }}</label>
         <div class="flex space-x-2">
           <BaseButton
             v-for="value in [3, 5, 10]"
             :key="value"
-            :variant="settings.recallTimeout === value ? 'primary' : 'secondary'"
+            :variant="
+              settings.recallTimeout === value ? 'primary' : 'secondary'
+            "
             size="sm"
             is3d
             @click="settings.recallTimeout = value"
@@ -218,22 +256,23 @@
         </div>
       </div>
 
-      <div class="mb-2 rounded-lg px-4 py-2 text-sm">{{ $t('settings.notice') }}</div>
-      <BaseButton
-        variant="primary"
-        fullWidth
-        is3d
-        @click="onApply"
-      >
-        {{ $t('settings.cta') }}
+      <div class="mb-2 rounded-lg px-4 py-2 text-sm">
+        {{ $t("settings.notice") }}
+      </div>
+      <BaseButton variant="primary" fullWidth is3d @click="onApply">
+        {{ $t("settings.cta") }}
       </BaseButton>
     </div>
 
     <div class="mb-4 mt-6">
-      <div class="mb-2 text-xl font-bold text-pink-600 dark:text-pink-400">{{ $t('settings.danger') }}</div>
+      <div class="mb-2 text-xl font-bold text-pink-600 dark:text-pink-400">
+        {{ $t("settings.danger") }}
+      </div>
       <hr class="mb-4 border-gray-400" />
 
-      <p class="mb-2 text-gray-900 dark:text-white">{{ $t('settings.confirmReset') }}</p>
+      <p class="mb-2 text-gray-900 dark:text-white">
+        {{ $t("settings.confirmReset") }}
+      </p>
 
       <BaseButton
         variant="danger"
@@ -241,7 +280,7 @@
         is3d
         @click="store.toggleResetPopup(true)"
       >
-        {{ $t('settings.resetGameData') }}
+        {{ $t("settings.resetGameData") }}
       </BaseButton>
     </div>
   </Modal>

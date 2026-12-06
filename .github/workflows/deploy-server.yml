@@ -6,8 +6,8 @@ on:
     branches:
       - main # Trigger deployment only on pushes to the main branch
     paths:
-      - 'server/**' # Only run if files in the server directory change
-      - '.github/workflows/deploy-server.yml' # Or if the workflow file itself changes
+      - "server/**" # Only run if files in the server directory change
+      - ".github/workflows/deploy-server.yml" # Or if the workflow file itself changes
 
 jobs:
   deploy:

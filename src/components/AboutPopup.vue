@@ -1,7 +1,9 @@
 <template>
   <Modal :is-open="store.aboutPopupOpen" size="medium" @on-close="onClose">
-    <div class="mb-6 text-center text-xl font-bold text-pink-600 dark:text-pink-400">
-      {{ $t('about.title') }}
+    <div
+      class="mb-6 text-center text-xl font-bold text-pink-600 dark:text-pink-400"
+    >
+      {{ $t("about.title") }}
     </div>
 
     <div class="toy-panel mb-6">
@@ -35,7 +37,9 @@
               href="https://github.com/Yukaii/chami-match"
               target="_blank"
               rel="noopener noreferrer"
-              ><ph-github-logo :size="20" class="inline" />{{ $t('about.repository') }}</a
+              ><ph-github-logo :size="20" class="inline" />{{
+                $t("about.repository")
+              }}</a
             >
           </template>
         </i18n-t>
@@ -44,12 +48,20 @@
 
     <!-- Developer Credits -->
     <div class="toy-panel mb-6">
-      <div class="mb-2 text-xl font-bold text-pink-600 dark:text-pink-400">{{ $t('about.developerCredits') }}</div>
+      <div class="mb-2 text-xl font-bold text-pink-600 dark:text-pink-400">
+        {{ $t("about.developerCredits") }}
+      </div>
       <hr class="mb-4 border-gray-300 dark:border-gray-600" />
-      <p class="mb-2">{{ $t('about.developerText') }}</p>
-      <ul class="list-inside list-disc space-y-2 text-pink-500 dark:text-pink-400">
+      <p class="mb-2">{{ $t("about.developerText") }}</p>
+      <ul
+        class="list-inside list-disc space-y-2 text-pink-500 dark:text-pink-400"
+      >
         <li class="transition-transform hover:translate-x-1">
-          <a class="text-blue-500 underline transition-colors hover:text-blue-700" href="https://github.com/Yukaii" target="_blank" rel="noopener noreferrer"
+          <a
+            class="text-blue-500 underline transition-colors hover:text-blue-700"
+            href="https://github.com/Yukaii"
+            target="_blank"
+            rel="noopener noreferrer"
             >Yukai</a
           >
         </li>
@@ -66,24 +78,14 @@
     </div>
 
     <div class="flex w-full justify-center gap-4">
-      <BaseButton
-        variant="primary"
-        is3d
-        size="lg"
-        @click="shareWebsite"
-      >
+      <BaseButton variant="primary" is3d size="lg" @click="shareWebsite">
         <div class="flex items-center gap-1">
           <ph-share-network :size="20" />
-          {{ $t('about.share') }}
+          {{ $t("about.share") }}
         </div>
       </BaseButton>
-      <BaseButton
-        variant="secondary"
-        is3d
-        size="lg"
-        @click="onClose"
-      >
-        {{ $t('about.close') }}
+      <BaseButton variant="secondary" is3d size="lg" @click="onClose">
+        {{ $t("about.close") }}
       </BaseButton>
     </div>
   </Modal>

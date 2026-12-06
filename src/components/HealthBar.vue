@@ -10,7 +10,7 @@
         'delay-100': life === 2,
         'delay-200': life === 3,
         'delay-300': life === 4,
-        'delay-400': life === 5
+        'delay-400': life === 5,
       }"
     >
       <PhHeart
@@ -18,8 +18,9 @@
         weight="fill"
         class="drop-shadow-md transition-colors duration-300"
         :class="{
-          'text-pink-600 drop-shadow-[0_0_3px_rgba(219,39,119,0.5)]': life <= store.lives,
-          'text-gray-400 dark:text-gray-600': life > store.lives
+          'text-pink-600 drop-shadow-[0_0_3px_rgba(219,39,119,0.5)]':
+            life <= store.lives,
+          'text-gray-400 dark:text-gray-600': life > store.lives,
         }"
       />
     </div>

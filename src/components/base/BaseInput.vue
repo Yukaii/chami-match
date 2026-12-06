@@ -1,6 +1,10 @@
 <template>
   <div class="w-auto">
-    <label v-if="label" :for="id" class="mb-2 block font-medium text-gray-900 dark:text-white">
+    <label
+      v-if="label"
+      :for="id"
+      class="mb-2 block font-medium text-gray-900 dark:text-white"
+    >
       {{ label }}
     </label>
     <div class="relative">
@@ -16,15 +20,25 @@
         @blur="$emit('blur', $event)"
         @focus="$emit('focus', $event)"
       />
-      <div v-if="$slots.prefix" class="absolute inset-y-0 left-0 flex items-center pl-3">
+      <div
+        v-if="$slots.prefix"
+        class="absolute inset-y-0 left-0 flex items-center pl-3"
+      >
         <slot name="prefix" />
       </div>
-      <div v-if="$slots.suffix" class="absolute inset-y-0 right-0 flex items-center pr-3">
+      <div
+        v-if="$slots.suffix"
+        class="absolute inset-y-0 right-0 flex items-center pr-3"
+      >
         <slot name="suffix" />
       </div>
     </div>
-    <p v-if="helper" class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ helper }}</p>
-    <p v-if="error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ error }}</p>
+    <p v-if="helper" class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+      {{ helper }}
+    </p>
+    <p v-if="error" class="mt-1 text-sm text-red-600 dark:text-red-400">
+      {{ error }}
+    </p>
   </div>
 </template>
 

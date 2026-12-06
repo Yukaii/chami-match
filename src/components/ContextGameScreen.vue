@@ -104,20 +104,23 @@ const hasColorOptions = computed(() => {
     <div class="flex h-full flex-col items-center gap-6">
       <!-- Game instructions -->
       <div class="text-center">
-        <p>{{ $t('gameModes.contextual.instructions') }}</p>
+        <p>{{ $t("gameModes.contextual.instructions") }}</p>
       </div>
 
       <div class="flex-1">
         <!-- Context Color Grid -->
         <div class="mx-auto grid grid-cols-3 gap-1 overflow-hidden rounded-lg">
           <template v-for="(row, rowIndex) in gridStructure" :key="rowIndex">
-            <template v-for="(cell, cellIndex) in row" :key="`${rowIndex}-${cellIndex}`">
+            <template
+              v-for="(cell, cellIndex) in row"
+              :key="`${rowIndex}-${cellIndex}`"
+            >
               <div
                 class="size-16"
                 :class="{ 'border-2 border-white': cell === 'target' }"
-                :style="`background-color: hsl(${cell === 'target' ? (store.randomColor?.h || 0) : surroundingColor.h},
-                  ${cell === 'target' ? (store.randomColor?.s || 0) : surroundingColor.s}%,
-                  ${cell === 'target' ? (store.randomColor?.v || 0) : surroundingColor.v}%)`"
+                :style="`background-color: hsl(${cell === 'target' ? store.randomColor?.h || 0 : surroundingColor.h},
+                  ${cell === 'target' ? store.randomColor?.s || 0 : surroundingColor.s}%,
+                  ${cell === 'target' ? store.randomColor?.v || 0 : surroundingColor.v}%)`"
               ></div>
             </template>
           </template>
@@ -132,7 +135,7 @@ const hasColorOptions = computed(() => {
       <!-- Color selection options -->
       <div class="relative mt-4 flex size-full flex-col">
         <h3 class="mb-2 text-center text-lg font-bold">
-          {{ $t('gameModes.contextual.selectPrompt') }}
+          {{ $t("gameModes.contextual.selectPrompt") }}
         </h3>
         <div class="grid min-h-20 flex-1 grid-cols-3 gap-3">
           <button
@@ -140,8 +143,10 @@ const hasColorOptions = computed(() => {
             :key="index"
             class="size-full rounded-lg transition-transform hover:scale-105"
             :class="{
-              'border-2 border-transparent hover:border-white': selectedColorIndex !== index,
-              'border-4 border-white ring-2 ring-offset-2': selectedColorIndex === index
+              'border-2 border-transparent hover:border-white':
+                selectedColorIndex !== index,
+              'border-4 border-white ring-2 ring-offset-2':
+                selectedColorIndex === index,
             }"
             :style="`background-color: hsl(${color?.h || 0}, ${color?.s || 0}%, ${color?.v || 0}%)`"
             @click="color && selectColor(color, index)"

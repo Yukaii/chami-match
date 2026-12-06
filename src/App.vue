@@ -73,12 +73,18 @@ watch(
 
     <!-- Conditionally render the Create Challenge Popup -->
     <ErrorBoundary>
-       <CreateChallengePopup v-if="store.createChallengePopupOpen" @close="store.toggleCreateChallengePopup" />
+      <CreateChallengePopup
+        v-if="store.createChallengePopupOpen"
+        @close="store.toggleCreateChallengePopup"
+      />
     </ErrorBoundary>
 
     <!-- Conditionally render the Leaderboard Popup -->
     <ErrorBoundary>
-       <LeaderboardPopup v-if="store.leaderboardPopupOpen" @close="store.toggleLeaderboardPopup" />
+      <LeaderboardPopup
+        v-if="store.leaderboardPopupOpen"
+        @close="store.toggleLeaderboardPopup"
+      />
     </ErrorBoundary>
   </div>
 </template>

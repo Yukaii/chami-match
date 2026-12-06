@@ -94,9 +94,15 @@ onMounted(() => {
 <template>
   <div class="flex size-full flex-col items-center justify-center gap-6 p-4">
     <div class="text-center">
-      <h1 class="mb-1 text-4xl font-bold text-pink-600 dark:text-orange-300">{{ $t('mainTitle') }}</h1>
-      <p class="mb-2 text-xl font-semibold text-pink-500 dark:text-orange-200">{{ $t('subtitle') }}</p>
-      <p class="text-lg text-gray-600 dark:text-gray-200">{{ $t('description') }}</p>
+      <h1 class="mb-1 text-4xl font-bold text-pink-600 dark:text-orange-300">
+        {{ $t("mainTitle") }}
+      </h1>
+      <p class="mb-2 text-xl font-semibold text-pink-500 dark:text-orange-200">
+        {{ $t("subtitle") }}
+      </p>
+      <p class="text-lg text-gray-600 dark:text-gray-200">
+        {{ $t("description") }}
+      </p>
     </div>
 
     <div class="w-full max-w-md">
@@ -108,7 +114,8 @@ onMounted(() => {
           :wrap-around="true"
           :transition="500"
         >
-          <slide v-for="(mode, index) in store.gameModes" :key="index"> <!-- Use store.gameModes -->
+          <slide v-for="(mode, index) in store.gameModes" :key="index">
+            <!-- Use store.gameModes -->
             <div class="flex flex-col items-center px-4 w-full">
               <div
                 class="flex h-24 w-24 items-center justify-center rounded-full mb-4"
@@ -140,32 +147,27 @@ onMounted(() => {
           :override-styles="true"
           @click="startGame"
         >
-          {{ $t('start') }}
+          {{ $t("start") }}
         </BaseButton>
       </div>
 
       <!-- Add Challenge Button -->
       <div class="mt-4" v-if="store.isServerAvailable">
-         <BaseButton
-           variant="secondary"
-           full-width
-           @click="openChallengePopup"
-         >
-           {{ $t('challenge.title') || 'Challenges' }}
-         </BaseButton>
+        <BaseButton variant="secondary" full-width @click="openChallengePopup">
+          {{ $t("challenge.title") || "Challenges" }}
+        </BaseButton>
       </div>
-       <div v-else class="mt-4 text-center text-sm text-red-500 dark:text-red-400">
-         {{ $t('serverUnavailableShort') || 'Challenge server unavailable' }}
-       </div>
+      <div
+        v-else
+        class="mt-4 text-center text-sm text-red-500 dark:text-red-400"
+      >
+        {{ $t("serverUnavailableShort") || "Challenge server unavailable" }}
+      </div>
 
       <!-- Settings and About buttons -->
       <div class="mt-4 flex flex-col gap-2">
-        <BaseButton
-          variant="secondary"
-          full-width
-          @click="openSettings"
-        >
-          {{ $t('settings.title') }}
+        <BaseButton variant="secondary" full-width @click="openSettings">
+          {{ $t("settings.title") }}
         </BaseButton>
 
         <BaseButton
@@ -173,24 +175,21 @@ onMounted(() => {
           full-width
           @click="store.toggleAboutPopup()"
         >
-          {{ $t('about.title') }}
+          {{ $t("about.title") }}
         </BaseButton>
 
         <!-- Challenge Button Moved -->
-
       </div>
 
       <!-- Removed Join Challenge Section -->
       <!-- Removed Joined Challenges List -->
       <!-- Removed Server Unavailable Message (integrated with button) -->
-
     </div>
 
     <!-- Removed Join Challenge Confirmation Popup -->
 
     <!-- Add the Challenge Popup Component -->
     <ChallengePopup />
-
   </div>
 </template>
 

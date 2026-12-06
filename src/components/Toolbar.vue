@@ -12,7 +12,7 @@
             <ph-arrows-clockwise :size="20" />
             <span class="ml-2">{{ store.currentRound }}</span>
           </BaseButton>
-          <template #tooltip>{{ $t('roundCount') }}</template>
+          <template #tooltip>{{ $t("roundCount") }}</template>
         </BaseTooltip>
 
         <BaseTooltip>
@@ -26,7 +26,7 @@
             <ph-hand-fist :size="20" />
             <span class="ml-2">{{ store.winningStreak }}</span>
           </BaseButton>
-          <template #tooltip>{{ $t('comboCount') }}</template>
+          <template #tooltip>{{ $t("comboCount") }}</template>
         </BaseTooltip>
 
         <BaseTooltip>
@@ -39,7 +39,7 @@
             <ph-chart-line :size="20" />
             <span class="ml-2">{{ store.winRate }}</span>
           </BaseButton>
-          <template #tooltip>{{ $t('winningRate') }}</template>
+          <template #tooltip>{{ $t("winningRate") }}</template>
         </BaseTooltip>
       </slot>
     </div>
@@ -47,24 +47,32 @@
     <div class="flex gap-2">
       <slot name="right">
         <BaseTooltip>
-          <BaseButton variant="primary" size="sm" @click="store.toggleRecordPopup()">
+          <BaseButton
+            variant="primary"
+            size="sm"
+            @click="store.toggleRecordPopup()"
+          >
             <ph-clock-counter-clockwise :size="20" />
           </BaseButton>
-          <template #tooltip>{{ $t('gameRecord.title') }}</template>
+          <template #tooltip>{{ $t("gameRecord.title") }}</template>
         </BaseTooltip>
 
         <BaseTooltip>
           <BaseButton variant="primary" size="sm" @click="openSettings">
             <ph-gear-six :size="20" />
           </BaseButton>
-          <template #tooltip>{{ $t('settings.title') }}</template>
+          <template #tooltip>{{ $t("settings.title") }}</template>
         </BaseTooltip>
 
         <BaseTooltip>
-          <BaseButton variant="primary" size="sm" @click="store.toggleAboutPopup()">
+          <BaseButton
+            variant="primary"
+            size="sm"
+            @click="store.toggleAboutPopup()"
+          >
             <ph-question :size="20" />
           </BaseButton>
-          <template #tooltip>{{ $t('about.title') }}</template>
+          <template #tooltip>{{ $t("about.title") }}</template>
         </BaseTooltip>
       </slot>
     </div>

@@ -95,7 +95,9 @@ const startChallenge = () => {
 </script>
 
 <template>
-  <div class="flex size-full flex-col justify-between p-2 pb-4 overflow-y-auto min-h-screen">
+  <div
+    class="flex size-full flex-col justify-between p-2 pb-4 overflow-y-auto min-h-screen"
+  >
     <div class="flex flex-col gap-3">
       <!-- Navigation bar separate from game toolbar -->
       <GameNavBar />
@@ -212,7 +214,7 @@ const startChallenge = () => {
           @click="submit"
           class="py-2"
         >
-          {{ $t('submit') }}
+          {{ $t("submit") }}
         </BaseButton>
       </div>
     </div>

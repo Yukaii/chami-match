@@ -1,16 +1,17 @@
 {
   "name": "chami-match",
-  "private": true,
   "version": "0.0.0",
+  "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "biome check .",
-    "format": "biome format --write .",
-    "lint:fix": "biome check --write .",
-    "screenshots": "bun run scripts/generateScreenshots.js"
+    "lint": "oxlint",
+    "format": "oxfmt",
+    "lint:fix": "oxlint --fix",
+    "screenshots": "bun run scripts/generateScreenshots.js",
+    "format:check": "oxfmt --check"
   },
   "dependencies": {
     "@phosphor-icons/vue": "^2.1.6",
@@ -28,9 +29,10 @@
     "vue-router": "4"
   },
   "devDependencies": {
-    "@biomejs/biome": "^1.6.1",
     "@tailwindcss/vite": "^4.0.12",
     "@vitejs/plugin-vue": "^5.0.4",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
     "playwright-chromium": "^1.51.0",
     "tailwindcss": "^4.0.12",
     "unplugin-auto-import": "^0.17.5",

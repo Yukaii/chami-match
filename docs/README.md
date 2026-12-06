@@ -4,12 +4,12 @@ This directory contains comprehensive documentation for the Chami Match applicat
 
 ## Documentation Files
 
-| File | Description |
-|------|-------------|
-| [architecture.md](architecture.md) | Detailed overview of the application's architecture, project structure, components, state management, and other key aspects of the system design. |
-| [technical-diagrams.md](technical-diagrams.md) | Visual representations of the application architecture, data flow, component relationships, and other technical aspects using Mermaid diagrams. |
-| [api-reference.md](api-reference.md) | Detailed API reference for game modes, store, and utility functions, including method signatures and descriptions. |
-| [development-workflow.md](development-workflow.md) | Guide to development workflow, including setup, running the application, making changes, and best practices. |
+| File                                               | Description                                                                                                                                       |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [architecture.md](architecture.md)                 | Detailed overview of the application's architecture, project structure, components, state management, and other key aspects of the system design. |
+| [technical-diagrams.md](technical-diagrams.md)     | Visual representations of the application architecture, data flow, component relationships, and other technical aspects using Mermaid diagrams.   |
+| [api-reference.md](api-reference.md)               | Detailed API reference for game modes, store, and utility functions, including method signatures and descriptions.                                |
+| [development-workflow.md](development-workflow.md) | Guide to development workflow, including setup, running the application, making changes, and best practices.                                      |
 
 ## Screenshots
 

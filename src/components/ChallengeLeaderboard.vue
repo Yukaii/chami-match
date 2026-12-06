@@ -52,7 +52,7 @@ const formatTimestamp = (timestamp) => {
 <template>
   <div class="p-4 border rounded-lg shadow-md bg-white dark:bg-gray-800">
     <h2 class="text-xl font-semibold mb-3 text-gray-800 dark:text-gray-200">
-      Leaderboard: {{ leaderboardData?.challengeName || 'Loading...' }}
+      Leaderboard: {{ leaderboardData?.challengeName || "Loading..." }}
     </h2>
 
     <div v-if="isLoading && !leaderboardData" class="text-center py-4">
@@ -61,7 +61,10 @@ const formatTimestamp = (timestamp) => {
     <div v-else-if="error" class="text-center py-4 text-red-500">
       Error loading leaderboard: {{ error }}
     </div>
-    <div v-else-if="sortedLeaderboard.length === 0" class="text-center py-4 text-gray-500 dark:text-gray-400">
+    <div
+      v-else-if="sortedLeaderboard.length === 0"
+      class="text-center py-4 text-gray-500 dark:text-gray-400"
+    >
       No scores submitted yet.
     </div>
     <ul v-else class="space-y-2">
@@ -84,15 +87,23 @@ const formatTimestamp = (timestamp) => {
       </li>
     </ul>
 
-    <div v-if="leaderboardData?.expiresAt" class="mt-3 text-sm text-gray-500 dark:text-gray-400 text-center">
+    <div
+      v-if="leaderboardData?.expiresAt"
+      class="mt-3 text-sm text-gray-500 dark:text-gray-400 text-center"
+    >
       Challenge expires: {{ formatTimestamp(leaderboardData.expiresAt) }}
     </div>
 
     <!-- Add a manual refresh button? -->
-     <div class="mt-4 text-center">
-        <BaseButton @click="fetchLeaderboard" :disabled="isLoading" size="sm" variant="secondary">
-            {{ isLoading ? 'Refreshing...' : 'Refresh' }}
-        </BaseButton>
-     </div>
+    <div class="mt-4 text-center">
+      <BaseButton
+        @click="fetchLeaderboard"
+        :disabled="isLoading"
+        size="sm"
+        variant="secondary"
+      >
+        {{ isLoading ? "Refreshing..." : "Refresh" }}
+      </BaseButton>
+    </div>
   </div>
 </template>

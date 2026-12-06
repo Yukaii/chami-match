@@ -41,10 +41,13 @@ function submit() {
       <HealthBar />
     </div>
 
-    <div class="flex flex-col items-center gap-6" v-if="store.relativeColors?.color1">
+    <div
+      class="flex flex-col items-center gap-6"
+      v-if="store.relativeColors?.color1"
+    >
       <!-- Game instructions -->
       <div class="text-center">
-        <p>{{ $t('gameModes.relative.instructions') }}</p>
+        <p>{{ $t("gameModes.relative.instructions") }}</p>
       </div>
 
       <!-- Two color boxes side by side -->
@@ -61,7 +64,9 @@ function submit() {
 
       <!-- Value difference control -->
       <div class="w-full max-w-md">
-        <label class="mb-2 block text-center font-bold">{{ $t('gameModes.relative.valueDifference') }}</label>
+        <label class="mb-2 block text-center font-bold">{{
+          $t("gameModes.relative.valueDifference")
+        }}</label>
         <BaseSlider
           v-model="valueDifference"
           :min="1"
@@ -80,7 +85,7 @@ function submit() {
       @click="submit"
       :disabled="!store.relativeColors?.color1"
     >
-      {{ $t('submit') }}
+      {{ $t("submit") }}
     </BaseButton>
   </div>
 </template>
