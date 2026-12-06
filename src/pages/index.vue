@@ -1,35 +1,46 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import {
+  PhCaretLeft,
+  PhCaretRight,
+  PhClockCounterClockwise,
+  PhGearSix,
+  PhLightning,
+  PhQuestion,
+  PhTrophy,
+} from "@phosphor-icons/vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { Carousel, Navigation, Pagination, Slide } from "vue3-carousel";
-// Removed useChallengeApi import
-import { useGameStore } from "../stores/game";
-// Removed Modal import
-import ChallengePopup from "../components/ChallengePopup.vue"; // Import the new popup
+import ChallengePopup from "../components/ChallengePopup.vue";
 import BaseButton from "../components/base/BaseButton.vue";
-import "vue3-carousel/dist/carousel.css";
+import { useGameStore } from "../stores/game";
+import type { AnyColor, GameModeInfo, GameType } from "../types/game";
+import {
+  FIXED_LIFE_MODES,
+  historyColorCss,
+  MODE_I18N,
+  MODE_PIGMENT,
+} from "../utils/studio";
 
 const store = useGameStore();
 const router = useRouter();
 const route = useRoute();
-// Removed challenge API composable usage
-// Removed local gameModes definition
 
-// Current slide index
+// Selected mode index, shared by the mobile carousel and desktop tabs.
 const currentSlide = ref(0);
-// Removed accessCode ref
-// Removed showJoinConfirmPopup ref
-const challengeCodeFromUrl = ref<string | null>(null); // State for code from URL (still needed for onMounted check)
+const modeCount = computed(() => store.gameModes.length);
 
-// Get the current game mode based on slide index
-const currentGameMode = computed(() => {
-  if (currentSlide.value >= 0 && currentSlide.value < store.gameModes.length) {
-    // Use store.gameModes
-    return store.gameModes[currentSlide.value]; // Use store.gameModes
-  }
-  // Fall back to the first game mode if the index is invalid
-  return store.gameModes[0]; // Use store.gameModes
-});
+const currentGameMode = computed(
+  (): GameModeInfo => store.gameModes[currentSlide.value] ?? store.gameModes[0],
+);
+
+function modeDescKey(type: GameType) {
+  return `gameModes.${MODE_I18N[type]}.description`;
+}
+
+// Display only; mirrors the store's maxLife getter for an unselected mode.
+function livesFor(type: GameType) {
+  return FIXED_LIFE_MODES.includes(type) ? 2 : store.preferences.maxLife || 5;
+}
 
 function startGame() {
   const mode = currentGameMode.value;
@@ -43,7 +54,7 @@ function quickStartLastGame() {
   const lastGameType = store.lastPlayedGameType;
   const lastGame =
     store.gameModes.find((mode) => mode.type === lastGameType) ||
-    store.gameModes[0]; // Use store.gameModes
+    store.gameModes[0];
   store.updateGameType(lastGame.type);
   store.startOver();
   router.push(lastGame.route);
@@ -55,23 +66,106 @@ function openSettings() {
 }
 
 function openChallengePopup() {
-  store.toggleChallengePopup(); // Use the new action
+  store.toggleChallengePopup();
 }
 
-// Removed handleJoinChallenge and rejoinChallenge functions
-// Removed confirmAndJoinChallenge function
+// ---- Studio stats derived from existing history (display only) ----
+// A round ends on its first success, so each successful record is one
+// matched swatch.
+const matchedCount = computed(
+  () => store.history.filter((r) => r?.wasSuccess).length,
+);
+const recentSwatches = computed(() =>
+  store.history
+    .filter((r) => r?.wasSuccess && r.type !== "difference")
+    .slice(-6)
+    .reverse()
+    .map((r) =>
+      historyColorCss(
+        (r as { actualColor?: AnyColor }).actualColor ?? undefined,
+      ),
+    ),
+);
 
-// Initialize the carousel to show the last played game (if available)
+// ---- Mobile carousel (native CSS scroll-snap) ----
+const track = ref<HTMLElement | null>(null);
+
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function scrollToSlide(index: number, smooth = true) {
+  const el = track.value;
+  if (!el || !el.clientWidth) return;
+  el.scrollTo({
+    left: index * el.clientWidth,
+    behavior: smooth && !prefersReducedMotion() ? "smooth" : "auto",
+  });
+}
+
+function goTo(index: number) {
+  const n = modeCount.value;
+  currentSlide.value = ((index % n) + n) % n; // wrap around
+}
+
+let scrollFrame = 0;
+function onTrackScroll() {
+  cancelAnimationFrame(scrollFrame);
+  scrollFrame = requestAnimationFrame(() => {
+    const el = track.value;
+    if (!el || !el.clientWidth) return;
+    const index = Math.round(el.scrollLeft / el.clientWidth);
+    if (index !== currentSlide.value) currentSlide.value = index;
+  });
+}
+
+// Keep the carousel in step when the index changes elsewhere (buttons,
+// desktop tabs, initial last-played mode).
+watch(currentSlide, (index) => {
+  const el = track.value;
+  if (el && Math.round(el.scrollLeft / (el.clientWidth || 1)) !== index) {
+    scrollToSlide(index);
+  }
+});
+
+function onTrackKeydown(event: KeyboardEvent) {
+  if (event.key === "ArrowRight") {
+    event.preventDefault();
+    goTo(currentSlide.value + 1);
+  } else if (event.key === "ArrowLeft") {
+    event.preventDefault();
+    goTo(currentSlide.value - 1);
+  }
+}
+
+// ---- Desktop mode tabs (roving tabindex) ----
+const tabRefs = ref<HTMLElement[]>([]);
+
+function onTabKeydown(event: KeyboardEvent) {
+  const n = modeCount.value;
+  let next: number | null = null;
+  if (event.key === "ArrowRight") next = (currentSlide.value + 1) % n;
+  else if (event.key === "ArrowLeft") next = (currentSlide.value - 1 + n) % n;
+  else if (event.key === "Home") next = 0;
+  else if (event.key === "End") next = n - 1;
+  if (next === null) return;
+  event.preventDefault();
+  currentSlide.value = next;
+  void nextTick(() => tabRefs.value[next]?.focus());
+}
+
+// Initialize to the last played game (if available)
 onMounted(() => {
   const lastType = store.lastPlayedGameType;
   if (lastType) {
     const lastIndex = store.gameModes.findIndex(
       (mode) => mode.type === lastType,
-    ); // Use store.gameModes
+    );
     if (lastIndex !== -1) {
       currentSlide.value = lastIndex;
     }
   }
+  void nextTick(() => scrollToSlide(currentSlide.value, false));
 
   // Check for challenge code in URL query params
   const codeFromQuery = route.query.challengeCode;
@@ -80,208 +174,485 @@ onMounted(() => {
     typeof codeFromQuery === "string" &&
     codeFromQuery.length === 6
   ) {
-    challengeCodeFromUrl.value = codeFromQuery.toUpperCase();
-    // Instead of showing local popup, open the ChallengePopup
-    // showJoinConfirmPopup.value = true; // Remove this line
-    store.toggleChallengePopup(); // Open the new popup
-    // The ChallengePopup's onMounted hook should handle the code check now.
-    // Clear the query param from URL without reloading page (optional, for cleaner URL)
-    // router.replace({ query: { ...route.query, challengeCode: undefined } });
+    // The ChallengePopup's onMounted hook handles the code check.
+    store.toggleChallengePopup();
   }
 });
 </script>
 
 <template>
-  <div class="flex size-full flex-col items-center justify-center gap-6 p-4">
-    <div class="text-center">
-      <h1 class="mb-1 text-4xl font-bold text-pink-600 dark:text-orange-300">
-        {{ $t("mainTitle") }}
-      </h1>
-      <p class="mb-2 text-xl font-semibold text-pink-600 dark:text-orange-200">
-        {{ $t("subtitle") }}
-      </p>
-      <p class="text-lg text-gray-600 dark:text-gray-200">
-        {{ $t("description") }}
-      </p>
-    </div>
-
-    <div class="w-full max-w-md">
-      <!-- Game mode carousel using vue3-carousel -->
-      <div class="rounded-lg bg-white p-4 shadow-lg dark:bg-gray-800">
-        <carousel
-          v-model="currentSlide"
-          :items-to-show="1"
-          :wrap-around="true"
-          :transition="500"
-        >
-          <slide v-for="(mode, index) in store.gameModes" :key="index">
-            <!-- Use store.gameModes -->
-            <div class="flex flex-col items-center px-4 w-full">
-              <div
-                class="flex h-24 w-24 items-center justify-center rounded-full mb-4"
-                :class="mode.color.split(' ').slice(0, 2).join(' ')"
-              >
-                <span v-html="mode.icon"></span>
-              </div>
-              <h2 class="text-2xl font-bold mb-4">{{ $t(mode.name) }}</h2>
-              <!-- Start button removed from here -->
-            </div>
-          </slide>
-
-          <!-- Navigation arrows -->
-          <template #addons>
-            <navigation />
-            <pagination />
-          </template>
-        </carousel>
+  <div class="h-full overflow-y-auto">
+    <div
+      class="mx-auto grid min-h-full w-full max-w-xl grid-cols-1 content-start gap-3.5 px-4 pt-3.5 pb-6 max-lg:short:gap-2.5 max-lg:short:pt-2.5 max-lg:short:pb-4 lg:max-w-[1400px] lg:grid-cols-[330px_minmax(0,1fr)_280px] lg:grid-rows-[auto_1fr] lg:content-stretch lg:gap-5 lg:px-6 lg:py-6"
+    >
+      <!-- Mobile top bar -->
+      <div class="flex items-center justify-between lg:hidden">
+        <div class="flex items-center gap-2" aria-hidden="true">
+          <span class="size-2.5 rounded-[3px] bg-terracotta" />
+          <span class="size-2.5 rounded-[3px] bg-ochre-gold" />
+          <span class="size-2.5 rounded-[3px] bg-sage" />
+          <span class="font-display text-[15px] font-bold">{{
+            $t("mainTitle")
+          }}</span>
+        </div>
+        <div class="flex gap-1.5">
+          <BaseButton
+            variant="paper"
+            size="sm"
+            class-name="w-11 px-0"
+            :aria-label="$t('settings.title')"
+            @click="openSettings"
+          >
+            <PhGearSix :size="20" aria-hidden="true" />
+          </BaseButton>
+          <BaseButton
+            variant="paper"
+            size="sm"
+            class-name="w-11 px-0"
+            :aria-label="$t('about.title')"
+            @click="store.toggleAboutPopup()"
+          >
+            <PhQuestion :size="20" aria-hidden="true" />
+          </BaseButton>
+        </div>
       </div>
 
-      <!-- Start game button - now outside the carousel -->
-      <div class="mt-4">
+      <!-- Title block (center column on desktop) -->
+      <header
+        class="text-center lg:col-start-2 lg:row-start-1 lg:flex lg:items-end lg:justify-between lg:px-1 lg:pt-1 lg:text-left"
+      >
+        <div>
+          <div
+            class="mb-1.5 flex items-center justify-center gap-2 lg:justify-start"
+          >
+            <span class="washi-tape -rotate-1">{{ $t("subtitle") }}</span>
+          </div>
+          <h1
+            class="font-display text-[26px] leading-tight font-bold max-lg:short:text-[22px] lg:text-[38px] lg:leading-[1.1] lg:tracking-[-0.01em]"
+          >
+            {{ $t("mainTitle") }}
+          </h1>
+          <p class="mt-1 text-[13px] text-ink-soft lg:mt-1.5 lg:text-[15px]">
+            {{ $t("description") }}
+          </p>
+        </div>
         <BaseButton
-          variant="primary"
-          is3d
-          size="lg"
-          full-width
-          :class-name="currentGameMode.color"
-          :override-styles="true"
-          @click="startGame"
+          variant="paper"
+          size="sm"
+          class-name="hidden lg:inline-flex"
+          @click="quickStartLastGame"
         >
+          <PhLightning :size="16" aria-hidden="true" />
+          {{ $t("quickStart") }}
+        </BaseButton>
+      </header>
+
+      <!-- Aya: compact banner on mobile, portrait card on desktop -->
+      <aside
+        class="paper-card flex items-center gap-2.5 px-3 py-2.5 max-lg:short:py-2 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:flex-col lg:items-stretch lg:gap-3.5 lg:p-5"
+        :aria-label="$t('studio.partner')"
+      >
+        <div class="hidden text-center lg:-mt-2 lg:block">
+          <span class="washi-tape -rotate-[1.5deg]">{{
+            $t("studio.partner")
+          }}</span>
+        </div>
+        <div
+          class="size-14 shrink-0 lg:flex lg:size-auto lg:justify-center lg:rounded-2xl lg:border lg:border-paper-edge lg:bg-[radial-gradient(circle_at_50%_35%,#fffef9,#f1e7d7)] lg:p-3 lg:dark:bg-[radial-gradient(circle_at_50%_35%,#3a332e,#2a2421)]"
+        >
+          <AyaMascot class="size-14 lg:size-[168px]" size="100%" />
+        </div>
+        <div
+          class="min-w-0 flex-1 lg:flex-none lg:rounded-[14px] lg:border lg:border-paper-edge lg:bg-paper-hi lg:px-3.5 lg:py-2.5"
+        >
+          <strong class="mb-0.5 block text-xs text-accent-ink">{{
+            $t("studio.aya.name")
+          }}</strong>
+          <p class="text-xs leading-snug text-ink-soft lg:text-[13px]">
+            {{ $t("studio.aya.welcome") }}
+          </p>
+        </div>
+
+        <div
+          class="hidden rounded-[14px] border border-paper-edge bg-paper-warm px-3.5 py-3 lg:mt-auto lg:block"
+        >
+          <div class="mb-2 flex items-center justify-between">
+            <span class="text-xs font-bold">{{
+              $t("studio.matchedCount")
+            }}</span>
+            <span class="font-mono text-xs font-semibold text-sage-ink">{{
+              matchedCount
+            }}</span>
+          </div>
+          <template v-if="recentSwatches.length">
+            <div class="mb-1.5 text-xs text-ink-muted">
+              {{ $t("studio.recentSwatches") }}
+            </div>
+            <div class="grid grid-cols-6 gap-1.5" aria-hidden="true">
+              <span
+                v-for="(swatch, i) in recentSwatches"
+                :key="i"
+                class="h-9 rounded-[7px] border-2 border-white shadow-[0_1px_4px_rgb(44_38_35/0.14)] dark:border-[#3a332e]"
+                :style="{ background: swatch }"
+              />
+            </div>
+          </template>
+          <p v-else class="text-xs text-ink-muted">
+            {{ $t("studio.welcomeHint") }}
+          </p>
+        </div>
+      </aside>
+
+      <!-- ===== Mobile: mode carousel (scroll-snap) ===== -->
+      <section
+        class="paper-card relative p-4 short:p-3 lg:hidden"
+        aria-roledescription="carousel"
+        :aria-label="$t('studio.modes')"
+      >
+        <div class="mb-3 flex items-center justify-between short:mb-1.5">
+          <BaseButton
+            variant="paper"
+            size="sm"
+            class-name="w-11 px-0"
+            :aria-label="$t('studio.prevMode')"
+            @click="goTo(currentSlide - 1)"
+          >
+            <PhCaretLeft :size="18" aria-hidden="true" />
+          </BaseButton>
+          <span class="washi-tape" aria-live="polite">{{
+            $t("studio.modeCounter", {
+              n: currentSlide + 1,
+              total: modeCount,
+            })
+          }}</span>
+          <BaseButton
+            variant="paper"
+            size="sm"
+            class-name="w-11 px-0"
+            :aria-label="$t('studio.nextMode')"
+            @click="goTo(currentSlide + 1)"
+          >
+            <PhCaretRight :size="18" aria-hidden="true" />
+          </BaseButton>
+        </div>
+
+        <div
+          ref="track"
+          class="mode-track flex snap-x snap-mandatory overflow-x-auto"
+          tabindex="0"
+          :aria-label="$t('studio.modes')"
+          @scroll.passive="onTrackScroll"
+          @keydown="onTrackKeydown"
+        >
+          <div
+            v-for="(mode, index) in store.gameModes"
+            :key="mode.type"
+            class="w-full shrink-0 snap-center px-1.5 py-1 text-center"
+            role="group"
+            aria-roledescription="slide"
+            :aria-label="`${index + 1} / ${modeCount}`"
+            :aria-hidden="index !== currentSlide"
+          >
+            <div
+              class="mx-auto mb-3 flex size-[86px] items-center short:mb-2 short:size-16 justify-center rounded-2xl border-[3px] border-white text-white shadow-[0_6px_14px_rgb(44_38_35/0.16)] dark:border-[#3a332e]"
+              :style="{ background: MODE_PIGMENT[mode.type] }"
+              aria-hidden="true"
+              v-html="mode.icon"
+            />
+            <h2 class="mb-1.5 font-display text-[21px] font-bold">
+              {{ $t(mode.name) }}
+            </h2>
+            <p class="min-h-10 text-[13px] text-ink-soft">
+              {{ $t(modeDescKey(mode.type)) }}
+            </p>
+            <div class="mt-2 flex justify-center gap-2">
+              <span class="stat-pill">
+                <span aria-hidden="true">♥</span>
+                {{ $t("studio.livesCount", { n: livesFor(mode.type) }) }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="mt-3.5 flex justify-center gap-[7px] short:mt-2"
+          aria-hidden="true"
+        >
+          <span
+            v-for="(mode, index) in store.gameModes"
+            :key="mode.type"
+            class="h-2 rounded-full transition-all duration-200"
+            :class="
+              index === currentSlide
+                ? 'w-[22px] bg-terracotta'
+                : 'w-2 bg-[#d4c8b6] dark:bg-[#5a514a]'
+            "
+          />
+        </div>
+      </section>
+
+      <!-- Mobile: Start + secondary actions -->
+      <div class="flex flex-col gap-2.5 lg:hidden">
+        <BaseButton variant="primary" size="lg" full-width @click="startGame">
           {{ $t("start") }}
         </BaseButton>
+        <div class="grid grid-cols-2 gap-2.5">
+          <BaseButton
+            v-if="store.isServerAvailable"
+            variant="secondary"
+            @click="openChallengePopup"
+          >
+            <PhTrophy :size="18" aria-hidden="true" />
+            {{ $t("challenge.title") || "Challenges" }}
+          </BaseButton>
+          <p
+            v-else
+            class="flex items-center justify-center rounded-xl border border-dashed border-paper-edge px-2 text-center text-xs text-ink-muted"
+          >
+            {{ $t("serverUnavailableShort") || "Challenge server unavailable" }}
+          </p>
+          <BaseButton variant="paper" @click="quickStartLastGame">
+            <PhLightning :size="18" aria-hidden="true" />
+            {{ $t("studio.quickStartShort") }}
+          </BaseButton>
+          <!-- Settings and About live in the top bar's icon buttons. -->
+        </div>
       </div>
 
-      <!-- Add Challenge Button -->
-      <div class="mt-4" v-if="store.isServerAvailable">
-        <BaseButton variant="secondary" full-width @click="openChallengePopup">
-          {{ $t("challenge.title") || "Challenges" }}
-        </BaseButton>
-      </div>
-      <div
-        v-else
-        class="mt-4 text-center text-sm text-red-500 dark:text-red-400"
+      <!-- ===== Desktop: all modes as swatch tabs + detail card ===== -->
+      <section
+        class="hidden min-h-0 flex-col gap-4 lg:col-start-2 lg:row-start-2 lg:flex"
+        :aria-label="$t('studio.modes')"
       >
-        {{ $t("serverUnavailableShort") || "Challenge server unavailable" }}
-      </div>
-
-      <!-- Settings and About buttons -->
-      <div class="mt-4 flex flex-col gap-2">
-        <BaseButton variant="secondary" full-width @click="openSettings">
-          {{ $t("settings.title") }}
-        </BaseButton>
-
-        <BaseButton
-          variant="secondary"
-          full-width
-          @click="store.toggleAboutPopup()"
+        <div
+          class="grid grid-cols-5 gap-2.5"
+          role="tablist"
+          :aria-label="$t('studio.modes')"
         >
-          {{ $t("about.title") }}
-        </BaseButton>
+          <button
+            v-for="(mode, index) in store.gameModes"
+            :id="`mode-tab-${mode.type}`"
+            :key="mode.type"
+            ref="tabRefs"
+            type="button"
+            role="tab"
+            class="mode-tab flex flex-col items-center gap-2 rounded-[14px] border-[1.5px] px-2 pt-2.5 pb-3 text-center"
+            :class="index === currentSlide ? 'is-active' : ''"
+            :aria-selected="index === currentSlide"
+            aria-controls="mode-panel"
+            :tabindex="index === currentSlide ? 0 : -1"
+            @click="currentSlide = index"
+            @keydown="onTabKeydown"
+          >
+            <span
+              class="mode-chip flex h-[46px] w-full items-center justify-center rounded-[9px] text-white"
+              :style="{ background: MODE_PIGMENT[mode.type] }"
+              aria-hidden="true"
+              v-html="mode.icon"
+            />
+            <span class="text-xs leading-tight font-bold">{{
+              $t(mode.name)
+            }}</span>
+          </button>
+        </div>
 
-        <!-- Challenge Button Moved -->
-      </div>
+        <div
+          id="mode-panel"
+          class="paper-card flex flex-1 flex-col gap-3.5 px-[22px] py-5"
+          role="tabpanel"
+          :aria-labelledby="`mode-tab-${currentGameMode.type}`"
+        >
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+              <div
+                class="mode-chip flex size-[68px] shrink-0 items-center justify-center rounded-[14px] border-[3px] border-white text-white shadow-[0_4px_12px_rgb(44_38_35/0.16)] dark:border-[#3a332e]"
+                :style="{ background: MODE_PIGMENT[currentGameMode.type] }"
+                aria-hidden="true"
+                v-html="currentGameMode.icon"
+              />
+              <div>
+                <h2 class="font-display text-[26px] font-bold">
+                  {{ $t(currentGameMode.name) }}
+                </h2>
+                <p class="text-sm text-ink-soft">
+                  {{ $t(modeDescKey(currentGameMode.type)) }}
+                </p>
+              </div>
+            </div>
+            <span class="stat-pill shrink-0">
+              <span aria-hidden="true">♥</span>
+              {{
+                $t("studio.livesCount", { n: livesFor(currentGameMode.type) })
+              }}
+            </span>
+          </div>
 
-      <!-- Removed Join Challenge Section -->
-      <!-- Removed Joined Challenges List -->
-      <!-- Removed Server Unavailable Message (integrated with button) -->
+          <!-- Mat preview (achromatic board, decorative chips) -->
+          <div
+            class="flex items-center justify-between gap-4 rounded-[14px] border-[1.5px] border-mat-border bg-mat px-5 py-4"
+          >
+            <div class="flex items-center gap-3">
+              <span
+                class="block size-[52px] rounded-[9px] border border-black/12"
+                :style="{ background: MODE_PIGMENT[currentGameMode.type] }"
+                aria-hidden="true"
+              />
+              <span class="text-lg text-mat-ink-muted" aria-hidden="true"
+                >→</span
+              >
+              <span
+                class="block size-[52px] rounded-[9px] border border-black/12 opacity-85"
+                :style="{ background: MODE_PIGMENT[currentGameMode.type] }"
+                aria-hidden="true"
+              />
+              <div class="ml-1.5">
+                <div class="mat-pill mb-1">{{ $t("studio.matPreview") }}</div>
+                <div class="mat-pill font-normal">
+                  {{ $t("studio.matPreviewSub") }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-auto flex items-center justify-between gap-4 pt-1.5">
+            <p class="text-xs text-ink-soft">{{ $t("studio.welcomeHint") }}</p>
+            <BaseButton
+              variant="primary"
+              size="lg"
+              class-name="min-w-[210px]"
+              @click="startGame"
+            >
+              {{ $t("startGame") }}
+            </BaseButton>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Desktop right column: challenges + studio shelf ===== -->
+      <aside
+        class="hidden min-h-0 flex-col gap-3.5 lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:flex"
+        :aria-label="$t('studio.shelf')"
+      >
+        <div class="paper-card flex flex-col gap-3 p-[18px]">
+          <h2
+            class="flex items-center gap-1.5 font-display text-base font-bold"
+          >
+            <PhTrophy :size="18" aria-hidden="true" />
+            {{ $t("challengeFriends") }}
+          </h2>
+          <p class="text-xs text-ink-soft">{{ $t("studio.challengePitch") }}</p>
+          <ul
+            v-if="store.joinedChallenges.length"
+            class="paper-well flex flex-col gap-1.5 px-3 py-2.5 text-xs"
+          >
+            <li
+              v-for="challenge in store.joinedChallenges.slice(0, 3)"
+              :key="challenge.id"
+              class="flex items-center justify-between gap-2"
+            >
+              <strong class="truncate">{{ challenge.name }}</strong>
+              <span class="font-mono text-ink-muted">{{
+                challenge.accessCode
+              }}</span>
+            </li>
+          </ul>
+          <BaseButton
+            v-if="store.isServerAvailable"
+            variant="secondary"
+            full-width
+            @click="openChallengePopup"
+          >
+            {{ $t("challenge.title") || "Challenges" }}
+          </BaseButton>
+          <p v-else class="text-xs text-ink-muted">
+            {{ $t("serverUnavailableShort") || "Challenge server unavailable" }}
+          </p>
+        </div>
+
+        <div class="paper-card flex flex-1 flex-col gap-2.5 p-[18px]">
+          <h2 class="font-display text-[15px] font-bold">
+            {{ $t("studio.shelf") }}
+          </h2>
+          <BaseButton
+            variant="paper"
+            full-width
+            class-name="justify-start"
+            @click="openSettings"
+          >
+            <PhGearSix :size="18" aria-hidden="true" />
+            {{ $t("settings.title") }}
+            <span class="ml-auto font-sans text-xs font-normal text-ink-muted">
+              {{ store.colorSpace.toUpperCase() }} · Δ{{ store.precision }}
+            </span>
+          </BaseButton>
+          <BaseButton
+            variant="paper"
+            full-width
+            class-name="justify-start"
+            @click="store.toggleRecordPopup()"
+          >
+            <PhClockCounterClockwise :size="18" aria-hidden="true" />
+            {{ $t("gameRecord.title") }}
+          </BaseButton>
+          <BaseButton
+            variant="paper"
+            full-width
+            class-name="justify-start"
+            @click="store.toggleAboutPopup()"
+          >
+            <PhQuestion :size="18" aria-hidden="true" />
+            {{ $t("about.title") }}
+          </BaseButton>
+        </div>
+      </aside>
     </div>
 
-    <!-- Removed Join Challenge Confirmation Popup -->
-
-    <!-- Add the Challenge Popup Component -->
     <ChallengePopup />
   </div>
 </template>
 
-<style>
-/* Custom carousel styling to match the app's design */
-.carousel__slide {
-  padding: 10px;
+<style scoped>
+.mode-track {
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
 }
 
-.carousel__viewport {
-  perspective: 2000px;
+.mode-track::-webkit-scrollbar {
+  display: none;
 }
 
-.carousel__track {
-  transform-style: preserve-3d;
+/* Store icons ship as 32px; the desktop tab chips use 26px. */
+.mode-chip :deep(svg) {
+  width: 26px;
+  height: 26px;
 }
 
-.carousel__slide--sliding {
-  transition: 0.5s;
+.mode-tab {
+  background: var(--color-paper);
+  border-color: var(--color-paper-edge);
+  box-shadow: 0 2px 5px rgb(44 38 35 / 0.06);
+  cursor: pointer;
+  transition:
+    transform 180ms var(--ease-spring),
+    border-color 140ms ease,
+    box-shadow 180ms ease;
 }
 
-.carousel__slide {
-  opacity: 0.9;
-  transform: rotateY(-20deg) scale(0.9);
+.mode-tab:hover {
+  transform: translateY(-3px);
 }
 
-.carousel__slide--active ~ .carousel__slide {
-  transform: rotateY(20deg) scale(0.9);
+.mode-tab.is-active {
+  border-color: var(--color-terracotta);
+  background: var(--color-paper-hi);
+  box-shadow: 0 6px 16px rgb(166 77 47 / 0.16);
+  transform: translateY(-4px);
 }
 
-.carousel__slide--prev {
-  opacity: 0.5;
-  transform: rotateY(-10deg) scale(0.95);
-}
-
-.carousel__slide--next {
-  opacity: 0.5;
-  transform: rotateY(10deg) scale(0.95);
-}
-
-.carousel__slide--active {
-  opacity: 1;
-  transform: rotateY(0) scale(1);
-}
-
-/* Navigation arrows styling */
-.carousel__prev,
-.carousel__next {
-  background-color: rgba(240, 240, 240, 0.8);
-  border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  color: #333;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-/* Dark mode support for navigation */
-@media (prefers-color-scheme: dark) {
-  .carousel__prev,
-  .carousel__next {
-    background-color: rgba(60, 60, 60, 0.8);
-    color: #fff;
-  }
-}
-
-/* Pagination styling */
-.carousel__pagination {
-  padding-top: 20px;
-}
-
-.carousel__pagination-button {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  margin: 0 5px;
-  background-color: #ccc;
-}
-
-.carousel__pagination-button--active {
-  background-color: #ff69b4;
-}
-
-/* Dark mode support for pagination */
-@media (prefers-color-scheme: dark) {
-  .carousel__pagination-button {
-    background-color: #555;
-  }
-  .carousel__pagination-button--active {
-    background-color: #ffa64d;
+@media (prefers-reduced-motion: reduce) {
+  .mode-tab:hover,
+  .mode-tab.is-active {
+    transform: none;
   }
 }
 </style>

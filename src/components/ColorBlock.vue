@@ -1,6 +1,7 @@
 <template>
+  <!-- Swatch chip; sized by its parent (the mat's swatch stage). -->
   <div
-    class="aspect-square w-full max-w-[50%] rounded-lg"
+    class="aspect-square w-full rounded-[10px] border border-black/12 lg:aspect-[1.18/1]"
     :style="{ backgroundColor: colorStr }"
   />
 </template>

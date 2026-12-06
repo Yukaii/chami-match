@@ -1,17 +1,15 @@
 <template>
   <Modal size="medium" :is-open="store.settingsPopupOpen" @on-close="onClose">
-    <div
-      class="mb-4 text-center text-lg font-bold text-gray-900 dark:text-white"
-    >
+    <div class="mb-4 text-center text-lg font-bold text-ink">
       {{ $t("settings.title") }}
     </div>
 
     <!-- Server Settings -->
     <div class="mb-4">
-      <div class="mb-2 text-xl font-bold text-pink-600 dark:text-pink-400">
+      <div class="mb-2 text-xl font-bold text-accent-ink">
         {{ $t("settings.serverSettings") }}
       </div>
-      <hr class="mb-4 border-gray-400" />
+      <hr class="mb-4 border-paper-edge" />
 
       <!-- Challenge Server URL -->
       <div class="mb-4">
@@ -21,49 +19,49 @@
           :label="$t('settings.serverUrl')"
           :placeholder="defaultServerUrl"
           is3d
-        >
-          <template #suffix>
-            <BaseButton
-              variant="secondary"
-              size="sm"
-              is3d
-              class="flex items-center gap-1"
-              @click="resetServerUrl"
-            >
-              <ph-arrow-counter-clockwise size="18" />
-              {{ $t("settings.resetToDefault") }}
-            </BaseButton>
-          </template>
-        </BaseInput>
-        <div
-          v-if="store.isServerAvailable"
-          class="mt-1 text-sm text-green-600 dark:text-green-400"
-        >
-          {{ $t("settings.serverStatus.available") }}
-        </div>
-        <div v-else class="mt-1 text-sm text-red-600 dark:text-red-400">
-          {{ $t("settings.serverStatus.unavailable") }}
+        />
+        <!-- Status and reset share a row under the input. The reset label is
+             long in every locale, so it must not overlay the URL field. -->
+        <div class="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+          <span
+            v-if="store.isServerAvailable"
+            class="text-sm text-green-600 dark:text-green-400"
+          >
+            {{ $t("settings.serverStatus.available") }}
+          </span>
+          <span v-else class="text-sm text-red-600 dark:text-red-400">
+            {{ $t("settings.serverStatus.unavailable") }}
+          </span>
+          <BaseButton
+            v-if="settings.serverUrl !== defaultServerUrl"
+            variant="paper"
+            size="sm"
+            @click="resetServerUrl"
+          >
+            <ph-arrow-counter-clockwise :size="16" aria-hidden="true" />
+            {{ $t("settings.resetToDefault") }}
+          </BaseButton>
         </div>
       </div>
     </div>
 
     <!-- UI Options -->
     <div class="mb-4">
-      <div class="mb-2 text-xl font-bold text-pink-600 dark:text-pink-400">
+      <div class="mb-2 text-xl font-bold text-accent-ink">
         {{ $t("settings.UIOptions") }}
       </div>
-      <hr class="mb-4 border-gray-400" />
+      <hr class="mb-4 border-paper-edge" />
 
       <!-- Dark Mode - NEW -->
       <div class="mb-4">
-        <label class="mb-2 block font-bold text-gray-900 dark:text-white">{{
+        <label class="mb-2 block font-bold text-ink">{{
           $t("settings.theme.title")
         }}</label>
-        <div class="flex space-x-2">
+        <div class="flex flex-wrap gap-2">
           <BaseButton
-            v-for="theme in ['system', 'dark', 'light']"
+            v-for="theme in themeChoices"
             :key="theme"
-            :variant="currentTheme === theme ? 'primary' : 'secondary'"
+            :variant="currentTheme === theme ? 'primary' : 'paper'"
             size="sm"
             is3d
             class="flex items-center gap-2"
@@ -77,16 +75,43 @@
         </div>
       </div>
 
+      <!-- Neutral Viewing Mat tone -->
+      <div class="mb-4">
+        <label class="mb-2 block font-bold text-ink">{{
+          $t("studio.mat.setting")
+        }}</label>
+        <div class="flex flex-wrap gap-2">
+          <BaseButton
+            v-for="tone in matTones"
+            :key="tone"
+            :variant="store.matTone === tone ? 'primary' : 'paper'"
+            size="sm"
+            @click="store.updateMatTone(tone)"
+          >
+            <span
+              class="inline-block size-4 rounded-sm border border-black/20"
+              :class="tone === 'n5' ? 'bg-mat-n5' : 'bg-mat'"
+              aria-hidden="true"
+            />
+            <template v-if="tone === 'n5'">{{ $t("studio.mat.n5") }}</template>
+            <template v-else>
+              <span class="dark:hidden">{{ $t("studio.mat.n8") }}</span>
+              <span class="hidden dark:inline">{{ $t("studio.mat.n3") }}</span>
+            </template>
+          </BaseButton>
+        </div>
+      </div>
+
       <!-- Language -->
       <div class="mb-4">
-        <label class="mb-2 block font-bold text-gray-900 dark:text-white">{{
+        <label class="mb-2 block font-bold text-ink">{{
           $t("settings.language")
         }}</label>
-        <div class="flex space-x-2">
+        <div class="flex flex-wrap gap-2">
           <BaseButton
             v-for="lang in languages"
             :key="lang.code"
-            :variant="settings.language === lang.code ? 'primary' : 'secondary'"
+            :variant="settings.language === lang.code ? 'primary' : 'paper'"
             size="sm"
             is3d
             @click="handleChangeLanguage(lang.code)"
@@ -98,16 +123,14 @@
 
       <!-- Confetti Effect -->
       <div class="mb-4">
-        <label class="mb-2 block font-bold text-gray-900 dark:text-white">{{
+        <label class="mb-2 block font-bold text-ink">{{
           $t("settings.confetti.label")
         }}</label>
-        <div class="flex space-x-2">
+        <div class="flex flex-wrap gap-2">
           <BaseButton
             v-for="value in [true, false]"
             :key="value.toString()"
-            :variant="
-              settings.enableConfetti === value ? 'primary' : 'secondary'
-            "
+            :variant="settings.enableConfetti === value ? 'primary' : 'paper'"
             size="sm"
             is3d
             @click="settings.enableConfetti = value"
@@ -133,21 +156,21 @@
 
     <!-- Game Options - Only shown in game mode -->
     <div v-if="store.settingsMode === 'game'">
-      <div class="mb-2 text-xl font-bold text-gray-900 dark:text-white">
+      <div class="mb-2 text-xl font-bold text-ink">
         {{ $t("settings.gameOptions") }}
       </div>
-      <hr class="mb-4 border-gray-400" />
+      <hr class="mb-4 border-paper-edge" />
 
       <!-- Precision - Only shown when NOT in contextual mode or image mode -->
       <div v-if="isBasicGameType" class="mb-4">
-        <label class="mb-2 block font-bold text-gray-900 dark:text-white">{{
+        <label class="mb-2 block font-bold text-ink">{{
           $t("settings.precision.label")
         }}</label>
-        <div class="flex space-x-2">
+        <div class="flex flex-wrap gap-2">
           <BaseButton
             v-for="value in [3, 5, 10, 20, 30]"
             :key="value"
-            :variant="settings.precision === value ? 'primary' : 'secondary'"
+            :variant="settings.precision === value ? 'primary' : 'paper'"
             size="sm"
             is3d
             @click="settings.precision = value"
@@ -159,14 +182,14 @@
 
       <!-- Color Mode - Not shown in image mode -->
       <div v-if="isNotImageMode" class="mb-4">
-        <label class="mb-2 block font-bold text-gray-900 dark:text-white">{{
+        <label class="mb-2 block font-bold text-ink">{{
           $t("settings.colorMode.label")
         }}</label>
-        <div class="flex space-x-2">
+        <div class="flex flex-wrap gap-2">
           <BaseButton
             v-for="value in ['Color', 'B/W']"
             :key="value"
-            :variant="settings.mode === value ? 'primary' : 'secondary'"
+            :variant="settings.mode === value ? 'primary' : 'paper'"
             size="sm"
             is3d
             @click="settings.mode = value"
@@ -178,14 +201,14 @@
 
       <!-- Color Space - Only shown in standard mode -->
       <div v-if="store.gameType === 'standard'" class="mb-4">
-        <label class="mb-2 block font-bold text-gray-900 dark:text-white">{{
+        <label class="mb-2 block font-bold text-ink">{{
           $t("settings.colorSpace.label") || "Color Space"
         }}</label>
-        <div class="flex space-x-2">
+        <div class="flex flex-wrap gap-2">
           <BaseButton
             v-for="value in ['hsv', 'rgb', 'oklab']"
             :key="value"
-            :variant="settings.colorSpace === value ? 'primary' : 'secondary'"
+            :variant="settings.colorSpace === value ? 'primary' : 'paper'"
             size="sm"
             is3d
             @click="settings.colorSpace = value"
@@ -197,14 +220,14 @@
 
       <!-- Max Tries -->
       <div v-if="isBasicGameType" class="mb-4">
-        <label class="mb-2 block font-bold text-gray-900 dark:text-white">{{
+        <label class="mb-2 block font-bold text-ink">{{
           $t("settings.maxTries.label")
         }}</label>
-        <div class="flex space-x-2">
+        <div class="flex flex-wrap gap-2">
           <BaseButton
             v-for="value in [3, 5, 10]"
             :key="value"
-            :variant="settings.maxTries === value ? 'primary' : 'secondary'"
+            :variant="settings.maxTries === value ? 'primary' : 'paper'"
             size="sm"
             is3d
             @click="settings.maxTries = value"
@@ -216,16 +239,14 @@
 
       <!-- Realtime Preview -->
       <div v-if="isBasicGameType" class="mb-4">
-        <label class="mb-2 block font-bold text-gray-900 dark:text-white">{{
+        <label class="mb-2 block font-bold text-ink">{{
           $t("settings.realtimePreview.label")
         }}</label>
-        <div class="flex space-x-2">
+        <div class="flex flex-wrap gap-2">
           <BaseButton
             v-for="value in [true, false]"
             :key="value.toString()"
-            :variant="
-              settings.realtimePreview === value ? 'primary' : 'secondary'
-            "
+            :variant="settings.realtimePreview === value ? 'primary' : 'paper'"
             size="sm"
             is3d
             @click="settings.realtimePreview = value"
@@ -237,16 +258,14 @@
 
       <!-- Recall Timeout - Only shown when in recall mode -->
       <div v-if="store.gameType === 'recall'" class="mb-4">
-        <label class="mb-2 block font-bold text-gray-900 dark:text-white">{{
+        <label class="mb-2 block font-bold text-ink">{{
           $t("settings.recallTimeout.label")
         }}</label>
-        <div class="flex space-x-2">
+        <div class="flex flex-wrap gap-2">
           <BaseButton
             v-for="value in [3, 5, 10]"
             :key="value"
-            :variant="
-              settings.recallTimeout === value ? 'primary' : 'secondary'
-            "
+            :variant="settings.recallTimeout === value ? 'primary' : 'paper'"
             size="sm"
             is3d
             @click="settings.recallTimeout = value"
@@ -265,12 +284,12 @@
     </div>
 
     <div class="mb-4 mt-6">
-      <div class="mb-2 text-xl font-bold text-pink-600 dark:text-pink-400">
+      <div class="mb-2 text-xl font-bold text-accent-ink">
         {{ $t("settings.danger") }}
       </div>
-      <hr class="mb-4 border-gray-400" />
+      <hr class="mb-4 border-paper-edge" />
 
-      <p class="mb-2 text-gray-900 dark:text-white">
+      <p class="mb-2 text-ink">
         {{ $t("settings.confirmReset") }}
       </p>
 
@@ -293,10 +312,15 @@ import {
   PhMoon,
   PhSun,
 } from "@phosphor-icons/vue";
-import { computed, onMounted, reactive, ref, watch } from "vue";
+import { computed, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useGameStore } from "../stores/game";
-import type { ColorMode, ColorSpace } from "../types/game";
+import type { ColorMode, ColorSpace, MatTone } from "../types/game";
+import {
+  getThemeChoice,
+  setThemeChoice,
+  type ThemeChoice,
+} from "../utils/theme";
 import BaseButton from "./base/BaseButton.vue";
 import BaseInput from "./base/BaseInput.vue";
 
@@ -350,34 +374,16 @@ const resetServerUrl = () => {
   settings.serverUrl = defaultServerUrl;
 };
 
-// Theme handling
-const currentTheme = ref(localStorage.getItem("theme") || "system");
+// Theme handling (see utils/theme.ts). A saved choice is shown as-is; new
+// visitors see the light default selected. Nothing is written until the
+// user picks one.
+const themeChoices: ThemeChoice[] = ["system", "dark", "light"];
+const matTones: MatTone[] = ["n8", "n5"];
+const currentTheme = ref<ThemeChoice>(getThemeChoice());
 
-const applyTheme = (theme: string) => {
-  if (theme === "system") {
-    // Remove any theme class to respect system preference
-    document.documentElement.classList.remove("dark", "light");
-    localStorage.setItem("theme", "system");
-
-    // Check system preference to set UI appropriately
-    if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-      document.documentElement.classList.add("dark");
-    }
-  } else if (theme === "dark") {
-    document.documentElement.classList.add("dark");
-    document.documentElement.classList.remove("light");
-    localStorage.setItem("theme", "dark");
-  } else {
-    document.documentElement.classList.remove("dark");
-    document.documentElement.classList.add("light");
-    localStorage.setItem("theme", "light");
-  }
-};
-
-function setTheme(theme: string) {
+function setTheme(theme: ThemeChoice) {
   currentTheme.value = theme;
-
-  applyTheme(theme);
+  setThemeChoice(theme);
 }
 
 const onClose = () => {
@@ -433,27 +439,4 @@ const handleChangeLanguage = (lang: string) => {
   store.updateConfetti(settings.enableConfetti);
   store.updateDisplayName(settings.displayName);
 };
-
-onMounted(() => {
-  // Ensure currentTheme.value has a valid value
-  if (!["system", "dark", "light"].includes(currentTheme.value)) {
-    currentTheme.value = "system";
-  }
-
-  // Apply the theme
-  applyTheme(currentTheme.value);
-
-  // Listen for system preference changes when in system mode
-  window
-    .matchMedia("(prefers-color-scheme: dark)")
-    .addEventListener("change", (e) => {
-      if (currentTheme.value === "system") {
-        if (e.matches) {
-          document.documentElement.classList.add("dark");
-        } else {
-          document.documentElement.classList.remove("dark");
-        }
-      }
-    });
-});
 </script>

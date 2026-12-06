@@ -128,7 +128,7 @@ const getChallengeUrl = (): string => {
 <template>
   <Modal :is-open="true" @on-close="closePopup">
     <template #header>
-      <h3 class="text-lg font-medium leading-6 text-gray-900 dark:text-white">
+      <h3 class="text-lg font-medium leading-6 text-ink">
         {{
           createdChallengeInfo
             ? $t("challenge.createdTitle")
@@ -173,7 +173,7 @@ const getChallengeUrl = (): string => {
           <p v-if="error" class="text-sm text-red-500 mb-3">{{ error }}</p>
 
           <div class="mt-4 flex justify-end space-x-2">
-            <BaseButton type="button" variant="secondary" @click="closePopup">{{
+            <BaseButton type="button" variant="paper" @click="closePopup">{{
               $t("cancel")
             }}</BaseButton>
             <BaseButton type="submit" variant="primary" :disabled="isLoading">
@@ -200,7 +200,7 @@ const getChallengeUrl = (): string => {
         </p>
         <div class="flex justify-center space-x-2">
           <BaseButton
-            variant="secondary"
+            variant="paper"
             @click="copyToClipboard()"
             class="relative"
           >

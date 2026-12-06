@@ -5,9 +5,9 @@
     :disabled="disabled"
     @click="$emit('click', $event)"
   >
-    <div class="relative flex items-center justify-center">
+    <span class="relative flex items-center justify-center gap-2">
       <slot />
-    </div>
+    </span>
   </button>
 </template>
 
@@ -15,17 +15,18 @@
 import { computed } from "vue";
 import { cn } from "../../utils";
 
-// "info" and "danger_outline" are passed by existing callers (GameNavBar,
-// ChallengePopup) but have no styles below; they're accepted so those usages
-// typecheck, and resolve to no variant classes exactly as before.
+// Paint Studio buttons: a tactile "lip" (a hard bottom shadow) that
+// collapses when pressed. Studio hues are for the outer frame only; none of
+// these variants are used inside the Neutral Viewing Mat.
 export type ButtonVariant =
-  | "primary"
-  | "secondary"
-  | "danger"
+  | "primary" // terracotta CTA
+  | "secondary" // sage
+  | "paper" // cream paper, the default chrome button
+  | "danger" // brick
+  | "danger_outline"
+  | "info" // slate pigment
   | "outline"
-  | "ghost"
-  | "info"
-  | "danger_outline";
+  | "ghost";
 export type ButtonSize = "xs" | "sm" | "md" | "lg";
 
 const props = withDefaults(
@@ -35,10 +36,10 @@ const props = withDefaults(
     type?: "button" | "submit" | "reset";
     fullWidth?: boolean;
     disabled?: boolean;
+    /** Kept for existing callers; every solid variant is tactile now. */
     is3d?: boolean;
-    // Updated to match attribute in the template
     className?: string;
-    // Add a new prop to control whether className should completely override styles
+    /** Drop the variant classes and use only `className`. */
     overrideStyles?: boolean;
   }>(),
   {
@@ -53,48 +54,43 @@ const props = withDefaults(
   },
 );
 
-const variantClasses = computed<Partial<Record<ButtonVariant, string>>>(() => ({
+// `--lip` is the hard bottom edge; pressing translates down by the
+// difference and shrinks it (see .studio-btn below).
+const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "bg-linear-to-b from-pink-500 to-pink-600 dark:from-pink-500 dark:to-pink-700 text-white hover:from-pink-400 hover:to-pink-500 focus:from-pink-400 focus:to-pink-500 dark:hover:from-pink-400 dark:hover:to-pink-600 dark:focus:from-pink-400 dark:focus:to-pink-600 focus:ring-pink-400 dark:focus:ring-pink-500 border-b-4 border-pink-700 dark:border-pink-800",
+    "bg-terracotta text-white [--lip:var(--color-terracotta-lip)] hover:bg-terracotta-hover",
   secondary:
-    "bg-linear-to-b from-slate-300 to-slate-400 dark:from-gray-500 dark:to-gray-700 text-gray-800 dark:text-white hover:from-slate-200 hover:to-slate-300 focus:from-slate-200 focus:to-slate-300 dark:hover:from-gray-400 dark:hover:to-gray-600 dark:focus:from-gray-400 dark:focus:to-gray-600 focus:ring-slate-400 dark:focus:ring-gray-600 border-b-4 border-slate-500 dark:border-gray-900",
+    "bg-sage text-white [--lip:var(--color-sage-lip)] hover:bg-sage-hover",
+  paper:
+    "bg-paper text-ink border border-paper-edge [--lip:var(--color-paper-lip)] hover:bg-paper-hi",
   danger:
-    "bg-linear-to-b from-red-400 to-red-500 dark:from-red-600 dark:to-red-800 text-white hover:from-red-300 hover:to-red-400 focus:from-red-300 focus:to-red-400 dark:hover:from-red-500 dark:hover:to-red-700 dark:focus:from-red-500 dark:focus:to-red-700 focus:ring-red-400 dark:focus:ring-red-500 border-b-4 border-red-600 dark:border-red-800",
+    "bg-brick text-white [--lip:var(--color-brick-lip)] hover:brightness-110",
+  danger_outline:
+    "bg-transparent text-brick border-2 border-brick hover:bg-terracotta-soft dark:text-accent-ink dark:border-accent-ink is-flat",
+  info: "bg-slate-pigment text-white [--lip:var(--color-slate-pigment-lip)] hover:brightness-110",
   outline:
-    "bg-white dark:bg-gray-800 border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 focus:bg-gray-50 dark:hover:bg-gray-700 dark:focus:bg-gray-700 focus:ring-gray-400 dark:focus:ring-gray-500",
-  ghost:
-    "bg-transparent text-gray-700 dark:text-gray-200 hover:bg-gray-100 focus:bg-gray-100 dark:hover:bg-gray-700 dark:focus:bg-gray-700 focus:ring-gray-300 dark:focus:ring-gray-600",
-}));
+    "bg-transparent text-ink border-2 border-paper-edge hover:bg-paper-warm is-flat",
+  ghost: "bg-transparent text-ink hover:bg-paper-warm is-flat",
+};
 
-const sizeClasses = computed(() => ({
-  xs: "px-1.5 py-0.5 text-xs",
-  sm: "px-2 py-1 text-sm",
-  md: "px-4 py-2",
-  lg: "px-6 py-3 text-lg",
-}));
+// Touch targets stay >= 44px below lg; desktop can be a little denser.
+const sizeClasses: Record<ButtonSize, string> = {
+  xs: "min-h-8 px-2 py-0.5 text-xs rounded-lg",
+  sm: "min-h-11 lg:min-h-[38px] px-3 py-1 text-sm rounded-[10px]",
+  md: "min-h-11 px-4 py-2 text-[15px] rounded-[12px]",
+  lg: "min-h-[52px] px-6 py-3 text-[17px] rounded-[12px]",
+};
 
-const buttonClasses = computed(() => {
-  // Base classes that are always applied and don't conflict with variants
-  const baseClasses = [
-    "rounded-lg font-medium transition-all duration-200",
-    "focus:outline-hidden focus:ring-2 focus:ring-offset-2",
-    "hover:-translate-y-1 hover:scale-[1.02] focus:-translate-y-1 focus:scale-[1.02] active:translate-y-1",
-    sizeClasses.value[props.size],
+const buttonClasses = computed(() =>
+  cn(
+    "studio-btn inline-flex items-center justify-center font-display font-bold select-none",
+    sizeClasses[props.size],
     props.fullWidth ? "w-full" : "",
-    props.is3d
-      ? "shadow-[0_6px_0_rgba(0,0,0,0.2),0_8px_10px_rgba(0,0,0,0.15)] [transform-style:preserve-3d] transition-all duration-150 ease-in hover:shadow-[0_4px_0_rgba(0,0,0,0.2),0_5px_8px_rgba(0,0,0,0.15)] active:shadow-[0_2px_0_rgba(0,0,0,0.2),0_3px_5px_rgba(0,0,0,0.15)] active:border-b-2 dark:shadow-[0_6px_0_rgba(0,0,0,0.15),0_8px_10px_rgba(0,0,0,0.1)]"
-      : "",
-    props.disabled ? "cursor-not-allowed opacity-50" : "",
-  ];
-
-  // Get variant classes
-  const variant = props.overrideStyles
-    ? ""
-    : variantClasses.value[props.variant];
-
-  // Let tailwind-merge handle the conflicts naturally
-  return cn(...baseClasses, variant, props.className);
-});
+    props.disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+    props.overrideStyles ? "" : variantClasses[props.variant],
+    props.className,
+  ),
+);
 
 defineEmits<{
   click: [event: MouseEvent];
@@ -102,8 +98,34 @@ defineEmits<{
 </script>
 
 <style scoped>
-/* Improve the focus ring visibility for both light and dark modes */
-button:focus {
-  @apply outline-none ring-2 ring-offset-2;
+.studio-btn {
+  --lip-h: 3px;
+  box-shadow:
+    0 var(--lip-h) 0 var(--lip, transparent),
+    0 5px 12px rgb(44 38 35 / 0.14);
+  transition:
+    transform 110ms var(--ease-press),
+    box-shadow 110ms var(--ease-press),
+    background-color 140ms ease,
+    filter 140ms ease;
+}
+
+.studio-btn.is-flat {
+  box-shadow: none;
+}
+
+.studio-btn:not(:disabled):active {
+  transform: translateY(2px);
+  --lip-h: 1px;
+}
+
+.studio-btn.is-flat:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-btn:not(:disabled):active {
+    transform: none;
+  }
 }
 </style>

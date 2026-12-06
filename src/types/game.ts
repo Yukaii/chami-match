@@ -45,7 +45,16 @@ export interface Preferences {
   lastPlayedGameType: GameType | null;
   recallTimeout: number;
   displayName: string;
+  /**
+   * Neutral Viewing Mat tone: "n8" light grey (default) or "n5" mid grey.
+   * Added with the Paint Studio redesign, so preferences saved by older
+   * versions don't have it; read it through the store's `matTone` getter,
+   * which falls back to "n8".
+   */
+  matTone?: MatTone;
 }
+
+export type MatTone = "n8" | "n5";
 
 export interface Session {
   id: string;

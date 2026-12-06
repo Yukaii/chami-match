@@ -11,10 +11,6 @@ import { useGameStore } from "../stores/game";
 import { ImageMode } from "../stores/modes/ImageMode";
 import type { AnyColor } from "../types/game";
 import { asHSV } from "../utils/colorTypes";
-import GameNavBar from "../components/GameNavBar.vue";
-import HealthBar from "../components/HealthBar.vue";
-import Toolbar from "../components/Toolbar.vue";
-import BaseButton from "../components/base/BaseButton.vue"; // Add BaseButton import
 
 const store = useGameStore();
 
@@ -396,132 +392,124 @@ watch([imageWrapperRef, imageElement], ([newWrapper, newImage]) => {
 </script>
 
 <template>
-  <div class="flex size-full flex-col justify-between p-2 pb-4">
-    <div class="flex flex-col gap-3">
-      <!-- Navigation bar -->
-      <GameNavBar @start-over="resetSelection" />
-      <!-- Game stats toolbar -->
-      <Toolbar />
-      <HealthBar />
-    </div>
+  <StudioWorkbench @start-over="resetSelection">
+    <p class="text-center text-sm text-ink-soft">
+      {{ $t("gameModes.color.instructions") }}
+    </p>
 
-    <div class="flex h-full flex-col items-center gap-4">
-      <!-- Game instructions -->
-      <div class="text-center">
-        <p>{{ $t("gameModes.color.instructions") }}</p>
-      </div>
-
-      <!-- Image container -->
-      <div
-        ref="imageContainerRef"
-        class="relative flex-1 w-full max-w-md mx-auto overflow-hidden image-container"
-      >
-        <!-- Loading spinner -->
-        <div
-          v-if="!imageLoaded || imageProcessing"
-          class="absolute inset-0 flex items-center justify-center bg-gray-100 dark:bg-gray-800"
-        >
+    <!-- The photo is matted on the neutral board like a gallery print,
+         with the option chips along the mat's bottom edge. -->
+    <NeutralViewingMat fill>
+      <div class="flex h-full flex-col">
+        <div ref="imageContainerRef" class="image-container relative">
+          <!-- Loading spinner -->
           <div
-            class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-pink-500"
-          ></div>
-        </div>
-
-        <!-- Image with target circle -->
-        <div class="relative w-full h-full flex items-center justify-center">
-          <!-- Added wrapper around image and target circle -->
-          <div class="relative image-target-wrapper" ref="imageWrapperRef">
-            <img
-              v-if="store.currentModeState?.imageUrl"
-              :key="store.currentModeState.imageUrl"
-              ref="imageElement"
-              :src="store.currentModeState.imageUrl"
-              alt="Random image for color matching"
-              class="object-contain rounded-lg game-image"
-              crossorigin="anonymous"
-              @load="handleImageLoad"
-              @error="
-                console.error(
-                  'Image failed to load:',
-                  store.currentModeState.imageUrl,
-                )
-              "
-            />
-
-            <!-- Target circle overlay - now using computed adjustedTargetPosition -->
+            v-if="!imageLoaded || imageProcessing"
+            class="absolute inset-0 flex items-center justify-center"
+            :style="{ backgroundColor: 'var(--mat-bg)' }"
+          >
             <div
-              v-if="
-                imageLoaded &&
-                !imageProcessing &&
-                getTargetRegion?.x !== undefined
-              "
-              class="absolute pointer-events-none shadow-lg overflow-hidden rounded-full"
-              :class="{
-                'border-black border-2': isTargetColorLight,
-                'border-white border-2': !isTargetColorLight,
-              }"
-              :style="{
-                width: `${targetCircleSize}px`,
-                height: `${targetCircleSize}px`,
-                top: `${adjustedTargetPosition.y - targetCircleSize / 2}px`,
-                left: `${adjustedTargetPosition.x - targetCircleSize / 2}px`,
-                zIndex: 10,
-              }"
+              class="h-12 w-12 animate-spin rounded-full border-t-2 border-b-2 border-mat-ink"
             ></div>
           </div>
-        </div>
 
-        <!-- Toggle target circle button removed -->
+          <!-- Image with target circle -->
+          <div class="relative flex h-full w-full items-center justify-center">
+            <div class="image-target-wrapper relative" ref="imageWrapperRef">
+              <img
+                v-if="store.currentModeState?.imageUrl"
+                :key="store.currentModeState.imageUrl"
+                ref="imageElement"
+                :src="store.currentModeState.imageUrl"
+                alt="Random image for color matching"
+                class="game-image object-contain"
+                crossorigin="anonymous"
+                @load="handleImageLoad"
+                @error="
+                  console.error(
+                    'Image failed to load:',
+                    store.currentModeState.imageUrl,
+                  )
+                "
+              />
 
-        <!-- Debug overlay for development -->
-        <div
-          v-if="isDevMode && imageLoaded && !imageProcessing && getTargetRegion"
-          class="absolute top-0 left-0 bg-black/50 text-white p-2 text-xs"
-        >
-          <div>Target: {{ getTargetRegion.x }}, {{ getTargetRegion.y }}</div>
-          <div>
-            Adjusted:
-            {{ getAdjustedPosition(getTargetRegion.x, getTargetRegion.y).x }},
-            {{ getAdjustedPosition(getTargetRegion.x, getTargetRegion.y).y }}
+              <!-- Target circle overlay -->
+              <div
+                v-if="
+                  imageLoaded &&
+                  !imageProcessing &&
+                  getTargetRegion?.x !== undefined
+                "
+                class="pointer-events-none absolute overflow-hidden rounded-full shadow-lg"
+                :class="{
+                  'border-2 border-black': isTargetColorLight,
+                  'border-2 border-white': !isTargetColorLight,
+                }"
+                :style="{
+                  width: `${targetCircleSize}px`,
+                  height: `${targetCircleSize}px`,
+                  top: `${adjustedTargetPosition.y - targetCircleSize / 2}px`,
+                  left: `${adjustedTargetPosition.x - targetCircleSize / 2}px`,
+                  zIndex: 10,
+                }"
+              ></div>
+            </div>
           </div>
-          <div>Scale: {{ imageScaleFactor.x }}, {{ imageScaleFactor.y }}</div>
-          <div>Image: {{ displayedImageWidth }}x{{ displayedImageHeight }}</div>
+
+          <!-- Debug overlay for development -->
+          <div
+            v-if="
+              isDevMode && imageLoaded && !imageProcessing && getTargetRegion
+            "
+            class="absolute top-0 left-0 bg-black/50 p-2 text-xs text-white"
+          >
+            <div>Target: {{ getTargetRegion.x }}, {{ getTargetRegion.y }}</div>
+            <div>
+              Adjusted:
+              {{ getAdjustedPosition(getTargetRegion.x, getTargetRegion.y).x }},
+              {{ getAdjustedPosition(getTargetRegion.x, getTargetRegion.y).y }}
+            </div>
+            <div>Scale: {{ imageScaleFactor.x }}, {{ imageScaleFactor.y }}</div>
+            <div>
+              Image: {{ displayedImageWidth }}x{{ displayedImageHeight }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Color selection options along the bottom edge -->
+        <div class="mt-4 flex w-full shrink-0 flex-col short:mt-3">
+          <h2 class="mb-2.5 flex justify-center short:mb-2">
+            <span class="mat-pill">{{
+              $t("gameModes.color.selectPrompt")
+            }}</span>
+          </h2>
+
+          <div class="color-grid w-full">
+            <template v-if="hasColorOptions">
+              <button
+                v-for="(color, index) in currentColorOptions"
+                :key="index"
+                type="button"
+                class="mat-option color-button min-h-11 rounded-[10px] border border-black/12"
+                :class="{ 'is-selected': selectedColorIndex === index }"
+                :style="`background-color: hsl(${color?.h || 0}, ${color?.s || 0}%, ${color?.v || 0}%);`"
+                :aria-label="$t('colorOption', { n: index + 1 })"
+                :aria-pressed="selectedColorIndex === index"
+                @click="selectColor(color, index)"
+              />
+            </template>
+            <template v-else>
+              <div
+                v-for="index in 6"
+                :key="index"
+                class="min-h-11 rounded-[10px] bg-mat-pill"
+              />
+            </template>
+          </div>
         </div>
       </div>
-
-      <!-- Color selection options -->
-      <div class="relative mt-4 w-full flex flex-col">
-        <h3 class="mb-2 text-center text-lg font-bold">
-          {{ $t("gameModes.color.selectPrompt") }}
-        </h3>
-
-        <div class="grid min-h-15 w-full grid-cols-3 gap-3 color-grid">
-          <template v-if="hasColorOptions">
-            <button
-              v-for="(color, index) in currentColorOptions"
-              :key="index"
-              class="min-h-8 rounded-lg transition-transform hover:scale-105 color-button"
-              :class="{
-                'border-2 border-transparent hover:border-white':
-                  selectedColorIndex !== index,
-                'border-4 border-white ring-2 ring-offset-2 selected':
-                  selectedColorIndex === index,
-              }"
-              :style="`background-color: hsl(${color?.h || 0}, ${color?.s || 0}%, ${color?.v || 0}%);`"
-              :aria-label="$t('colorOption', { n: index + 1 })"
-              @click="selectColor(color, index)"
-            />
-          </template>
-          <template v-else>
-            <div
-              v-for="index in 6"
-              :key="index"
-              class="min-h-8 rounded-lg bg-gray-300 dark:bg-gray-600"
-            />
-          </template>
-        </div>
-      </div>
-    </div>
-  </div>
+    </NeutralViewingMat>
+  </StudioWorkbench>
 </template>
 
 <style scoped>
@@ -533,40 +521,55 @@ watch([imageWrapperRef, imageElement], ([newWrapper, newImage]) => {
   min-height: 8rem;
 }
 
-.color-button {
-  border-radius: 0.5rem;
-  transition: all 0.2s ease;
-  cursor: pointer;
+/* Desktop: one row of chips along the mat's bottom edge. */
+@media (min-width: 64rem) {
+  .color-grid {
+    grid-template-columns: repeat(6, 1fr);
+    grid-template-rows: 1fr;
+    min-height: 4.5rem;
+    gap: 1rem;
+  }
 }
 
-.color-button:hover {
-  transform: scale(1.05);
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+/* Short screens: chips at the 44px touch minimum. */
+@media (max-height: 760px) {
+  .color-grid {
+    min-height: calc(88px + 0.75rem);
+  }
+}
+@media (max-height: 760px) and (min-width: 64rem) {
+  .color-grid {
+    min-height: 3.5rem;
+  }
 }
 
-.color-button.selected {
-  border: 4px solid white;
-  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5);
-  transform: scale(1.05);
-}
-
+/* The photo takes the stage height left above the chips. It's a size
+   container so the image can fit both directions; the target circle is
+   positioned from the image's measured rect (ResizeObserver), so it follows. */
 .image-container {
+  container-type: size;
   position: relative;
   display: flex;
+  flex: 1 1 0;
   justify-content: center;
   align-items: center;
   width: 100%;
-  max-width: 32rem; /* 512px */
+  max-width: 40rem;
   margin: 0 auto;
   overflow: hidden;
-  min-height: 300px;
+  min-height: 140px;
 }
 
 .game-image {
   display: block;
-  max-height: 300px;
+  max-width: calc(100cqw - 8px);
+  max-height: min(calc(100cqh - 8px), 420px);
   object-fit: contain;
-  border-radius: 0.5rem;
+  border-radius: 4px;
+  /* Thin white print border, like a matted gallery print (achromatic). */
+  box-shadow:
+    0 0 0 4px #ffffff,
+    0 2px 10px rgb(0 0 0 / 0.18);
   image-rendering: pixelated;
   image-rendering: -webkit-optimize-contrast;
 }

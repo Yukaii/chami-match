@@ -1,86 +1,67 @@
 <template>
-  <div class="flex w-full justify-between space-x-4">
-    <div class="flex gap-2">
+  <div class="flex w-full items-center justify-between gap-2">
+    <div class="flex flex-wrap items-center gap-1.5">
       <slot name="left">
-        <BaseTooltip>
-          <BaseButton
-            variant="primary"
-            size="sm"
-            class-name="cursor-default pointer-events-none"
-            :is3d="false"
+        <!-- Paper/graphite stat pills (status, not buttons) -->
+        <span class="stat-pill">
+          <ph-arrows-clockwise :size="16" aria-hidden="true" />
+          <span
+            class="sr-only lg:not-sr-only lg:text-xs lg:font-medium lg:text-ink-soft"
+            >{{ $t("roundCount") }}</span
           >
-            <ph-arrows-clockwise :size="20" />
-            <span class="ml-2">{{ store.currentRound }}</span>
-          </BaseButton>
-          <template #tooltip>{{ $t("roundCount") }}</template>
-        </BaseTooltip>
-
-        <BaseTooltip>
-          <BaseButton
-            variant="primary"
-            size="sm"
-            class-name="cursor-default pointer-events-none"
-            :is3d="false"
-            :class="className"
+          <span>{{ store.currentRound }}</span>
+        </span>
+        <span class="stat-pill" :class="className">
+          <ph-hand-fist :size="16" aria-hidden="true" />
+          <span
+            class="sr-only lg:not-sr-only lg:text-xs lg:font-medium lg:text-ink-soft"
+            >{{ $t("comboCount") }}</span
           >
-            <ph-hand-fist :size="20" />
-            <span class="ml-2">{{ store.winningStreak }}</span>
-          </BaseButton>
-          <template #tooltip>{{ $t("comboCount") }}</template>
-        </BaseTooltip>
-
-        <BaseTooltip>
-          <BaseButton
-            variant="primary"
-            size="sm"
-            class-name="cursor-default pointer-events-none"
-            :is3d="false"
+          <span>{{ store.winningStreak }}</span>
+        </span>
+        <span class="stat-pill">
+          <ph-chart-line :size="16" aria-hidden="true" />
+          <span
+            class="sr-only lg:not-sr-only lg:text-xs lg:font-medium lg:text-ink-soft"
+            >{{ $t("winningRate") }}</span
           >
-            <ph-chart-line :size="20" />
-            <span class="ml-2">{{ store.winRate }}</span>
-          </BaseButton>
-          <template #tooltip>{{ $t("winningRate") }}</template>
-        </BaseTooltip>
+          <span>{{ store.winRate }}</span>
+        </span>
       </slot>
     </div>
 
-    <div class="flex gap-2">
+    <div v-if="showTools" class="flex gap-1.5" :class="toolsClass">
       <slot name="right">
-        <BaseTooltip>
-          <BaseButton
-            variant="primary"
-            size="sm"
-            :aria-label="$t('gameRecord.title')"
-            @click="store.toggleRecordPopup()"
-          >
-            <ph-clock-counter-clockwise :size="20" />
-          </BaseButton>
-          <template #tooltip>{{ $t("gameRecord.title") }}</template>
-        </BaseTooltip>
-
-        <BaseTooltip>
-          <BaseButton
-            variant="primary"
-            size="sm"
-            :aria-label="$t('settings.title')"
-            @click="openSettings"
-          >
-            <ph-gear-six :size="20" />
-          </BaseButton>
-          <template #tooltip>{{ $t("settings.title") }}</template>
-        </BaseTooltip>
-
-        <BaseTooltip>
-          <BaseButton
-            variant="primary"
-            size="sm"
-            :aria-label="$t('about.title')"
-            @click="store.toggleAboutPopup()"
-          >
-            <ph-question :size="20" />
-          </BaseButton>
-          <template #tooltip>{{ $t("about.title") }}</template>
-        </BaseTooltip>
+        <BaseButton
+          variant="paper"
+          size="sm"
+          class-name="w-11 px-0"
+          :aria-label="$t('gameRecord.title')"
+          :title="$t('gameRecord.title')"
+          @click="store.toggleRecordPopup()"
+        >
+          <ph-clock-counter-clockwise :size="20" aria-hidden="true" />
+        </BaseButton>
+        <BaseButton
+          variant="paper"
+          size="sm"
+          class-name="w-11 px-0"
+          :aria-label="$t('settings.title')"
+          :title="$t('settings.title')"
+          @click="openSettings"
+        >
+          <ph-gear-six :size="20" aria-hidden="true" />
+        </BaseButton>
+        <BaseButton
+          variant="paper"
+          size="sm"
+          class-name="w-11 px-0"
+          :aria-label="$t('about.title')"
+          :title="$t('about.title')"
+          @click="store.toggleAboutPopup()"
+        >
+          <ph-question :size="20" aria-hidden="true" />
+        </BaseButton>
       </slot>
     </div>
   </div>
@@ -100,7 +81,16 @@ import { useGameStore } from "../stores/game";
 import { cn } from "../utils/index";
 
 import BaseButton from "./base/BaseButton.vue";
-import BaseTooltip from "./base/BaseTooltip.vue";
+
+withDefaults(
+  defineProps<{
+    /** Show the record/settings/about buttons. */
+    showTools?: boolean;
+    /** Extra classes for the tools group (e.g. hide on desktop). */
+    toolsClass?: string;
+  }>(),
+  { showTools: true, toolsClass: "" },
+);
 
 const store = useGameStore();
 

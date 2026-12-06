@@ -9,6 +9,7 @@ import RecordPopup from "./components/RecordPopup.vue";
 import ResetPopup from "./components/ResetPopup.vue";
 import SettingsPopup from "./components/SettingsPopup.vue";
 import { useGameStore } from "./stores/game"; // Import store
+import { applyTheme, getThemeChoice, watchSystemTheme } from "./utils/theme";
 
 const { t, locale } = useI18n();
 
@@ -17,13 +18,12 @@ const { t, locale } = useI18n();
 useHead({ htmlAttrs: { lang: () => locale.value } });
 const store = useGameStore(); // Use the store
 
-// Theme handling moved to the ThemeToggle component and app initialization
+// index.html already applied the theme before first paint; re-apply here so
+// the class is correct even without that inline script, and follow OS
+// changes while the choice is "system". New visitors default to light.
 onMounted(() => {
-  // Apply saved theme on initial load
-  const savedTheme = localStorage.getItem("theme") || "dark"; // Default to dark
-  if (savedTheme === "dark") {
-    document.documentElement.classList.add("dark");
-  }
+  applyTheme(getThemeChoice());
+  watchSystemTheme();
 });
 
 // Getters keep the tags reactive to `locale` changes; unhead v2+ requires

@@ -1,8 +1,6 @@
 <template>
   <Modal :is-open="store.recordPopupOpen" size="medium" @on-close="onClose">
-    <div
-      class="mb-4 text-center text-lg font-bold text-gray-900 dark:text-white"
-    >
+    <div class="mb-4 text-center text-lg font-bold text-ink">
       {{ $t("gameRecord.title") }}
     </div>
 
@@ -24,15 +22,11 @@
 
     <div v-else class="max-h-[80vh] overflow-auto">
       <!-- Filter controls with session dropdown and game type - now sticky -->
-      <div
-        class="sticky top-0 z-10 mb-4 bg-white px-2 pb-2 pt-1 shadow-md dark:bg-gray-800"
-      >
+      <div class="sticky top-0 z-10 mb-4 bg-paper px-2 pb-2 pt-1 shadow-md">
         <div class="flex flex-col space-y-2">
           <!-- Session filter -->
           <div class="flex items-center justify-between gap-2">
-            <div class="text-gray-800 dark:text-white">
-              {{ $t("sessionDate") }}:
-            </div>
+            <div class="text-ink">{{ $t("sessionDate") }}:</div>
             <BaseSelect
               v-model="sessionFilter"
               size="sm"
@@ -55,7 +49,7 @@
 
           <!-- Game type filter -->
           <div class="flex items-center justify-between gap-2">
-            <div class="text-gray-800 dark:text-white">
+            <div class="text-ink">
               {{ $t("totalRounds") }}: {{ recordCount }}
             </div>
             <BaseSelect
@@ -86,14 +80,12 @@
         <!-- Group records by session -->
         <template v-for="record in filteredRecords" :key="record.id">
           <!-- Record item with session indicator -->
-          <div
-            class="mb-4 rounded-lg border border-gray-300 bg-white p-4 dark:border-slate-700 dark:bg-transparent"
-          >
+          <div class="mb-4 rounded-lg border border-paper-edge bg-paper-hi p-4">
             <!-- Record header with round and session indicator -->
             <div class="mb-3">
               <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
-                  <div class="font-semibold text-gray-900 dark:text-white">
+                  <div class="font-semibold text-ink">
                     {{ $t("roundCount") }}: {{ record.round }}
                   </div>
                   <span class="text-xs text-gray-500 dark:text-gray-400">
@@ -102,7 +94,7 @@
                   <!-- Add color format badge -->
                   <span
                     v-if="isColorRecord(record)"
-                    class="text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-1.5 py-0.5 rounded"
+                    class="text-xs bg-paper-warm text-ink-soft border border-paper-edge px-1.5 py-0.5 rounded"
                   >
                     {{ getColorFormat(record) }}
                   </span>
@@ -120,7 +112,7 @@
                 {{ formatSessionDate(record.session?.startedAt) }}
                 <span
                   v-if="record.isCurrentSession"
-                  class="ml-1 text-blue-600 dark:text-blue-400"
+                  class="ml-1 text-ink-muted"
                 >
                   ({{ $t("currentSession") }})
                 </span>
@@ -131,7 +123,7 @@
             <template v-if="isColorRecord(record)">
               <div class="grid grid-cols-2 gap-4">
                 <div>
-                  <div class="mb-2 text-gray-800 dark:text-white">
+                  <div class="mb-2 text-ink">
                     {{ $t("actualColor") }}
                   </div>
                   <div
@@ -140,7 +132,7 @@
                   ></div>
                 </div>
                 <div>
-                  <div class="mb-2 text-gray-800 dark:text-white">
+                  <div class="mb-2 text-ink">
                     {{ $t("guessedColor") }}
                   </div>
                   <div
@@ -156,10 +148,8 @@
                   class="mt-3 space-y-1 rounded-lg bg-gray-100 p-2 dark:bg-gray-800"
                 >
                   <div class="flex justify-between text-sm">
-                    <div class="text-gray-800 dark:text-white">
-                      {{ $t("colorDifferences") }}:
-                    </div>
-                    <div class="text-gray-800 dark:text-white">
+                    <div class="text-ink">{{ $t("colorDifferences") }}:</div>
+                    <div class="text-ink">
                       {{ $t("precisionTarget") }}: ±{{
                         record.session?.precision || 10
                       }}
@@ -186,9 +176,7 @@
                           :style="`width: ${Math.min(100, getRgbDifference(record, 'r'))}%`"
                         ></div>
                       </div>
-                      <div
-                        class="w-12 text-right font-mono text-xs text-gray-800 dark:text-white"
-                      >
+                      <div class="w-12 text-right font-mono text-xs text-ink">
                         {{ formatDifference(getRgbDifference(record, "r")) }}
                       </div>
                     </div>
@@ -213,20 +201,14 @@
                           :style="`width: ${Math.min(100, getRgbDifference(record, 'g'))}%`"
                         ></div>
                       </div>
-                      <div
-                        class="w-12 text-right font-mono text-xs text-gray-800 dark:text-white"
-                      >
+                      <div class="w-12 text-right font-mono text-xs text-ink">
                         {{ formatDifference(getRgbDifference(record, "g")) }}
                       </div>
                     </div>
 
                     <!-- Blue difference -->
                     <div class="flex items-center gap-2">
-                      <div
-                        class="w-6 font-mono text-blue-600 dark:text-blue-300"
-                      >
-                        B:
-                      </div>
+                      <div class="w-6 font-mono text-ink-soft">B:</div>
                       <div
                         class="h-2 flex-1 overflow-hidden rounded-full bg-gray-300 dark:bg-gray-700"
                       >
@@ -240,9 +222,7 @@
                           :style="`width: ${Math.min(100, getRgbDifference(record, 'b'))}%`"
                         ></div>
                       </div>
-                      <div
-                        class="w-12 text-right font-mono text-xs text-gray-800 dark:text-white"
-                      >
+                      <div class="w-12 text-right font-mono text-xs text-ink">
                         {{ formatDifference(getRgbDifference(record, "b")) }}
                       </div>
                     </div>
@@ -251,11 +231,7 @@
                   <template v-else-if="getColorFormat(record) === 'OKLAB'">
                     <!-- OKLAB differences -->
                     <div class="flex items-center gap-2">
-                      <div
-                        class="w-6 font-mono text-purple-600 dark:text-purple-300"
-                      >
-                        L:
-                      </div>
+                      <div class="w-6 font-mono text-sage-ink">L:</div>
                       <div
                         class="h-2 flex-1 overflow-hidden rounded-full bg-gray-300 dark:bg-gray-700"
                       >
@@ -269,9 +245,7 @@
                           :style="`width: ${Math.min(100, getOklabDifference(record, 'L'))}%`"
                         ></div>
                       </div>
-                      <div
-                        class="w-12 text-right font-mono text-xs text-gray-800 dark:text-white"
-                      >
+                      <div class="w-12 text-right font-mono text-xs text-ink">
                         {{ formatDifference(getOklabDifference(record, "L")) }}
                       </div>
                     </div>
@@ -296,9 +270,7 @@
                           :style="`width: ${Math.min(100, getOklabDifference(record, 'a'))}%`"
                         ></div>
                       </div>
-                      <div
-                        class="w-12 text-right font-mono text-xs text-gray-800 dark:text-white"
-                      >
+                      <div class="w-12 text-right font-mono text-xs text-ink">
                         {{ formatDifference(getOklabDifference(record, "a")) }}
                       </div>
                     </div>
@@ -323,9 +295,7 @@
                           :style="`width: ${Math.min(100, getOklabDifference(record, 'b'))}%`"
                         ></div>
                       </div>
-                      <div
-                        class="w-12 text-right font-mono text-xs text-gray-800 dark:text-white"
-                      >
+                      <div class="w-12 text-right font-mono text-xs text-ink">
                         {{ formatDifference(getOklabDifference(record, "b")) }}
                       </div>
                     </div>
@@ -334,11 +304,7 @@
                   <template v-else>
                     <!-- Default HSV differences -->
                     <div class="flex items-center gap-2">
-                      <div
-                        class="w-6 font-mono text-pink-600 dark:text-pink-300"
-                      >
-                        H:
-                      </div>
+                      <div class="w-6 font-mono text-accent-ink">H:</div>
                       <div
                         class="h-2 flex-1 overflow-hidden rounded-full bg-gray-300 dark:bg-gray-700"
                       >
@@ -350,20 +316,14 @@
                           :style="`width: ${Math.min(100, getHueDifference(record))}%`"
                         ></div>
                       </div>
-                      <div
-                        class="w-12 text-right font-mono text-xs text-gray-800 dark:text-white"
-                      >
+                      <div class="w-12 text-right font-mono text-xs text-ink">
                         {{ formatDifference(getHueDifference(record)) }}
                       </div>
                     </div>
 
                     <!-- Saturation difference -->
                     <div class="flex items-center gap-2">
-                      <div
-                        class="w-6 font-mono text-pink-600 dark:text-pink-300"
-                      >
-                        S:
-                      </div>
+                      <div class="w-6 font-mono text-accent-ink">S:</div>
                       <div
                         class="h-2 flex-1 overflow-hidden rounded-full bg-gray-300 dark:bg-gray-700"
                       >
@@ -377,20 +337,14 @@
                           :style="`width: ${Math.min(100, getSaturationDifference(record))}%`"
                         ></div>
                       </div>
-                      <div
-                        class="w-12 text-right font-mono text-xs text-gray-800 dark:text-white"
-                      >
+                      <div class="w-12 text-right font-mono text-xs text-ink">
                         {{ formatDifference(getSaturationDifference(record)) }}
                       </div>
                     </div>
 
                     <!-- Value difference -->
                     <div class="flex items-center gap-2">
-                      <div
-                        class="w-6 font-mono text-pink-600 dark:text-pink-300"
-                      >
-                        V:
-                      </div>
+                      <div class="w-6 font-mono text-accent-ink">V:</div>
                       <div
                         class="h-2 flex-1 overflow-hidden rounded-full bg-gray-300 dark:bg-gray-700"
                       >
@@ -402,9 +356,7 @@
                           :style="`width: ${Math.min(100, getValueDifference(record))}%`"
                         ></div>
                       </div>
-                      <div
-                        class="w-12 text-right font-mono text-xs text-gray-800 dark:text-white"
-                      >
+                      <div class="w-12 text-right font-mono text-xs text-ink">
                         {{ formatDifference(getValueDifference(record)) }}
                       </div>
                     </div>
@@ -415,9 +367,7 @@
 
             <!-- Difference-based record content -->
             <template v-else-if="isDifferenceRecord(record)">
-              <div
-                class="mb-3 flex justify-between text-gray-800 dark:text-white"
-              >
+              <div class="mb-3 flex justify-between text-ink">
                 <div>
                   {{ $t("actualDifference") }}:
                   <span class="font-bold">{{ record.actualDifference }}</span>
@@ -441,7 +391,7 @@
                 class="mt-2 h-3 w-full overflow-hidden rounded-full bg-gray-300 dark:bg-gray-700"
               >
                 <div
-                  class="h-full bg-blue-500"
+                  class="h-full bg-sage"
                   :style="`width: ${record.guessedDifference}%`"
                 ></div>
               </div>

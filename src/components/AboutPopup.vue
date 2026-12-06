@@ -1,8 +1,6 @@
 <template>
   <Modal :is-open="store.aboutPopupOpen" size="medium" @on-close="onClose">
-    <div
-      class="mb-6 text-center text-xl font-bold text-pink-600 dark:text-pink-400"
-    >
+    <div class="mb-6 text-center text-xl font-bold text-accent-ink">
       {{ $t("about.title") }}
     </div>
 
@@ -11,7 +9,7 @@
         <i18n-t keypath="about.text1">
           <template #colorTest>
             <a
-              class="text-blue-500 underline transition-colors hover:text-blue-700"
+              class="text-accent-ink underline underline-offset-2 transition-colors hover:text-terracotta-hover"
               href="https://dream7fragment.itch.io/color-test"
               target="_blank"
               rel="noopener noreferrer"
@@ -20,7 +18,7 @@
           </template>
           <template #fragment>
             <a
-              class="text-blue-500 underline transition-colors hover:text-blue-700"
+              class="text-accent-ink underline underline-offset-2 transition-colors hover:text-terracotta-hover"
               href="https://www.facebook.com/Dream7Fragment"
               target="_blank"
               rel="noopener noreferrer"
@@ -33,7 +31,7 @@
         <i18n-t keypath="about.text2">
           <template #githubRepo>
             <a
-              class="inline-flex items-center gap-1 text-blue-500 underline transition-colors hover:text-blue-700"
+              class="inline-flex items-center gap-1 text-accent-ink underline underline-offset-2 transition-colors hover:text-terracotta-hover"
               href="https://github.com/Yukaii/chami-match"
               target="_blank"
               rel="noopener noreferrer"
@@ -48,17 +46,15 @@
 
     <!-- Developer Credits -->
     <div class="toy-panel mb-6">
-      <div class="mb-2 text-xl font-bold text-pink-600 dark:text-pink-400">
+      <div class="mb-2 text-xl font-bold text-accent-ink">
         {{ $t("about.developerCredits") }}
       </div>
       <hr class="mb-4 border-gray-300 dark:border-gray-600" />
       <p class="mb-2">{{ $t("about.developerText") }}</p>
-      <ul
-        class="list-inside list-disc space-y-2 text-pink-500 dark:text-pink-400"
-      >
+      <ul class="list-inside list-disc space-y-2 text-ink">
         <li class="transition-transform hover:translate-x-1">
           <a
-            class="text-blue-500 underline transition-colors hover:text-blue-700"
+            class="text-accent-ink underline underline-offset-2 transition-colors hover:text-terracotta-hover"
             href="https://github.com/Yukaii"
             target="_blank"
             rel="noopener noreferrer"
@@ -67,7 +63,7 @@
         </li>
         <li class="transition-transform hover:translate-x-1">
           <a
-            class="text-blue-500 underline transition-colors hover:text-blue-700"
+            class="text-accent-ink underline underline-offset-2 transition-colors hover:text-terracotta-hover"
             href="https://github.com/alan10332000"
             target="_blank"
             rel="noopener noreferrer"
@@ -84,7 +80,7 @@
           {{ $t("about.share") }}
         </div>
       </BaseButton>
-      <BaseButton variant="secondary" is3d size="lg" @click="onClose">
+      <BaseButton variant="paper" is3d size="lg" @click="onClose">
         {{ $t("about.close") }}
       </BaseButton>
     </div>

@@ -58,14 +58,14 @@ export default defineConfig(({ mode }) => ({
       // Register the service worker with a deferred script, not a render-blocking one.
       injectRegister: "script-defer",
       workbox: {
-        globPatterns: ["**/*.{js,css,html,ico,png,svg}"],
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
       },
       manifest: {
         name: "Chami Match",
         short_name: "Chami Match",
         description:
           "Use sliders to guess the color and improve your color recognition skills.",
-        theme_color: "#222222",
+        theme_color: "#f2ebe0",
       },
     }),
   ],

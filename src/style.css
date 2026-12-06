@@ -1,8 +1,138 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
+/* Short viewports (landscape laptops, phones with browser bars showing):
+   tighten vertical rhythm so a whole round fits without scrolling. */
+@custom-variant short (@media (max-height: 760px));
 
+/* ===================================================================
+   Fonts (self-hosted, no third-party requests)
+
+   Only the Latin subsets ship. The unicode-range keeps the browser from
+   fetching them for CJK-only text; CJK falls through to the system stack
+   (PingFang / Hiragino / JhengHei / Noto CJK), which is already installed
+   and costs nothing to load. See design/explorations/a-paint-studio.
+   =================================================================== */
+@font-face {
+  font-family: "Zen Maru Gothic";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("@fontsource/zen-maru-gothic/files/zen-maru-gothic-latin-700-normal.woff2")
+    format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("@fontsource/jetbrains-mono/files/jetbrains-mono-latin-600-normal.woff2")
+    format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+/* ===================================================================
+   Paint Studio tokens. Light values live here; `.dark` below swaps the
+   same variables for the "Evening Desk Lamp" palette, so components use
+   one set of utilities (bg-paper, text-ink, ...) for both themes.
+
+   Perception rule: the studio hues (terracotta, sage, ochre) are for
+   the outer frame only. Anything touching a swatch uses the achromatic
+   --color-mat-* tokens (R = G = B).
+   =================================================================== */
 @theme {
+  --font-sans:
+    system-ui, -apple-system, "Segoe UI", Roboto, "PingFang TC",
+    "Hiragino Sans", "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif;
+  --font-display:
+    "Zen Maru Gothic", system-ui, -apple-system, "Segoe UI", Roboto,
+    "PingFang TC", "Hiragino Sans", "Microsoft JhengHei", sans-serif;
+  --font-mono:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Studio desk & paper (outer frame) */
+  --color-desk: #f2ebe0;
+  --color-desk-deep: #ece4d8;
+  --color-wood: #e7dbc9;
+  --color-paper: #faf6ee;
+  --color-paper-hi: #fffdf8;
+  --color-paper-warm: #f4ede1;
+  --color-paper-edge: #dfd4c3;
+  --color-paper-lip: #c9bda9;
+  --color-tape: rgb(235 224 198 / 0.82);
+
+  /* Ink (AA+ on paper) */
+  --color-ink: #2c2623;
+  --color-ink-soft: #5c5149;
+  --color-ink-muted: #6e635a;
+
+  /* Studio accents (never inside the mat) */
+  --color-terracotta: #a64d2f;
+  --color-terracotta-hover: #8f4025;
+  --color-terracotta-lip: #7a361f;
+  --color-terracotta-soft: #f5e2d9;
+  --color-accent-ink: #a64d2f;
+  --color-sage: #43614b;
+  --color-sage-hover: #36503d;
+  --color-sage-lip: #2e4535;
+  --color-sage-soft: #e3ece5;
+  --color-sage-ink: #43614b;
+  --color-ochre: #8a5a17;
+  --color-ochre-gold: #c99438;
+  --color-ochre-soft: #f7ebd3;
+  --color-slate-pigment: #44647a;
+  --color-slate-pigment-lip: #2f4757;
+  --color-brick: #9b3b2e;
+  --color-brick-lip: #6e281f;
+  --color-heart: #b85d3b;
+  --color-heart-lost: #c9bfb3;
+
+  /* Neutral Viewing Mat: strictly 0% chroma */
+  --color-mat: #d9d9d9;
+  --color-mat-border: #c4c4c4;
+  --color-mat-n5: #808080;
+  --color-mat-n5-border: #6b6b6b;
+  --color-mat-pill: #efefef;
+  --color-mat-pill-border: rgb(0 0 0 / 0.08);
+  --color-mat-ink: #2b2b2b;
+  --color-mat-ink-muted: #525252;
+  --color-mat-active: #2b2b2b;
+  --color-mat-active-ink: #ffffff;
+
+  /* Warm-tinted greys, so leftover gray-* utilities read as paper/ink */
+  --color-gray-50: #fdfbf7;
+  --color-gray-100: #f4ede1;
+  --color-gray-200: #e7dbc9;
+  --color-gray-300: #dfd4c3;
+  --color-gray-400: #a89c8f;
+  --color-gray-500: #6e635a;
+  --color-gray-600: #5c5149;
+  --color-gray-700: #4a423c;
+  --color-gray-800: #2d2825;
+  --color-gray-900: #231f1d;
+  --color-gray-950: #1a1715;
+
+  --radius-swatch: 10px;
+  --radius-btn: 12px;
+  --radius-card: 16px;
+  --radius-mat: 18px;
+
+  --shadow-paper:
+    0 2px 8px rgb(44 38 35 / 0.08), 0 1px 2px rgb(44 38 35 / 0.06);
+  --shadow-card: 0 8px 24px rgb(44 38 35 / 0.1), 0 2px 6px rgb(44 38 35 / 0.06);
+
+  --ease-studio: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-press: cubic-bezier(0.4, 0, 0.2, 1);
+
   --animate-shake: shake 0.3s ease-in-out;
   --animate-flip: flip 0.6s forwards;
 
@@ -35,199 +165,221 @@
   }
 }
 
-/*
-  The default border color has changed to `currentColor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
+/* "Evening Desk Lamp": warm walnut desk, charcoal paper, same accents
+   tuned for AA on dark paper. The mat stays achromatic (#404040/#808080). */
+.dark {
+  color-scheme: dark;
 
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
+  --color-desk: #231f1d;
+  --color-desk-deep: #1d1a18;
+  --color-wood: #2a2421;
+  --color-paper: #2d2825;
+  --color-paper-hi: #332d29;
+  --color-paper-warm: #35302c;
+  --color-paper-edge: #4a423c;
+  --color-paper-lip: #161311;
+  --color-tape: rgb(84 74 64 / 0.85);
+
+  --color-ink: #f3ece1;
+  --color-ink-soft: #cfc4b6;
+  --color-ink-muted: #b0a497;
+
+  --color-terracotta-hover: #b85a3a;
+  --color-terracotta-lip: #5e2817;
+  --color-terracotta-soft: #4a2f25;
+  --color-accent-ink: #e3a285;
+  --color-sage-hover: #4d6e56;
+  --color-sage-lip: #1f3024;
+  --color-sage-soft: #2f3b31;
+  --color-sage-ink: #9dbba4;
+  --color-ochre: #d9a85a;
+  --color-ochre-soft: #3d3222;
+  --color-slate-pigment-lip: #22343f;
+  --color-brick: #b0473a;
+  --color-brick-lip: #5e2018;
+  --color-heart: #c96f4c;
+  --color-heart-lost: #5a514a;
+
+  --color-mat: #404040;
+  --color-mat-border: #4d4d4d;
+  --color-mat-n5: #808080;
+  --color-mat-n5-border: #6b6b6b;
+  --color-mat-pill: #262626;
+  --color-mat-pill-border: rgb(255 255 255 / 0.08);
+  --color-mat-ink: #ededed;
+  --color-mat-ink-muted: #bdbdbd;
+  --color-mat-active: #ededed;
+  --color-mat-active-ink: #1f1f1f;
+
+  --shadow-paper: 0 2px 8px rgb(0 0 0 / 0.28), 0 1px 2px rgb(0 0 0 / 0.2);
+  --shadow-card: 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
+}
+
+:root:lang(ja) {
+  --font-sans:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Hiragino Sans",
+    "Yu Gothic UI", Meiryo, "Noto Sans CJK JP", sans-serif;
+  --font-display:
+    "Zen Maru Gothic", system-ui, -apple-system, "Segoe UI", Roboto,
+    "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
+}
+
 @layer base {
+  /* Tailwind v4 defaults borders to currentColor; keep the v3 look. */
   *,
   ::after,
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200, currentColor);
-  }
-}
-
-@utility toy-bg {
-  @apply bg-white dark:bg-gray-800 rounded-2xl p-6 border-2 border-gray-200 dark:border-gray-700 shadow-xl;
-  background-image:
-    radial-gradient(
-      circle at 50% 0%,
-      rgba(255, 255, 255, 0.3) 0%,
-      rgba(255, 255, 255, 0) 75%
-    ),
-    linear-gradient(
-      to bottom,
-      rgba(255, 255, 255, 0.15) 0%,
-      rgba(0, 0, 0, 0.05) 100%
-    );
-}
-
-@utility toy-panel {
-  @apply bg-gray-100 dark:bg-gray-800
-           rounded-xl border border-gray-200 dark:border-gray-600 p-4
-           shadow-md;
-}
-
-@utility toy-container {
-  @apply rounded-2xl p-4 border-2 shadow-xl transition-all duration-300
-           bg-white border-gray-200 shadow-gray-200
-           dark:bg-gray-800 dark:border-gray-700 dark:shadow-gray-900;
-  background-image: radial-gradient(
-    circle at 50% 0%,
-    rgba(255, 255, 255, 0.3) 0%,
-    rgba(255, 255, 255, 0) 75%
-  );
-}
-
-@utility toy-button {
-  @apply transform transition-all duration-150 ease-out
-          hover:-translate-y-1 active:translate-y-1
-          hover:scale-105 active:scale-100
-          rounded-xl font-bold shadow-lg
-          focus:outline-hidden focus:ring-2 focus:ring-offset-2;
-}
-
-@utility animate-float {
-  /* Animate elements */
-  animation: float 3s ease-in-out infinite;
-}
-
-@utility animate-bounce-subtle {
-  animation: bounce-subtle 2s ease-in-out infinite;
-}
-
-@utility animate-pulse-subtle {
-  animation: pulse-subtle 2s ease-in-out infinite;
-}
-
-@utility button-3d {
-  /* Special 3D button style */
-  @apply transform transition-all duration-150 rounded-xl font-bold text-white
-           border-b-[4px] active:border-b-[2px]
-           hover:-translate-y-1 active:translate-y-0
-           shadow-lg hover:shadow-xl active:shadow-sm
-           bg-linear-to-b;
-
-  &.pink {
-    @apply from-pink-400 to-pink-600 border-pink-800 dark:border-pink-900
-           shadow-pink-200 dark:shadow-pink-900/30;
-  }
-
-  &.blue {
-    @apply from-blue-400 to-blue-600 border-blue-800 dark:border-blue-900
-           shadow-blue-200 dark:shadow-blue-900/30;
-  }
-
-  &.purple {
-    @apply from-purple-400 to-purple-600 border-purple-800 dark:border-purple-900
-           shadow-purple-200 dark:shadow-purple-900/30;
-  }
-
-  &.green {
-    @apply from-green-400 to-green-600 border-green-800 dark:border-green-900
-           shadow-green-200 dark:shadow-green-900/30;
-  }
-
-  &.red {
-    @apply from-red-400 to-red-600 border-red-800 dark:border-red-900
-           shadow-red-200 dark:shadow-red-900/30;
-  }
-
-  &.gray {
-    @apply from-gray-400 to-gray-600 border-gray-800 dark:border-gray-900
-           shadow-gray-200 dark:shadow-gray-900/30;
-  }
-}
-
-@utility pink {
-  &.button-3d {
-    @apply from-pink-400 to-pink-600 border-pink-800 dark:border-pink-900
-           shadow-pink-200 dark:shadow-pink-900/30;
-  }
-}
-
-@utility blue {
-  &.button-3d {
-    @apply from-blue-400 to-blue-600 border-blue-800 dark:border-blue-900
-           shadow-blue-200 dark:shadow-blue-900/30;
-  }
-}
-
-@utility purple {
-  &.button-3d {
-    @apply from-purple-400 to-purple-600 border-purple-800 dark:border-purple-900
-           shadow-purple-200 dark:shadow-purple-900/30;
-  }
-}
-
-@utility green {
-  &.button-3d {
-    @apply from-green-400 to-green-600 border-green-800 dark:border-green-900
-           shadow-green-200 dark:shadow-green-900/30;
-  }
-}
-
-@utility red {
-  &.button-3d {
-    @apply from-red-400 to-red-600 border-red-800 dark:border-red-900
-           shadow-red-200 dark:shadow-red-900/30;
-  }
-}
-
-@utility gray {
-  &.button-3d {
-    @apply from-gray-400 to-gray-600 border-gray-800 dark:border-gray-900
-           shadow-gray-200 dark:shadow-gray-900/30;
-  }
-}
-
-@layer base {
-  #app {
-    @apply h-full mx-auto max-w-[576px];
+    border-color: var(--color-paper-edge, currentColor);
   }
 
   html,
   body {
-    @apply w-full h-full bg-white dark:bg-slate-800 text-gray-800 dark:text-white overflow-hidden transition-colors duration-200;
+    @apply h-full w-full overflow-hidden;
+    background-color: var(--color-desk);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    /* Faint linen weave; low-cost gradients rather than an SVG filter. */
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        rgb(92 81 73 / 0.022) 0 1px,
+        transparent 1px 5px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        rgb(92 81 73 / 0.022) 0 1px,
+        transparent 1px 5px
+      );
+  }
+
+  #app {
+    @apply h-full w-full;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
+/* Cold-press paper card */
+@utility paper-card {
+  background-color: var(--color-paper);
+  border: 1px solid var(--color-paper-edge);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-paper);
+}
+
+/* Recessed well inside a paper card */
+@utility paper-well {
+  background-color: var(--color-paper-warm);
+  border: 1px solid var(--color-paper-edge);
+  border-radius: 12px;
+}
+
+/* Kept for AboutPopup */
+@utility toy-panel {
+  background-color: var(--color-paper-warm);
+  border: 1px solid var(--color-paper-edge);
+  border-radius: 12px;
+  padding: 1rem;
+}
+
+/* Masking-tape label */
+@utility washi-tape {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 14px;
+  background: var(--color-tape);
+  border: 1px solid rgb(164 146 120 / 0.3);
+  box-shadow: 0 1px 3px rgb(44 38 35 / 0.08);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--color-ink-soft);
+  clip-path: polygon(
+    2% 0%,
+    98% 0%,
+    100% 25%,
+    98.5% 50%,
+    100% 75%,
+    98% 100%,
+    2% 100%,
+    0% 75%,
+    1.5% 50%,
+    0% 25%
+  );
+}
+
+/* Paper/graphite stat pill (never neon) */
+@utility stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: var(--color-paper);
+  border: 1px solid var(--color-paper-edge);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Neutral label pill inside the mat (achromatic) */
+@utility mat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--color-mat-pill);
+  color: var(--color-mat-ink);
+  border: 1px solid var(--color-mat-pill-border);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* A selectable swatch on the mat (contextual / recall / image options).
+   The selection ring is achromatic: a mat-coloured gap, then mat ink. */
 @layer components {
-  @keyframes float {
-    0% {
-      transform: translateY(0px);
-    }
-    50% {
-      transform: translateY(-10px);
-    }
-    100% {
-      transform: translateY(0px);
-    }
+  .mat-option {
+    cursor: pointer;
+    transition: transform 150ms var(--ease-studio);
   }
 
-  @keyframes bounce-subtle {
-    0%,
-    100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(-5px);
-    }
+  .mat-option:hover {
+    transform: scale(1.04);
   }
 
-  @keyframes pulse-subtle {
-    0%,
-    100% {
-      transform: scale(1);
-    }
-    50% {
-      transform: scale(1.05);
+  .mat-option.is-selected {
+    box-shadow:
+      0 0 0 3px var(--mat-bg, var(--color-mat)),
+      0 0 0 6px var(--color-mat-ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mat-option:hover {
+      transform: none;
     }
   }
 }

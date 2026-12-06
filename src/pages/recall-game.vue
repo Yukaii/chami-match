@@ -1,90 +1,71 @@
 <template>
-  <div
-    class="flex size-full flex-col items-center p-4 text-gray-900 dark:text-white"
-  >
-    <!-- Game Navigation -->
-    <div class="flex flex-col gap-3">
-      <!-- Navigation bar separate from game toolbar -->
-      <GameNavBar />
+  <StudioWorkbench>
+    <p class="text-center text-sm text-ink-soft">
+      {{ $t("gameModes.recall.instructions") }}
+    </p>
 
-      <!-- Regular game toolbar with all stats -->
-      <Toolbar />
-      <HealthBar />
-    </div>
-
-    <div class="mb-4 md:mb-6">
-      <p class="mx-4 text-center">{{ $t("gameModes.recall.instructions") }}</p>
-    </div>
-
-    <!-- Color Display Area -->
-    <div class="flex flex-col items-center">
-      <!-- The target color with countdown timer -->
-      <div
-        v-if="state.colorVisible"
-        class="relative mb-12 md:mb-8 size-32 rounded-lg border-4 border-gray-300 shadow-lg"
-        :style="{ backgroundColor: colorHSVtoHex(state.randomColor) }"
-      >
-        <div
-          class="absolute -bottom-10 left-1/2 -translate-x-1/2 text-xl md:text-2xl font-bold"
-        >
-          {{ state.timeRemaining }}s
-        </div>
-      </div>
-
-      <!-- Placeholder when color is hidden -->
-      <div
-        v-else
-        class="mb-8 size-32 rounded-lg border-4 border-gray-300 flex items-center justify-center bg-gray-100 dark:bg-gray-700"
-      >
-        <span class="text-lg font-bold text-gray-500 dark:text-gray-300"
-          >?</span
-        >
-      </div>
-
-      <!-- Only show color options after the countdown ends and color is hidden -->
-      <div
-        v-if="!state.colorVisible"
-        class="w-full flex-col flex justify-center"
-      >
-        <!-- Color selection prompt -->
-        <h3 class="mb-2 text-xl font-bold text-center">
-          {{ $t("gameModes.recall.selectPrompt") }}
-        </h3>
-
-        <!-- Color options grid -->
-        <div class="grid grid-cols-3 gap-3 mb-6">
+    <NeutralViewingMat>
+      <div class="flex flex-col items-center gap-3">
+        <!-- The target color with countdown timer -->
+        <template v-if="state.colorVisible">
           <div
-            v-for="(color, index) in state.colorOptions"
-            :key="index"
-            class="size-16 cursor-pointer rounded-lg border-2 border-gray-400 transition-all hover:scale-110"
-            :class="{
-              'ring-2 ring-pink-500 dark:ring-orange-300':
-                isSelectedColor(color),
-            }"
-            :style="{ backgroundColor: colorHSVtoHex(color) }"
-            :aria-label="$t('colorOption', { n: index + 1 })"
-            @click="selectColor(color)"
-          ></div>
+            class="size-32 rounded-[10px] border-4 border-mat-pill lg:size-40"
+            :style="{ backgroundColor: colorHSVtoHex(state.randomColor) }"
+          />
+          <span class="mat-pill font-mono text-lg tabular-nums">
+            {{ state.timeRemaining }}s
+          </span>
+          <p class="mat-pill">
+            {{ $t("gameModes.recall.memorizePrompt") }}
+          </p>
+        </template>
+
+        <!-- Placeholder when color is hidden -->
+        <div
+          v-else
+          class="flex size-32 items-center justify-center rounded-[10px] border-4 border-mat-pill bg-mat-pill lg:size-40"
+        >
+          <span class="text-lg font-bold text-mat-ink">?</span>
         </div>
 
-        <!-- Submit Button -->
-        <BaseButton
-          variant="primary"
-          :disabled="!userHasSelected"
-          @click="submitGuess"
-        >
-          {{ $t("submit") }}
-        </BaseButton>
+        <!-- Color options appear once the countdown ends -->
+        <div v-if="!state.colorVisible" class="mt-3 w-full">
+          <h2 class="mb-3 flex justify-center">
+            <span class="mat-pill">{{
+              $t("gameModes.recall.selectPrompt")
+            }}</span>
+          </h2>
+          <div
+            class="mx-auto grid max-w-sm grid-cols-3 justify-items-center gap-3 lg:max-w-md lg:gap-4"
+          >
+            <button
+              v-for="(color, index) in state.colorOptions"
+              :key="index"
+              type="button"
+              class="mat-option size-16 rounded-[10px] border border-black/12 lg:size-20"
+              :class="{ 'is-selected': isSelectedColor(color) }"
+              :style="{ backgroundColor: colorHSVtoHex(color) }"
+              :aria-label="$t('colorOption', { n: index + 1 })"
+              :aria-pressed="isSelectedColor(color)"
+              @click="selectColor(color)"
+            ></button>
+          </div>
+        </div>
       </div>
+    </NeutralViewingMat>
 
-      <!-- Show instruction while countdown is active -->
-      <div v-else class="mt-6 text-center">
-        <p class="text-lg font-medium text-gray-700 dark:text-gray-300">
-          {{ $t("gameModes.recall.memorizePrompt") }}
-        </p>
-      </div>
-    </div>
-  </div>
+    <BaseButton
+      v-if="!state.colorVisible"
+      variant="primary"
+      size="lg"
+      full-width
+      class-name="lg:mx-auto lg:w-auto lg:min-w-60"
+      :disabled="!userHasSelected"
+      @click="submitGuess"
+    >
+      {{ $t("submit") }}
+    </BaseButton>
+  </StudioWorkbench>
 </template>
 
 <script setup lang="ts">
@@ -95,9 +76,6 @@ import { RecallMode } from "../stores/modes";
 import type { AnyColor, ModeState } from "../types/game";
 import { asHSV } from "../utils/colorTypes";
 import { colorHSVtoHex } from "../utils/colorUtils";
-import GameNavBar from "../components/GameNavBar.vue";
-import HealthBar from "../components/HealthBar.vue";
-import Toolbar from "../components/Toolbar.vue";
 import BaseButton from "../components/base/BaseButton.vue";
 
 const { t } = useI18n();

@@ -57,7 +57,7 @@ const closePopup = () => {
 <template>
   <Modal :is-open="true" @on-close="closePopup">
     <template #header>
-      <h3 class="text-lg font-medium leading-6 text-gray-900 dark:text-white">
+      <h3 class="text-lg font-medium leading-6 text-ink">
         {{ challenge?.challengeName || $t("challengeMode") }}
         <!-- Use challengeName from response -->
       </h3>
@@ -113,7 +113,7 @@ const closePopup = () => {
           v-for="(entry, index) in challenge.leaderboard"
           :key="`${index}-${entry.displayName}`"
           :class="{
-            'bg-purple-100 dark:bg-purple-900': entry.isCurrentUser,
+            'bg-sage-soft': entry.isCurrentUser,
             'bg-gray-50 dark:bg-gray-800': !entry.isCurrentUser,
           }"
           class="p-3 rounded-lg flex items-center justify-between"
@@ -126,7 +126,7 @@ const closePopup = () => {
             <!-- Use entry.displayName, truncate if long -->
             <span
               v-if="entry.isCurrentUser"
-              class="text-xs text-purple-600 dark:text-purple-400 ml-1 flex-shrink-0"
+              class="text-xs text-sage-ink ml-1 flex-shrink-0"
             >
               <!-- Prevent shrinking -->
               ({{ $t("you") || "You" }})
@@ -142,7 +142,7 @@ const closePopup = () => {
       </div>
 
       <div class="mt-4 flex justify-end space-x-2">
-        <BaseButton variant="secondary" @click="refreshLeaderboard">
+        <BaseButton variant="paper" @click="refreshLeaderboard">
           {{ $t("refresh") }}
         </BaseButton>
         <BaseButton variant="primary" @click="closePopup">

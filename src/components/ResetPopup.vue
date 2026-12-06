@@ -7,7 +7,7 @@
     <p class="mb-6 text-center text-white">{{ $t("reset.message") }}</p>
 
     <div class="flex space-x-4">
-      <BaseButton variant="secondary" className="flex-1" is3d @click="onClose">
+      <BaseButton variant="paper" className="flex-1" is3d @click="onClose">
         {{ $t("reset.cancel") }}
       </BaseButton>
 

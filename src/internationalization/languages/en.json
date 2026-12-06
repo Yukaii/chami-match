@@ -201,5 +201,54 @@
   "confirmRemoveChallengeNotFoundMessage": "You were not found in \"{name}\". Remove it from your list?",
   "confirm": "Confirm",
   "gameModeLabel": "Mode",
-  "colorOption": "Color option {n}"
+  "colorOption": "Color option {n}",
+  "studio": {
+    "gameNav": "Game navigation",
+    "partner": "Studio partner",
+    "partnerRail": "Studio partner and session palette",
+    "toolsRail": "Mode details and studio tools",
+    "sessionPalette": "Session palette",
+    "sessionEmpty": "Rounds you play this session are pinned here.",
+    "matched": "Matched",
+    "missed": "Missed",
+    "lives": "Lives",
+    "livesStatus": "{n} of {max} lives left",
+    "tools": "Studio tools",
+    "milestoneTitle": "Studio goal",
+    "milestoneText": "Win {n} more in a row to reach a {m}-round streak.",
+    "shelf": "Studio shelf",
+    "challengePitch": "Share a 6-character code and see who holds the steadiest streak.",
+    "modes": "Game modes",
+    "modeCounter": "Mode {n} / {total}",
+    "prevMode": "Previous mode",
+    "nextMode": "Next mode",
+    "livesCount": "{n} lives",
+    "recentSwatches": "Recent swatches",
+    "matchedCount": "Swatches matched",
+    "welcomeHint": "Tip: switch the mat to N5 mid grey when matching very light colors.",
+    "matPreview": "Neutral viewing mat · no color cast",
+    "matPreviewSub": "HSV / RGB / OKLAB color spaces",
+    "mat": {
+      "label": "Neutral viewing mat",
+      "toneGroup": "Mat grey level",
+      "n8": "N8 Light",
+      "n3": "N3 Dark",
+      "n5": "N5 Mid",
+      "setting": "Viewing mat",
+      "illusionZone": "Illusion zone: the surround is part of the puzzle"
+    },
+    "aya": {
+      "name": "Aya · Hiyori Studio",
+      "welcome": "Welcome back to the studio! Which practice shall we start with today?",
+      "thinking": "Hmm… compare the brightness against the target chip.",
+      "tips": {
+        "standard": "Find the hue first, then nudge the brightness.",
+        "contextual": "The surround shifts what you see. Trust the center.",
+        "relative": "Squint a little: compare how light each chip is, not its hue.",
+        "image": "Study the circled spot, then pick the chip that matches it.",
+        "recall": "Take a good look: remember the hue first, then how light it is."
+      }
+    },
+    "quickStartShort": "Last mode"
+  }
 }

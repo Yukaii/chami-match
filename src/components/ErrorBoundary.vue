@@ -54,7 +54,7 @@ const copyErrorStack = () => {
 
         <div class="mb-5 flex space-x-3">
           <button
-            class="rounded-sm bg-blue-600 px-4 py-2 text-white transition hover:bg-blue-700"
+            class="rounded-sm bg-terracotta px-4 py-2 text-white transition hover:bg-terracotta-hover"
             @click="resetError"
           >
             {{ t("errorBoundary.retry") || "Retry" }}

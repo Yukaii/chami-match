@@ -15,6 +15,7 @@ import type {
   HistoryRecord,
   JoinedChallenge,
   LegacyHistoryRecord,
+  MatTone,
   ModeState,
   Preferences,
   RelativeModeState,
@@ -211,6 +212,11 @@ export const useGameStore = defineStore("game", {
     },
     recallTimeout(state): number {
       return state.preferences.recallTimeout || 5;
+    },
+    // Optional field added by the Paint Studio redesign; preferences saved
+    // before it existed don't have it (useStorage doesn't merge defaults).
+    matTone(state): MatTone {
+      return state.preferences.matTone === "n5" ? "n5" : "n8";
     },
 
     // Current game mode state accessors
@@ -604,6 +610,10 @@ export const useGameStore = defineStore("game", {
     // Add new action for updating recall timeout
     updateRecallTimeout(newTimeout: number): void {
       this.preferences.recallTimeout = newTimeout;
+    },
+
+    updateMatTone(tone: MatTone): void {
+      this.preferences.matTone = tone;
     },
 
     updateDisplayName(newName: string): void {

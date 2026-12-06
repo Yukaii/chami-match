@@ -201,5 +201,54 @@
   "confirmRemoveChallengeNotFoundMessage": "在挑戰「{name}」中找不到您的參與紀錄。要將其從列表中移除嗎？",
   "confirm": "確認",
   "gameModeLabel": "模式",
-  "colorOption": "顏色選項 {n}"
+  "colorOption": "顏色選項 {n}",
+  "studio": {
+    "gameNav": "遊戲導覽",
+    "partner": "畫室調色搭檔",
+    "partnerRail": "畫室搭檔與本次調色紀錄",
+    "toolsRail": "模式資訊與畫室工具",
+    "sessionPalette": "本次調色紀錄",
+    "sessionEmpty": "這次遊戲的每一回合都會釘在這裡。",
+    "matched": "命中",
+    "missed": "未中",
+    "lives": "剩餘機會",
+    "livesStatus": "剩餘 {n} / {max} 次機會",
+    "tools": "畫室工具",
+    "milestoneTitle": "畫室小目標",
+    "milestoneText": "再連勝 {n} 回合，就能達成 {m} 連勝！",
+    "shelf": "畫室工具架",
+    "challengePitch": "分享 6 位數邀請碼，和朋友比比誰的連勝色感最穩！",
+    "modes": "遊戲模式",
+    "modeCounter": "模式 {n} / {total}",
+    "prevMode": "上一個模式",
+    "nextMode": "下一個模式",
+    "livesCount": "{n} 次機會",
+    "recentSwatches": "近期色票",
+    "matchedCount": "已命中色票",
+    "welcomeHint": "小提示：比對很淺的顏色時，可以把卡板切換到 N5 中灰。",
+    "matPreview": "中性檢色卡板 · 無色偏環境",
+    "matPreviewSub": "支援 HSV / RGB / OKLAB 色彩空間",
+    "mat": {
+      "label": "中性檢色卡板",
+      "toneGroup": "卡板灰階",
+      "n8": "N8 淺灰",
+      "n3": "N3 深灰",
+      "n5": "N5 中灰",
+      "setting": "檢色卡板",
+      "illusionZone": "錯視區：周圍的顏色也是謎題的一部分"
+    },
+    "aya": {
+      "name": "彩芽 · 日和畫室",
+      "welcome": "歡迎回到畫室！今天先從哪個練習開始呢？",
+      "thinking": "嗯……對照目標色票的明度看看喔！",
+      "tips": {
+        "standard": "先抓色相，再微調明度看看喔！",
+        "contextual": "周圍的顏色會騙人，專心看中間那一塊。",
+        "relative": "瞇起眼睛，比較兩塊色票的明暗，而不是色相。",
+        "image": "仔細看圈起來的位置，再挑出相同的色票。",
+        "recall": "好好記住它：先記色相，再記明暗。"
+      }
+    },
+    "quickStartShort": "上次模式"
+  }
 }
