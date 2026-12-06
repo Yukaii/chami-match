@@ -10,6 +10,7 @@
     "dist",
     "server/dist",
     "docs/screenshots",
+    "design",
     "auto-imports.d.ts",
     "components.d.ts",
     "*.lock"
