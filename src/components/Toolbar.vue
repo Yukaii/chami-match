@@ -11,7 +11,11 @@
           >
           <span>{{ store.currentRound }}</span>
         </span>
-        <span class="stat-pill" :class="className">
+        <span
+          class="stat-pill streak-pill"
+          :class="{ 'is-milestone': streakHighlight }"
+          data-testid="streak-pill"
+        >
           <ph-hand-fist :size="16" aria-hidden="true" />
           <span
             class="sr-only lg:not-sr-only lg:text-xs lg:font-medium lg:text-ink-soft"
@@ -76,9 +80,7 @@ import {
   PhHandFist,
   PhQuestion,
 } from "@phosphor-icons/vue";
-import { computed, ref, watch } from "vue";
 import { useGameStore } from "../stores/game";
-import { cn } from "../utils/index";
 
 import BaseButton from "./base/BaseButton.vue";
 
@@ -88,8 +90,10 @@ withDefaults(
     showTools?: boolean;
     /** Extra classes for the tools group (e.g. hide on desktop). */
     toolsClass?: string;
+    /** Light the streak pill in ochre-gold (a streak milestone was hit). */
+    streakHighlight?: boolean;
   }>(),
-  { showTools: true, toolsClass: "" },
+  { showTools: true, toolsClass: "", streakHighlight: false },
 );
 
 const store = useGameStore();
@@ -98,38 +102,35 @@ function openSettings() {
   store.settingsMode = "game";
   store.toggleSettingsPopup();
 }
-
-const isShaking = ref(false);
-const isFlipping = ref(false);
-
-// Fix: Watch the store getters directly with proper function
-watch(
-  () => [store.winningStreak, store.currentRound] as const,
-  ([count, round], [prevCount, prevRound]) => {
-    if (round === 1) {
-      // round reset
-      return;
-    }
-
-    if (count === prevCount + 1) {
-      // win!
-      isFlipping.value = true;
-      setTimeout(() => {
-        isFlipping.value = false;
-      }, 600);
-    } else {
-      isShaking.value = true;
-      setTimeout(() => {
-        isShaking.value = false;
-      }, 300);
-    }
-  },
-);
-
-const className = computed(() => {
-  return cn(
-    isFlipping.value && "animate-flip",
-    isShaking.value && "animate-shake",
-  );
-});
 </script>
+
+<style scoped>
+/* Streak milestone (5 / 10 / 20...): warm ochre-gold, 360ms. */
+.streak-pill {
+  transition:
+    background-color 360ms var(--ease-studio),
+    border-color 360ms var(--ease-studio),
+    color 360ms var(--ease-studio),
+    box-shadow 360ms var(--ease-studio);
+}
+
+.streak-pill.is-milestone {
+  background: var(--color-ochre-soft);
+  border-color: var(--color-ochre-gold);
+  color: var(--color-ochre);
+  box-shadow: 0 0 0 2px rgb(201 148 56 / 0.3);
+  animation: pill-pop 360ms var(--ease-spring);
+}
+
+@keyframes pill-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+</style>

@@ -21,7 +21,6 @@
     "@phosphor-icons/vue": "^2.2.1",
     "@unhead/vue": "^3.5.5",
     "@vueuse/core": "^15.1.0",
-    "canvas-confetti": "^1.9.4",
     "clsx": "^2.1.1",
     "nanoid": "^6.0.2",
     "pinia": "^4.1.0",
@@ -35,7 +34,6 @@
   "devDependencies": {
     "@intlify/unplugin-vue-i18n": "^11.2.9",
     "@tailwindcss/vite": "^4.3.5",
-    "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^26.6.11",
     "@vitejs/plugin-vue": "^6.1.1",
     "@vue/tsconfig": "^0.9.1",

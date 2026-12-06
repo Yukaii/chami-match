@@ -194,11 +194,13 @@ Functions for color manipulation and conversion:
 - `hsvToRgb()`: Convert HSV to RGB (imported from utils/index.js)
 - `calculateLuminance()`: Calculate relative luminance of an RGB color according to WCAG
 
-### Confetti Utilities (`utils/confetti.js`)
+### Round Feedback (`composables/useRoundFeedback.ts`, `composables/useStudioAudio.ts`)
 
-Functions for celebratory effects:
-
-- `celebrateFirstTry()`: Display confetti animation when user gets the correct color on first try
+`recordRound()` publishes `store.lastRoundEvent`; `StudioWorkbench` reacts
+with synthesized Web Audio sounds (muted by `preferences.soundMuted`), Aya's
+reaction, the first-try gold stamp and gouache paper-flake confetti (gated by
+`enableConfetti`), and the miss shake. All visuals stay outside the Neutral
+Viewing Mat.
 
 ## Theme Management
 

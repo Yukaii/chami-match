@@ -17,7 +17,7 @@ This document provides a detailed reference of the key APIs, classes, and functi
   - [Actions](#actions)
 - [Utility Functions](#utility-functions)
   - [Color Utilities](#color-utilities)
-  - [Confetti Utilities](#confetti-utilities)
+  - [Round Feedback](#round-feedback)
 
 ## Game Modes
 
@@ -404,9 +404,29 @@ function hsvToRgb(
 ): { r: number; g: number; b: number };
 ```
 
-### Confetti Utilities
+### Round Feedback
+
+`recordRound()` publishes each result as `store.lastRoundEvent`
+(`{ id, kind: "firstTry" | "match" | "miss", milestone? }`, not persisted).
+The store plays no sound and draws no confetti itself. `StudioWorkbench`
+reacts through `useRoundFeedback()` (sound, Aya's reaction, the gold stamp,
+the paper-flake confetti and the miss shake).
 
 ```typescript
-// Display confetti animation when user gets the correct color on first try
-function celebrateFirstTry(): void;
+// src/composables/useStudioAudio.ts: Web Audio foley, no audio files.
+// Silent while preferences.soundMuted is true (store getter `soundMuted`).
+function useStudioAudio(): {
+  play(
+    sound:
+      | "brush"
+      | "wood"
+      | "ceramic"
+      | "chime"
+      | "firstTry"
+      | "miss"
+      | "combo",
+    delayMs?: number,
+  ): void;
+  playBrushThrottled(): void; // at most once per 95ms
+};
 ```
