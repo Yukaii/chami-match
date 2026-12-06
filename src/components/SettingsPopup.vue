@@ -19,28 +19,28 @@
           :label="$t('settings.serverUrl')"
           :placeholder="defaultServerUrl"
           is3d
-        >
-          <template #suffix>
-            <BaseButton
-              variant="paper"
-              size="sm"
-              is3d
-              class="flex items-center gap-1"
-              @click="resetServerUrl"
-            >
-              <ph-arrow-counter-clockwise size="18" />
-              {{ $t("settings.resetToDefault") }}
-            </BaseButton>
-          </template>
-        </BaseInput>
-        <div
-          v-if="store.isServerAvailable"
-          class="mt-1 text-sm text-green-600 dark:text-green-400"
-        >
-          {{ $t("settings.serverStatus.available") }}
-        </div>
-        <div v-else class="mt-1 text-sm text-red-600 dark:text-red-400">
-          {{ $t("settings.serverStatus.unavailable") }}
+        />
+        <!-- Status and reset share a row under the input. The reset label is
+             long in every locale, so it must not overlay the URL field. -->
+        <div class="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+          <span
+            v-if="store.isServerAvailable"
+            class="text-sm text-green-600 dark:text-green-400"
+          >
+            {{ $t("settings.serverStatus.available") }}
+          </span>
+          <span v-else class="text-sm text-red-600 dark:text-red-400">
+            {{ $t("settings.serverStatus.unavailable") }}
+          </span>
+          <BaseButton
+            v-if="settings.serverUrl !== defaultServerUrl"
+            variant="paper"
+            size="sm"
+            @click="resetServerUrl"
+          >
+            <ph-arrow-counter-clockwise :size="16" aria-hidden="true" />
+            {{ $t("settings.resetToDefault") }}
+          </BaseButton>
         </div>
       </div>
     </div>
