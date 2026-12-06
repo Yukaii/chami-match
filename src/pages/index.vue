@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  PhBookOpen,
   PhCaretLeft,
   PhCaretRight,
   PhClockCounterClockwise,
@@ -8,13 +9,24 @@ import {
   PhQuestion,
   PhTrophy,
 } from "@phosphor-icons/vue";
-import { computed, nextTick, onMounted, ref, watch } from "vue";
+import {
+  computed,
+  defineAsyncComponent,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+} from "vue";
+import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import ChallengePopup from "../components/ChallengePopup.vue";
 import BaseButton from "../components/base/BaseButton.vue";
+import { useStoryProgress } from "../composables/useStoryProgress";
 import { useStudioAudio } from "../composables/useStudioAudio";
 import { useGameStore } from "../stores/game";
 import type { AnyColor, GameModeInfo, GameType } from "../types/game";
+import { BOOK_SIZE, planScenes, type SceneId } from "../utils/story";
 import {
   FIXED_LIFE_MODES,
   historyColorCss,
@@ -25,6 +37,12 @@ import {
 const store = useGameStore();
 const router = useRouter();
 const route = useRoute();
+const { t, tm } = useI18n();
+
+// Story scenes load on demand, so the welcome page's bundle stays small.
+const StoryScene = defineAsyncComponent(
+  () => import("../components/StoryScene.vue"),
+);
 
 // Selected mode index, shared by the mobile carousel and desktop tabs.
 const currentSlide = ref(0);
@@ -70,12 +88,58 @@ function openChallengePopup() {
   store.toggleChallengePopup();
 }
 
-// ---- Studio stats derived from existing history (display only) ----
-// A round ends on its first success, so each successful record is one
-// matched swatch.
-const matchedCount = computed(
-  () => store.history.filter((r) => r?.wasSuccess).length,
+// ---- Story: progress, Aya's idle lines, pending scenes ----
+const story = useStoryProgress();
+const chapterTitle = computed(() =>
+  t(`story.chapters.${story.chapter.value}.title`),
 );
+const bookPercent = computed(
+  () => `${Math.round((story.matched.value / BOOK_SIZE) * 100)}%`,
+);
+const nextChapterText = computed(() =>
+  story.complete.value
+    ? t("story.recap.complete")
+    : story.chapter.value === 5
+      ? t("story.recap.progress", {
+          n: story.matched.value,
+          total: BOOK_SIZE,
+        })
+      : t("story.recap.nextChapter", { n: story.remaining.value }),
+);
+
+// Aya's welcome line rotates through the current chapter's idle lines.
+const IDLE_ROTATE_MS = 9000;
+const idleTick = ref(Math.floor(Math.random() * 3));
+const welcomeLine = computed(() => {
+  const key = `story.chapters.${story.chapter.value}.idle`;
+  const lines: unknown = tm(key);
+  const count = Array.isArray(lines) ? lines.length : 0;
+  if (!count) return t("studio.aya.welcome");
+  return t(`${key}.${idleTick.value % count}`);
+});
+let idleTimer: ReturnType<typeof setInterval> | undefined;
+
+// Scenes waiting for this visit (see planScenes); played one after
+// another in a dialog, never during a round.
+const sceneQueue = ref<SceneId[]>([]);
+
+function playScenes(scenes: SceneId[]) {
+  sceneQueue.value = scenes;
+}
+
+function onSceneDone(scene: SceneId) {
+  store.markScenesSeen([scene]);
+}
+
+function onScenesClosed() {
+  // Dismissing the dialog counts the rest of the queue as seen too; every
+  // scene stays replayable from the sketchbook.
+  store.markScenesSeen(sceneQueue.value);
+  sceneQueue.value = [];
+}
+
+// ---- Studio stats derived from existing history (display only) ----
+const matchedCount = computed(() => story.totalMatched.value);
 const recentSwatches = computed(() =>
   store.history
     .filter((r) => r?.wasSuccess && r.type !== "difference")
@@ -181,6 +245,12 @@ onMounted(() => {
   }
   void nextTick(() => scrollToSlide(currentSlide.value, false));
 
+  idleTimer = setInterval(() => idleTick.value++, IDLE_ROTATE_MS);
+
+  const plan = planScenes(story.matched.value, store.storySeen);
+  if (plan.markSeen.length) store.markScenesSeen(plan.markSeen);
+  if (plan.play.length) playScenes(plan.play);
+
   // Check for challenge code in URL query params
   const codeFromQuery = route.query.challengeCode;
   if (
@@ -192,6 +262,8 @@ onMounted(() => {
     store.toggleChallengePopup();
   }
 });
+
+onBeforeUnmount(() => clearInterval(idleTimer));
 </script>
 
 <template>
@@ -279,17 +351,87 @@ onMounted(() => {
         <div
           class="min-w-0 flex-1 lg:flex-none lg:rounded-[14px] lg:border lg:border-paper-edge lg:bg-paper-hi lg:px-3.5 lg:py-2.5"
         >
-          <strong class="mb-0.5 block text-xs text-accent-ink">{{
+          <!-- Mobile: Aya's short name shares its row with the story strip
+               (chapter, progress, link to the book), so the banner keeps
+               its height and the page still fits one screen. -->
+          <div class="mb-0.5 flex items-center gap-2.5 lg:hidden">
+            <strong class="shrink-0 text-xs text-accent-ink">{{
+              $t("story.characters.aya")
+            }}</strong>
+            <RouterLink
+              to="/sketchbook"
+              class="story-strip -my-1 flex min-w-0 flex-1 items-center gap-1.5 rounded-lg py-1 text-[11px] font-bold text-ink-soft"
+              :aria-label="`${$t('sketchbook.open')}: ${chapterTitle}, ${story.matched.value} / ${BOOK_SIZE}`"
+              data-testid="story-strip"
+            >
+              <PhBookOpen
+                :size="14"
+                class="shrink-0 text-accent-ink"
+                aria-hidden="true"
+              />
+              <span class="truncate">{{ chapterTitle }}</span>
+              <span
+                class="h-1.5 min-w-6 flex-1 overflow-hidden rounded-full bg-paper-edge"
+                aria-hidden="true"
+              >
+                <span
+                  class="block h-full rounded-full bg-ochre-gold"
+                  :style="{ width: bookPercent }"
+                />
+              </span>
+              <span class="shrink-0 font-mono tabular-nums"
+                >{{ story.matched.value }}/{{ BOOK_SIZE }}</span
+              >
+            </RouterLink>
+          </div>
+          <strong class="mb-0.5 hidden text-xs text-accent-ink lg:block">{{
             $t("studio.aya.name")
           }}</strong>
-          <p class="text-xs leading-snug text-ink-soft lg:text-[13px]">
-            {{ $t("studio.aya.welcome") }}
+          <p
+            class="text-xs leading-snug text-ink-soft lg:text-[13px]"
+            data-testid="welcome-line"
+          >
+            {{ welcomeLine }}
           </p>
         </div>
 
         <div
           class="hidden rounded-[14px] border border-paper-edge bg-paper-warm px-3.5 py-3 lg:mt-auto lg:block"
         >
+          <div class="mb-2.5 flex flex-col gap-1.5" data-testid="story-card">
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="text-[11px] font-bold text-ink-muted">{{
+                $t("sketchbook.chapterLabel", { n: story.chapter.value })
+              }}</span>
+              <span class="font-mono text-xs font-semibold text-sage-ink"
+                >{{ story.matched.value }}/{{ BOOK_SIZE }}</span
+              >
+            </div>
+            <strong class="font-display text-sm leading-tight">{{
+              chapterTitle
+            }}</strong>
+            <div
+              class="h-1.5 overflow-hidden rounded-full bg-paper-edge"
+              aria-hidden="true"
+            >
+              <div
+                class="h-full rounded-full bg-ochre-gold"
+                :style="{ width: bookPercent }"
+              />
+            </div>
+            <p class="text-[11px] leading-snug text-ink-muted">
+              {{ nextChapterText }}
+            </p>
+            <RouterLink
+              to="/sketchbook"
+              class="story-link inline-flex items-center gap-1.5 self-start text-xs font-bold text-accent-ink"
+              data-testid="sketchbook-link"
+            >
+              <PhBookOpen :size="15" aria-hidden="true" />
+              {{ $t("sketchbook.open") }}
+              <span aria-hidden="true">→</span>
+            </RouterLink>
+          </div>
           <div class="mb-2 flex items-center justify-between">
             <span class="text-xs font-bold">{{
               $t("studio.matchedCount")
@@ -420,13 +562,13 @@ onMounted(() => {
             @click="openChallengePopup"
           >
             <PhTrophy :size="18" aria-hidden="true" />
-            {{ $t("challenge.title") || "Challenges" }}
+            {{ $t("challenge.title") }}
           </BaseButton>
           <p
             v-else
             class="flex items-center justify-center rounded-xl border border-dashed border-paper-edge px-2 text-center text-xs text-ink-muted"
           >
-            {{ $t("serverUnavailableShort") || "Challenge server unavailable" }}
+            {{ $t("serverUnavailableShort") }}
           </p>
           <BaseButton variant="paper" @click="quickStartLastGame">
             <PhLightning :size="18" aria-hidden="true" />
@@ -579,10 +721,10 @@ onMounted(() => {
             full-width
             @click="openChallengePopup"
           >
-            {{ $t("challenge.title") || "Challenges" }}
+            {{ $t("challenge.title") }}
           </BaseButton>
           <p v-else class="text-xs text-ink-muted">
-            {{ $t("serverUnavailableShort") || "Challenge server unavailable" }}
+            {{ $t("serverUnavailableShort") }}
           </p>
         </div>
 
@@ -625,6 +767,12 @@ onMounted(() => {
     </div>
 
     <ChallengePopup />
+    <StoryScene
+      v-if="sceneQueue.length"
+      :scenes="sceneQueue"
+      @scene-done="onSceneDone"
+      @close="onScenesClosed"
+    />
   </div>
 </template>
 
@@ -642,6 +790,12 @@ onMounted(() => {
 .mode-chip :deep(svg) {
   width: 26px;
   height: 26px;
+}
+
+.story-link:hover,
+.story-strip:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .mode-tab {
