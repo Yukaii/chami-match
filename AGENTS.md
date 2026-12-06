@@ -81,7 +81,16 @@ tests. The frontend has no unit tests; verify UI changes by running the app.
 
 ## Deploy
 
-- Frontend: `.github/workflows/pages.yml` builds `dist/` to GitHub Pages on
-  push to `main` (`CNAME` = color.yukai.dev).
-- API: `.github/workflows/deploy-server.yml` runs `wrangler deploy` when
-  `server/**` changes. Needs the `CLOUDFLARE_API_TOKEN` secret.
+Everything deploys from `.github/workflows/ci.yml`, and only after the `check`
+job passes. Both apps are Cloudflare Workers, deployed with wrangler using the
+`CLOUDFLARE_API_TOKEN` repo secret.
+
+- Frontend: the `chami-match` Worker, assets-only (`wrangler.jsonc` at the
+  repo root, SPA fallback on). Push to `main` deploys to color.yukai.dev.
+  The custom domain is attached in Cloudflare, not in `wrangler.jsonc`.
+- PR previews: every same-repo PR gets a Workers Preview named `pr-<N>`. The
+  URL is posted as a PR comment, and `preview-cleanup.yml` deletes the
+  preview when the PR closes.
+- API: the `chami-match-game-server` Worker (`server/wrangler.toml`) deploys
+  from `main` only when `server/**` changed (or on manual dispatch).
+- Builds bake in `.env.production`, so previews talk to the production API.
