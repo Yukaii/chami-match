@@ -1,7 +1,7 @@
 <template>
   <Modal size="medium" :is-open="store.challengePopupOpen" @on-close="onClose">
     <div class="mb-4 text-center text-lg font-bold text-ink">
-      {{ $t("challenge.title") || "Challenges" }}
+      {{ $t("challenge.title") }}
     </div>
 
     <!-- Challenge content will go here -->
@@ -47,7 +47,7 @@
         <h3
           class="text-lg font-semibold mb-2 text-center text-gray-700 dark:text-gray-300"
         >
-          {{ $t("joinedChallengesTitle") || "Joined Challenges" }}
+          {{ $t("joinedChallengesTitle") }}
         </h3>
         <ul class="space-y-2 max-h-40 overflow-y-auto">
           <li
@@ -77,7 +77,7 @@
               class="flex-shrink-0"
             >
               <!-- Prevent button shrinking -->
-              {{ $t("play") || "Play" }}
+              {{ $t("play") }}
             </BaseButton>
           </li>
         </ul>
@@ -91,7 +91,7 @@
         <h3
           class="text-lg font-semibold mb-2 text-center text-gray-500 dark:text-gray-400"
         >
-          {{ $t("expiredChallengesTitle") || "Expired Challenges" }}
+          {{ $t("expiredChallengesTitle") }}
         </h3>
         <ul class="space-y-2 max-h-20 overflow-y-auto">
           <li
@@ -107,7 +107,7 @@
               size="xs"
               @click="removeChallenge(challenge.id)"
             >
-              {{ $t("remove") || "Remove" }}
+              {{ $t("remove") }}
             </BaseButton>
           </li>
         </ul>
@@ -127,7 +127,7 @@
     <!-- Close button or other actions if needed -->
     <div class="mt-6 flex justify-end">
       <BaseButton variant="paper" @click="onClose">
-        {{ $t("close") || "Close" }}
+        {{ $t("close") }}
       </BaseButton>
     </div>
 
@@ -146,10 +146,10 @@
       </p>
       <div class="flex justify-end gap-2">
         <BaseButton variant="danger" size="sm" @click="confirmRemoveChallenge">
-          {{ $t("confirm") || "Confirm" }}
+          {{ $t("confirm") }}
         </BaseButton>
         <BaseButton variant="paper" size="sm" @click="cancelRemoveChallenge">
-          {{ $t("cancel") || "Cancel" }}
+          {{ $t("cancel") }}
         </BaseButton>
       </div>
     </div>

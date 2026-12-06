@@ -195,8 +195,11 @@ const getChallengeUrl = (): string => {
           v-if="createdChallengeInfo.expiresAt"
           class="text-xs text-gray-500 dark:text-gray-400 text-center mb-3"
         >
-          Expires:
-          {{ new Date(createdChallengeInfo.expiresAt).toLocaleString() }}
+          {{
+            $t("challenge.expiresOn", {
+              date: new Date(createdChallengeInfo.expiresAt).toLocaleString(),
+            })
+          }}
         </p>
         <div class="flex justify-center space-x-2">
           <BaseButton

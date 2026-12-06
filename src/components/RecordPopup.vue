@@ -15,7 +15,7 @@
           class="rounded-lg bg-gray-300 px-3 py-1 text-sm text-gray-800 hover:bg-gray-400 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
           @click="forceRefreshData"
         >
-          Refresh Data
+          {{ $t("refresh") }}
         </button>
       </div>
     </div>

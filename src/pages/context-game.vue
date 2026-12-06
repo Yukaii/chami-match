@@ -138,7 +138,7 @@ const hasColorOptions = computed(() => {
 
           <p v-if="!hasColorOptions" class="flex justify-center">
             <span class="mat-pill">
-              No color options available. Please try starting a new game.
+              {{ $t("gameModes.contextual.noOptions") }}
             </span>
           </p>
 
