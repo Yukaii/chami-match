@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
 import { useChallengeApi } from "../composables/useChallengeApi"; // Import the composable
+import { useStudioAudio } from "../composables/useStudioAudio";
 import { useGameStore } from "../stores/game";
 import type { ColorSpace } from "../types/game";
 import { hsvToRgb } from "../utils";
@@ -90,7 +91,10 @@ const colorValues = computed((): [number, number, number] => {
 
 // Change the color space
 const colorSpaces: ColorSpace[] = ["hsv", "rgb", "oklab"];
+const { play } = useStudioAudio();
 const changeColorSpace = (space: ColorSpace) => {
+  if (space === colorSpace.value) return;
+  play("ceramic"); // ceramic clink, like setting down a palette dish
   store.updateColorSpace(space);
 };
 

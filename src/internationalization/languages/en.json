@@ -94,6 +94,11 @@
       "on": "On",
       "off": "Off"
     },
+    "sound": {
+      "label": "Sound effects",
+      "on": "On",
+      "off": "Off"
+    },
     "precision": {
       "label": "Precision"
     },
@@ -247,8 +252,32 @@
         "relative": "Squint a little: compare how light each chip is, not its hue.",
         "image": "Study the circled spot, then pick the chip that matches it.",
         "recall": "Take a good look: remember the hue first, then how light it is."
+      },
+      "reactions": {
+        "firstTry": [
+          "First try! That earns a gold stamp.",
+          "Spot on, first time. Gold foil!",
+          "What an eye! Into the portfolio."
+        ],
+        "match": [
+          "Matched! Nice mixing.",
+          "That's the one. Pinned!",
+          "Lovely. That one's worth framing."
+        ],
+        "miss": [
+          "Not quite. Take another look.",
+          "So close! Try again.",
+          "Hmm… squint and compare again."
+        ],
+        "milestone": [
+          "{n} in a row! What a streak.",
+          "{n}-round streak! Steady hands.",
+          "{n} straight! The studio is cheering."
+        ]
       }
     },
+    "sound": "Sound effects",
+    "goldStamp": "Gold stamp",
     "quickStartShort": "Last mode"
   }
 }

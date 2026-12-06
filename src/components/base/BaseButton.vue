@@ -3,7 +3,7 @@
     :type="type"
     :class="buttonClasses"
     :disabled="disabled"
-    @click="$emit('click', $event)"
+    @click="onClick"
   >
     <span class="relative flex items-center justify-center gap-2">
       <slot />
@@ -13,6 +13,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
+import { useStudioAudio } from "../../composables/useStudioAudio";
 import { cn } from "../../utils";
 
 // Paint Studio buttons: a tactile "lip" (a hard bottom shadow) that
@@ -41,6 +42,8 @@ const props = withDefaults(
     className?: string;
     /** Drop the variant classes and use only `className`. */
     overrideStyles?: boolean;
+    /** Skip the wooden-tap click sound. */
+    silent?: boolean;
   }>(),
   {
     variant: "primary",
@@ -51,6 +54,7 @@ const props = withDefaults(
     is3d: false,
     className: "",
     overrideStyles: false,
+    silent: false,
   },
 );
 
@@ -92,9 +96,17 @@ const buttonClasses = computed(() =>
   ),
 );
 
-defineEmits<{
+const emit = defineEmits<{
   click: [event: MouseEvent];
 }>();
+
+// Every studio button answers with a soft wooden tap (unless muted).
+const { play } = useStudioAudio();
+
+function onClick(event: MouseEvent) {
+  if (!props.silent) play("wood");
+  emit("click", event);
+}
 </script>
 
 <style scoped>

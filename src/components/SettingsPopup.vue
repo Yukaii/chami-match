@@ -142,6 +142,27 @@
         </div>
       </div>
 
+      <!-- Sound effects (applies immediately, like the mat tone) -->
+      <div class="mb-4">
+        <label class="mb-2 block font-bold text-ink">{{
+          $t("settings.sound.label")
+        }}</label>
+        <div class="flex flex-wrap gap-2">
+          <BaseButton
+            v-for="muted in [false, true]"
+            :key="muted.toString()"
+            :variant="store.soundMuted === muted ? 'primary' : 'paper'"
+            size="sm"
+            :aria-pressed="store.soundMuted === muted"
+            @click="store.updateSoundMuted(muted)"
+          >
+            <ph-speaker-slash v-if="muted" :size="18" aria-hidden="true" />
+            <ph-speaker-high v-else :size="18" aria-hidden="true" />
+            {{ muted ? $t("settings.sound.off") : $t("settings.sound.on") }}
+          </BaseButton>
+        </div>
+      </div>
+
       <!-- Display Name -->
       <div class="mb-4">
         <BaseInput
@@ -310,6 +331,8 @@ import {
   PhArrowCounterClockwise,
   PhDeviceMobile,
   PhMoon,
+  PhSpeakerHigh,
+  PhSpeakerSlash,
   PhSun,
 } from "@phosphor-icons/vue";
 import { computed, reactive, ref, watch } from "vue";

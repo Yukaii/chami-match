@@ -6,6 +6,7 @@
 //
 // The padding is the "isolation buffer" between swatches and the warm
 // frame: >= 20px on mobile, 24-28px on desktop.
+import { useStudioAudio } from "../composables/useStudioAudio";
 import { useGameStore } from "../stores/game";
 import type { MatTone } from "../types/game";
 
@@ -30,8 +31,11 @@ withDefaults(
 const store = useGameStore();
 
 const tones: MatTone[] = ["n8", "n5"];
+const { play } = useStudioAudio();
 
 function setTone(tone: MatTone) {
+  if (store.matTone === tone) return;
+  play("ceramic");
   store.updateMatTone(tone);
 }
 </script>

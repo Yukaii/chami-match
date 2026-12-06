@@ -12,6 +12,7 @@ import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import ChallengePopup from "../components/ChallengePopup.vue";
 import BaseButton from "../components/base/BaseButton.vue";
+import { useStudioAudio } from "../composables/useStudioAudio";
 import { useGameStore } from "../stores/game";
 import type { AnyColor, GameModeInfo, GameType } from "../types/game";
 import {
@@ -108,6 +109,16 @@ function goTo(index: number) {
   currentSlide.value = ((index % n) + n) % n; // wrap around
 }
 
+// A brush swish when a finger swipes to another mode. Programmatic scrolls
+// (the arrow buttons, which already tap) stay quiet.
+// Snap momentum keeps scrolling briefly after the finger lifts, so the
+// swipe counts until shortly after touchend.
+const { playBrushThrottled } = useStudioAudio();
+let swipeUntil = 0;
+function onTrackTouch(active: boolean) {
+  swipeUntil = active ? Number.POSITIVE_INFINITY : performance.now() + 700;
+}
+
 let scrollFrame = 0;
 function onTrackScroll() {
   cancelAnimationFrame(scrollFrame);
@@ -115,7 +126,10 @@ function onTrackScroll() {
     const el = track.value;
     if (!el || !el.clientWidth) return;
     const index = Math.round(el.scrollLeft / el.clientWidth);
-    if (index !== currentSlide.value) currentSlide.value = index;
+    if (index !== currentSlide.value) {
+      if (performance.now() < swipeUntil) playBrushThrottled();
+      currentSlide.value = index;
+    }
   });
 }
 
@@ -342,6 +356,9 @@ onMounted(() => {
           tabindex="0"
           :aria-label="$t('studio.modes')"
           @scroll.passive="onTrackScroll"
+          @touchstart.passive="onTrackTouch(true)"
+          @touchend.passive="onTrackTouch(false)"
+          @touchcancel.passive="onTrackTouch(false)"
           @keydown="onTrackKeydown"
         >
           <div
