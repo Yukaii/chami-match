@@ -107,7 +107,14 @@
       "label": "精確度"
     },
     "colorMode": {
-      "label": "顏色模式"
+      "label": "顏色模式",
+      "options": {
+        "color": "彩色",
+        "bw": "黑白",
+        "protan": "紅色盲友善",
+        "deutan": "綠色盲友善"
+      },
+      "redGreenSafeHint": "適合紅綠色盲：所有顏色都在第一型／第二型色覺可以分辨的範圍內（藍黃、飽和度與明度）。"
     },
     "colorSpace": {
       "label": "色彩空間"

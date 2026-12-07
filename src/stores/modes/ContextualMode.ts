@@ -49,7 +49,9 @@ export class ContextualMode extends StandardMode {
     const s = Math.round(Math.max(0, Math.min(100, target.s + sVariation)));
     const v = Math.round(Math.max(0, Math.min(100, target.v + vVariation)));
 
-    return { h, s, v };
+    // Keep the surround in the player's gamut too, so its hue contrast is
+    // one they can actually see in the red–green-safe colour modes.
+    return this.fitToColorVision({ h, s, v });
   }
 
   override generateColorOptions(): AnyColor[] {
@@ -61,19 +63,7 @@ export class ContextualMode extends StandardMode {
 
     // Generate similar but incorrect colors (5 options)
     for (let i = 0; i < 5; i++) {
-      const hVariation = Math.random() * 30 - 15;
-      const sVariation = Math.random() * 30 - 15;
-      const vVariation = Math.random() * 30 - 15;
-
-      const h = Math.round((asHSV(randomColor).h + hVariation + 360) % 360);
-      const s = Math.round(
-        Math.max(0, Math.min(100, asHSV(randomColor).s + sVariation)),
-      );
-      const v = Math.round(
-        Math.max(0, Math.min(100, asHSV(randomColor).v + vVariation)),
-      );
-
-      options.push({ h, s, v });
+      options.push(this.generateDistractor(asHSV(randomColor)));
     }
 
     // Shuffle the options

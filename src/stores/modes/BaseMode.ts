@@ -3,10 +3,12 @@ import type {
   ColorSpace,
   GameModeOptions,
   GameType,
+  HSVColor,
   ModeHistoryRecord,
   ModeState,
   ViewCallback,
 } from "../../types/game";
+import { dichromacyFor, toDichromatGamut } from "../../utils/colorVision";
 
 export type ViewCallbackEvent = "onNewRound";
 
@@ -27,6 +29,16 @@ export class BaseMode<S extends ModeState = ModeState> {
     this.state = null;
     this.type = "base";
     this.viewCallbacks = {};
+  }
+
+  /**
+   * In the red–green-safe colour modes, replace a generated colour with the
+   * one a protan/deutan player perceives, so every target is distinguishable
+   * for them. Other modes get the colour back unchanged.
+   */
+  protected fitToColorVision(hsv: HSVColor): HSVColor {
+    const type = dichromacyFor(this.options.colorMode);
+    return type ? toDichromatGamut(hsv, type) : hsv;
   }
 
   // Optional capabilities. Declared here (no runtime members) so the store can

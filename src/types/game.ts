@@ -3,7 +3,11 @@
 // fields optional/loose where old data may lack them.
 
 export type ColorSpace = "hsv" | "rgb" | "oklab";
-export type ColorMode = "Color" | "B/W";
+/**
+ * "Protan" / "Deutan" are red–green-safe colour modes: targets stay inside
+ * what a protan/deutan player can tell apart (see utils/colorVision.ts).
+ */
+export type ColorMode = "Color" | "B/W" | "Protan" | "Deutan";
 export type GameType =
   | "standard"
   | "contextual"
