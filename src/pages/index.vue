@@ -345,9 +345,15 @@ onBeforeUnmount(() => clearInterval(idleTimer));
           }}</span>
         </div>
         <div
-          class="size-14 shrink-0 lg:flex lg:size-auto lg:justify-center lg:rounded-2xl lg:border lg:border-paper-edge lg:bg-[radial-gradient(circle_at_50%_35%,#fffef9,#f1e7d7)] lg:p-3 lg:dark:bg-[radial-gradient(circle_at_50%_35%,#3a332e,#2a2421)]"
+          class="size-14 shrink-0 lg:size-auto lg:overflow-hidden lg:rounded-2xl lg:border lg:border-paper-edge"
         >
-          <AyaMascot class="size-14 lg:size-[168px]" size="100%" />
+          <CharacterPortrait
+            speaker="aya"
+            crop="face"
+            lg-crop="bust"
+            class="size-14 rounded-full border border-paper-edge lg:aspect-[3/2] lg:size-auto lg:w-full lg:rounded-none lg:border-0"
+            data-testid="aya-portrait"
+          />
         </div>
         <div
           class="min-w-0 flex-1 lg:flex-none lg:rounded-[14px] lg:border lg:border-paper-edge lg:bg-paper-hi lg:px-3.5 lg:py-2.5"

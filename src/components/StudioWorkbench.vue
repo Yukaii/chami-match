@@ -143,9 +143,14 @@ function openSettings() {
         >
           <span class="washi-tape self-start">{{ $t("studio.partner") }}</span>
           <div
-            class="relative flex justify-center overflow-hidden rounded-[14px] border border-paper-edge bg-[radial-gradient(circle_at_50%_35%,#fffef9,#f1e7d7)] p-2.5 dark:bg-[radial-gradient(circle_at_50%_35%,#3a332e,#2a2421)]"
+            class="relative overflow-hidden rounded-[14px] border border-paper-edge"
           >
-            <AyaMascot :expression="expression" :size="134" />
+            <CharacterPortrait
+              speaker="aya"
+              :expression="expression"
+              class="aspect-[4/3] w-full"
+              data-testid="aya-portrait"
+            />
             <PaperFlakes :burst="flakeBurst" />
           </div>
           <div class="pointer-events-none absolute top-9 right-3 z-30">
@@ -267,10 +272,11 @@ function openSettings() {
             class="paper-card relative flex items-center gap-2.5 px-2.5 py-2 max-lg:short:py-1.5 lg:border-0 lg:bg-transparent lg:px-1 lg:py-0 lg:shadow-none"
             data-testid="status-strip"
           >
-            <AyaMascot
-              class="shrink-0 lg:hidden"
+            <CharacterPortrait
+              speaker="aya"
+              crop="face"
               :expression="expression"
-              :size="40"
+              class="size-10 shrink-0 rounded-full border border-paper-edge lg:hidden"
             />
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2">

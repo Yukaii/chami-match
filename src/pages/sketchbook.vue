@@ -20,6 +20,7 @@ import {
   type ChapterNumber,
   type SceneId,
 } from "../utils/story";
+import { sceneArt } from "../utils/storyArt";
 
 const StoryScene = defineAsyncComponent(
   () => import("../components/StoryScene.vue"),
@@ -48,6 +49,7 @@ const chapters = computed(() =>
       chapter,
       unlocked,
       current: unlocked && story.chapter.value === chapter,
+      art: sceneArt(chapter),
       filled: squares.filter((s) => s.swatch).length,
       squares,
     };
@@ -260,6 +262,20 @@ function lockedText(chapter: ChapterNumber) {
             </BaseButton>
           </div>
         </div>
+
+        <img
+          v-if="ch.unlocked && ch.art"
+          :src="ch.art.src"
+          :srcset="ch.art.srcset"
+          sizes="(min-width: 768px) 720px, 100vw"
+          alt=""
+          width="1280"
+          height="714"
+          loading="lazy"
+          decoding="async"
+          class="aspect-[4/1] w-full rounded-xl border border-paper-edge bg-paper-hi object-cover dark:brightness-90"
+          data-testid="chapter-banner"
+        />
 
         <ol class="book-grid grid grid-cols-10 gap-1.5 sm:gap-2">
           <li
