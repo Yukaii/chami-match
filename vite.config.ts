@@ -55,10 +55,23 @@ export default defineConfig(({ mode }) => ({
     Components({ dts: "src/components.d.ts" }),
     VitePWA({
       registerType: "autoUpdate",
-      // Register the service worker with a deferred script, not a render-blocking one.
-      injectRegister: "script-defer",
+      // Registered from app code (src/composables/usePwaUpdate.ts) after load
+      // so there is no extra registerSW.js request or render-blocking script.
+      // Note: vite-plugin-pwa only enables skipWaiting/clientsClaim
+      // automatically when injectRegister is "auto", so set them explicitly.
+      injectRegister: false,
       workbox: {
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
+        navigateFallback: "index.html",
+        // Keep non-SPA paths (matching worker/index.ts for /.well-known/*)
+        // from falling back to cached index.html.
+        navigateFallbackDenylist: [
+          /^\/\.well-known\//,
+          /^\/(?:robots|llms)\.txt$/,
+        ],
       },
       manifest: {
         name: "Chami Match",
@@ -66,6 +79,7 @@ export default defineConfig(({ mode }) => ({
         description:
           "Use sliders to guess the color and improve your color recognition skills.",
         theme_color: "#f2ebe0",
+        background_color: "#f2ebe0",
       },
     }),
   ],

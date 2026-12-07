@@ -5,6 +5,7 @@ import AboutPopup from "./components/AboutPopup.vue";
 import CreateChallengePopup from "./components/CreateChallengePopup.vue";
 import ErrorBoundary from "./components/ErrorBoundary.vue";
 import LeaderboardPopup from "./components/LeaderboardPopup.vue"; // Import Leaderboard Popup
+import PwaUpdateToast from "./components/PwaUpdateToast.vue";
 import RecordPopup from "./components/RecordPopup.vue";
 import ResetPopup from "./components/ResetPopup.vue";
 import SettingsPopup from "./components/SettingsPopup.vue";
@@ -76,5 +77,7 @@ useSeoMeta({
         @close="store.toggleLeaderboardPopup"
       />
     </ErrorBoundary>
+
+    <PwaUpdateToast />
   </div>
 </template>

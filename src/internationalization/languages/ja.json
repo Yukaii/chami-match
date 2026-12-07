@@ -578,5 +578,10 @@
       "aya": "彩芽",
       "yanagi": "柳先生"
     }
+  },
+  "pwa": {
+    "updateAvailable": "新しいバージョンが利用できます。",
+    "updateAction": "更新",
+    "dismiss": "更新通知を閉じる"
   }
 }

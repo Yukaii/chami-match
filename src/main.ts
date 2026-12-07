@@ -6,9 +6,15 @@ import { initializeStores } from "./stores";
 
 import "./style.css";
 import App from "./App.vue";
+import {
+  initPwaUpdate,
+  installPreloadErrorRecovery,
+} from "./composables/usePwaUpdate";
 import i18n from "./internationalization/index";
 import router from "./router";
 import { lockZoom } from "./utils/appFeel";
+
+installPreloadErrorRecovery();
 
 const head = createHead();
 
@@ -32,6 +38,7 @@ app
 
 // Initialize all stores that need initialization
 initializeStores();
+initPwaUpdate(router);
 
 app.mount("#app");
 lockZoom();
