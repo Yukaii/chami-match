@@ -65,6 +65,17 @@ export function sceneArt(id: SceneId): SceneArt | undefined {
   return { src: large, srcset: `${small} 640w, ${large} 1280w` };
 }
 
+/**
+ * All 7 illustrated Hiyori Studio canvases (1280px WebP), used by Image
+ * Color Mode's "Studio paintings" canvas option so players can sample
+ * everyday light straight from Aya's campus scenes (instant & offline-safe).
+ */
+export function studioCanvasUrls(): string[] {
+  return Object.values(SCENE_FILES)
+    .map((name) => sceneFiles[`../assets/story/scenes/${name}.webp`])
+    .filter((url): url is string => Boolean(url));
+}
+
 // Yanagi's lines carry little punctuation, so his face is chosen per line.
 // Keys are `${scene}:${line index}`; the line arrays have the same shape
 // in every locale. Lines not listed use "neutral".

@@ -6,7 +6,9 @@ import {
   PhClockCounterClockwise,
   PhGearSix,
   PhLightning,
+  PhMedal,
   PhQuestion,
+  PhSun,
   PhTrophy,
 } from "@phosphor-icons/vue";
 import {
@@ -24,9 +26,16 @@ import ChallengePopup from "../components/ChallengePopup.vue";
 import BaseButton from "../components/base/BaseButton.vue";
 import { useStoryProgress } from "../composables/useStoryProgress";
 import { useStudioAudio } from "../composables/useStudioAudio";
+import { useStudioProgression } from "../composables/useStudioProgression";
 import { useGameStore } from "../stores/game";
 import type { AnyColor, GameModeInfo, GameType } from "../types/game";
-import { BOOK_SIZE, planScenes, type SceneId } from "../utils/story";
+import {
+  BOOK_SIZE,
+  CHAPTER_MODE,
+  planScenes,
+  type SceneId,
+} from "../utils/story";
+import { sceneArt } from "../utils/storyArt";
 import {
   FIXED_LIFE_MODES,
   historyColorCss,
@@ -90,9 +99,14 @@ function openChallengePopup() {
 
 // ---- Story: progress, Aya's idle lines, pending scenes ----
 const story = useStoryProgress();
+const progression = useStudioProgression();
 const chapterTitle = computed(() =>
   t(`story.chapters.${story.chapter.value}.title`),
 );
+const chapterArt = computed(() =>
+  sceneArt(story.complete.value ? "finale" : story.chapter.value),
+);
+const featuredModeType = computed(() => CHAPTER_MODE[story.chapter.value]);
 const bookPercent = computed(
   () => `${Math.round((story.matched.value / BOOK_SIZE) * 100)}%`,
 );
@@ -405,6 +419,24 @@ onBeforeUnmount(() => clearInterval(idleTimer));
         <div
           class="hidden rounded-[14px] border border-paper-edge bg-paper-warm px-3.5 py-3 lg:mt-auto lg:block"
         >
+          <RouterLink
+            v-if="chapterArt"
+            to="/sketchbook"
+            class="mb-2.5 hidden overflow-hidden rounded-[10px] border border-paper-edge bg-paper-hi lg:block short:hidden"
+            tabindex="-1"
+            aria-hidden="true"
+          >
+            <img
+              :src="chapterArt.src"
+              :srcset="chapterArt.srcset"
+              sizes="280px"
+              alt=""
+              width="640"
+              height="357"
+              decoding="async"
+              class="aspect-[16/7] w-full object-cover transition-transform duration-300 hover:scale-[1.03] dark:brightness-90"
+            />
+          </RouterLink>
           <div class="mb-2.5 flex flex-col gap-1.5" data-testid="story-card">
             <div class="flex items-baseline justify-between gap-2">
               <span class="text-[11px] font-bold text-ink-muted">{{
@@ -637,8 +669,16 @@ onBeforeUnmount(() => clearInterval(idleTimer));
                 v-html="currentGameMode.icon"
               />
               <div>
-                <h2 class="font-display text-[26px] font-bold">
+                <h2
+                  class="flex flex-wrap items-center gap-2 font-display text-[26px] font-bold"
+                >
                   {{ $t(currentGameMode.name) }}
+                  <span
+                    v-if="currentGameMode.type === featuredModeType"
+                    class="washi-tape -rotate-1 font-sans"
+                  >
+                    {{ $t("studio.chapterPick", { n: story.chapter.value }) }}
+                  </span>
                 </h2>
                 <p class="text-sm text-ink-soft">
                   {{ $t(modeDescKey(currentGameMode.type)) }}
@@ -739,6 +779,54 @@ onBeforeUnmount(() => clearInterval(idleTimer));
           <h2 class="font-display text-[15px] font-bold">
             {{ $t("studio.shelf") }}
           </h2>
+          <!-- Painter rank, daily practice & studio stamps summary -->
+          <RouterLink
+            to="/sketchbook?tab=stamps"
+            class="paper-well flex flex-col gap-1.5 px-3 py-2.5 text-xs transition-colors hover:bg-paper-hi"
+            data-testid="home-progression-card"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 font-bold text-ink">
+                <span
+                  class="inline-block size-2.5 rounded-full"
+                  :style="{ background: progression.rank.value.current.accent }"
+                  aria-hidden="true"
+                />
+                {{
+                  $t(
+                    `progression.ranks.${progression.rank.value.current.id}.name`,
+                  )
+                }}
+              </span>
+              <span class="font-mono text-[11px] font-semibold text-ink-muted"
+                >Lv.{{ progression.rank.value.level }}</span
+              >
+            </div>
+            <div
+              class="flex items-center justify-between gap-2 text-[11px] text-ink-soft"
+            >
+              <span class="inline-flex items-center gap-1">
+                <PhSun :size="13" class="text-ochre-gold" aria-hidden="true" />
+                {{ $t("progression.dailyShort") }}
+                <strong class="font-mono tabular-nums"
+                  >{{
+                    Math.min(
+                      progression.daily.value.todayMatched,
+                      progression.daily.value.goal,
+                    )
+                  }}/{{ progression.daily.value.goal }}</strong
+                >
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <PhMedal :size="13" class="text-sage-ink" aria-hidden="true" />
+                <strong class="font-mono tabular-nums"
+                  >{{ progression.unlockedCount.value }}/{{
+                    progression.totalAchievements.value
+                  }}</strong
+                >
+              </span>
+            </div>
+          </RouterLink>
           <BaseButton
             variant="paper"
             full-width

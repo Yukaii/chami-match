@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useChallengeApi } from "../composables/useChallengeApi"; // Import the composable
 import { useStudioAudio } from "../composables/useStudioAudio";
 import { useGameStore } from "../stores/game";
@@ -29,11 +29,41 @@ if (store.gameType !== "standard" || !store.currentGameMode) {
   store.startOver();
 }
 
+const hasModalOpen = computed(
+  () =>
+    store.settingsPopupOpen ||
+    store.recordPopupOpen ||
+    store.aboutPopupOpen ||
+    store.resetPopupOpen ||
+    store.createChallengePopupOpen ||
+    store.challengePopupOpen ||
+    store.leaderboardPopupOpen ||
+    Boolean(document.querySelector('[role="dialog"]')),
+);
+
+function onKeydown(event: KeyboardEvent) {
+  if (event.key !== "Enter" || event.repeat || hasModalOpen.value) return;
+  const target = event.target;
+  if (
+    target instanceof HTMLElement &&
+    target.closest("button, a, select, textarea, input:not([type='range'])")
+  ) {
+    return;
+  }
+  event.preventDefault();
+  submit();
+}
+
 onMounted(() => {
   // start a new round if current round is zero
   if (store.currentRound === 0) {
     store.startNewRound();
   }
+  window.addEventListener("keydown", onKeydown);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("keydown", onKeydown);
 });
 
 // Slider values. BaseSlider emits the input's string value, so these hold a
@@ -156,7 +186,22 @@ const tracks = computed((): Tracks => {
   };
 });
 
+// Track whether the player has submitted at least once this round, so in
+// non-realtime ("blind mix") mode the guess chip doesn't look like a stuck
+// black box before the first try.
+const hasSubmittedThisRound = ref(false);
+watch(
+  () => store.currentRound,
+  () => {
+    hasSubmittedThisRound.value = false;
+  },
+);
+const guessRevealed = computed(
+  () => realtimePreview.value || hasSubmittedThisRound.value,
+);
+
 const submit = () => {
+  hasSubmittedThisRound.value = true;
   store.updateUserColor(...colorValues.value);
   store.checkGuess();
 };
@@ -180,11 +225,29 @@ const startChallenge = () => {
     <NeutralViewingMat fill>
       <div class="swatch-pair">
         <figure class="swatch-fig">
-          <ColorBlock class="swatch" :color="store.randomColor!" />
+          <ColorBlock
+            :key="store.currentRound"
+            class="swatch swatch-enter"
+            :color="store.randomColor!"
+          />
           <figcaption class="mat-pill">{{ $t("actualColor") }}</figcaption>
         </figure>
         <figure class="swatch-fig">
-          <ColorBlock class="swatch" :color="store.userColor!" />
+          <ColorBlock
+            v-if="guessRevealed"
+            class="swatch"
+            :color="store.userColor!"
+          />
+          <div
+            v-else
+            class="swatch flex flex-col items-center justify-center gap-1 rounded-[10px] border border-dashed border-mat-ink/35 bg-mat-pill/65 px-2 text-center text-mat-ink-muted"
+            aria-hidden="true"
+          >
+            <span class="font-mono text-2xl font-bold leading-none">?</span>
+            <span class="text-[11px] font-semibold leading-tight">{{
+              $t("studio.blindMixHint")
+            }}</span>
+          </div>
           <figcaption class="mat-pill">{{ $t("guessedColor") }}</figcaption>
         </figure>
       </div>

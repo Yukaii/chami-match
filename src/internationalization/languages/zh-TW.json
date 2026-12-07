@@ -279,14 +279,35 @@
           "連中 {n} 次，畫室都在歡呼！"
         ],
         "chapterUnlocked": "新章節開啟：{title}！",
-        "bookComplete": "第 100 塊！色票本集滿了！"
+        "bookComplete": "第 100 塊！色票本集滿了！",
+        "bullseye": "Δ {d}！幾乎一模一樣！",
+        "clutch": "最後一次機會救回來了！好穩。",
+        "roundEnded": "這色好考眼力！換一塊新色票吧。"
+      },
+      "hints": {
+        "lighter": "稍微暗了一點，明度再調亮看看。",
+        "darker": "有點太亮囉，明度往下收一點。",
+        "moreVivid": "偏淡了一點，彩度可以再高些。",
+        "lessVivid": "太鮮豔囉，把彩度收柔一點。",
+        "hueShift": "明暗很近了！再微調一下色相。",
+        "widerGap": "兩塊的明度差距比這個再大一點喔。",
+        "narrowerGap": "沒差那麼多喔，把差距調小試試。"
       }
     },
     "sound": "音效",
     "goldStamp": "金箔章",
     "quickStartShort": "上次模式",
     "milestoneReached": "達成 {m} 連勝！朝下一個目標前進。",
-    "swatchBook": "色票本"
+    "swatchBook": "色票本",
+    "blindMixHint": "提交後顯示調色",
+    "readChapter": "閱讀第 {n} 章 →",
+    "readFinale": "閱讀終章 →",
+    "chapterPick": "第 {n} 章推薦",
+    "imageSource": {
+      "label": "畫布來源",
+      "studio": "畫室畫作",
+      "photos": "隨機照片"
+    }
   },
   "sketchbook": {
     "title": "色票本",
@@ -307,7 +328,10 @@
     "postcardWorking": "明信片繪製中…",
     "postcardSaved": "明信片已儲存！",
     "postcardFailed": "明信片製作失敗，請再試一次。",
-    "storyProgress": "故事進度"
+    "storyProgress": "故事進度",
+    "readNote": "展開筆記",
+    "tabBook": "色票本",
+    "tabStamps": "畫室徽章"
   },
   "scene": {
     "label": "故事場景",
@@ -316,7 +340,99 @@
     "continue": "繼續",
     "lessonLabel": "畫室筆記",
     "hint": "點一下、按 Enter 或空白鍵繼續",
-    "postcardPrompt": "彩芽送你的百色明信片"
+    "postcardPrompt": "彩芽送你的百色明信片",
+    "practiceMode": "練習「{mode}」"
+  },
+  "progression": {
+    "rankLabel": "畫室段位",
+    "rankUpLabel": "段位提升！",
+    "stampUnlockedLabel": "獲得畫室徽章！",
+    "dailyShort": "今日 5 色",
+    "dayStreak": "連續練習 {n} 天",
+    "bestStreak": "最高連勝：{n}",
+    "nextRank": "下一段位：{rank}",
+    "maxRank": "已達畫室最高段位！",
+    "rankNeedMatches": "再調對 {m} 塊色票即可晉升。",
+    "rankNeedBoth": "還需要 {m} 塊色票與 {g} 枚金箔章。",
+    "modeMastery": "各模式收錄數",
+    "stampsTitle": "畫室徽章",
+    "stampsSubtitle": "隨著色感成長自動蓋上的畫室印記。",
+    "ranks": {
+      "apprentice": {
+        "name": "畫室見習生",
+        "desc": "拿起畫筆，翻開第一頁色票本。"
+      },
+      "mixer": {
+        "name": "調色新手",
+        "desc": "開始摸索色相、彩度與明度的關係。"
+      },
+      "observer": {
+        "name": "光影觀察者",
+        "desc": "能看穿錯覺，捕捉細微的日常光線。"
+      },
+      "artisan": {
+        "name": "水粉匠人",
+        "desc": "手感沈穩，對色調平衡已有精準直覺。"
+      },
+      "exhibitor": {
+        "name": "個展畫家",
+        "desc": "完成百色收藏的畫室核心搭檔。"
+      },
+      "master": {
+        "name": "色彩大師",
+        "desc": "無論何種光影都能準確還原的雙眼。"
+      }
+    },
+    "stamps": {
+      "firstSwatch": {
+        "name": "第一塊色票",
+        "desc": "成功配對你的第一個顏色。"
+      },
+      "firstGold": {
+        "name": "點金之手",
+        "desc": "首次一次命中，獲得金箔章。"
+      },
+      "bullseye": {
+        "name": "精準雙眼",
+        "desc": "滑桿模式命中誤差在 Δ ≤ 2 以內。"
+      },
+      "exactZero": {
+        "name": "完美共鳴",
+        "desc": "調出完全一致的 Δ 0 滿分色票。"
+      },
+      "streak5": {
+        "name": "穩健手感",
+        "desc": "單次練習達成 5 連勝。"
+      },
+      "streak10": {
+        "name": "行雲流水",
+        "desc": "單次練習達成 10 連勝。"
+      },
+      "fiveModes": {
+        "name": "全科修習",
+        "desc": "在全部 5 種遊戲模式中各命中至少 1 次。"
+      },
+      "triSpace": {
+        "name": "三色空間",
+        "desc": "在 HSV、RGB 與 OKLAB 各命中至少 1 次。"
+      },
+      "illusionBreaker": {
+        "name": "看穿錯視",
+        "desc": "在情境模式累計命中 5 回合。"
+      },
+      "memoryKeeper": {
+        "name": "留住光色",
+        "desc": "在記憶模式累計命中 5 回合。"
+      },
+      "goldCollector": {
+        "name": "鎏金畫頁",
+        "desc": "累計獲得 25 枚一次命中金箔章。"
+      },
+      "exhibitionist": {
+        "name": "一百種光色",
+        "desc": "填滿色票本全部 100 格色票。"
+      }
+    }
   },
   "story": {
     "prologue": [

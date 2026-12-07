@@ -279,14 +279,35 @@
           "{n} straight! The studio is cheering."
         ],
         "chapterUnlocked": "New chapter: {title}!",
-        "bookComplete": "Square 100! Our book is full!"
+        "bookComplete": "Square 100! Our book is full!",
+        "bullseye": "Δ {d}! Practically identical!",
+        "clutch": "Last-heart save! Steady eye.",
+        "roundEnded": "Tricky shade! Fresh swatch coming up."
+      },
+      "hints": {
+        "lighter": "A touch too dark—lift the lightness.",
+        "darker": "A little bright—bring the value down.",
+        "moreVivid": "Too muted—add a bit more saturation.",
+        "lessVivid": "Too vivid—soften the saturation.",
+        "hueShift": "Lightness is close! Nudge the hue.",
+        "widerGap": "The brightness gap is a bit wider.",
+        "narrowerGap": "Not quite that far apart—smaller gap."
       }
     },
     "sound": "Sound effects",
     "goldStamp": "Gold stamp",
     "quickStartShort": "Last mode",
     "milestoneReached": "{m}-round streak reached! On to the next goal.",
-    "swatchBook": "Swatch book"
+    "swatchBook": "Swatch book",
+    "blindMixHint": "Hidden until submit",
+    "readChapter": "Read Ch. {n} →",
+    "readFinale": "Read Finale →",
+    "chapterPick": "Ch. {n} pick",
+    "imageSource": {
+      "label": "Canvas source",
+      "studio": "Studio",
+      "photos": "Photos"
+    }
   },
   "sketchbook": {
     "title": "Swatch Book",
@@ -307,7 +328,10 @@
     "postcardWorking": "Painting your postcard…",
     "postcardSaved": "Postcard saved!",
     "postcardFailed": "Couldn't make the postcard. Please try again.",
-    "storyProgress": "Story progress"
+    "storyProgress": "Story progress",
+    "readNote": "Read note",
+    "tabBook": "Swatch Book",
+    "tabStamps": "Studio Stamps"
   },
   "scene": {
     "label": "Story scene",
@@ -316,7 +340,99 @@
     "continue": "Continue",
     "lessonLabel": "Studio note",
     "hint": "Tap, Enter or Space to continue",
-    "postcardPrompt": "Aya's postcard of our 100 hues"
+    "postcardPrompt": "Aya's postcard of our 100 hues",
+    "practiceMode": "Practice {mode}"
+  },
+  "progression": {
+    "rankLabel": "Painter rank",
+    "rankUpLabel": "Rank up!",
+    "stampUnlockedLabel": "Studio stamp earned!",
+    "dailyShort": "Today's 5",
+    "dayStreak": "{n}-day ritual",
+    "bestStreak": "Best streak: {n}",
+    "nextRank": "Next: {rank}",
+    "maxRank": "Highest studio rank reached!",
+    "rankNeedMatches": "Match {m} more swatches to advance.",
+    "rankNeedBoth": "Match {m} more swatches and {g} more gold stamps.",
+    "modeMastery": "Swatches by mode",
+    "stampsTitle": "Studio Stamps",
+    "stampsSubtitle": "Collected automatically as your color eye grows.",
+    "ranks": {
+      "apprentice": {
+        "name": "Studio Apprentice",
+        "desc": "Fresh brush and an open swatch book."
+      },
+      "mixer": {
+        "name": "Color Mixer",
+        "desc": "Starting to feel hue, chroma, and value."
+      },
+      "observer": {
+        "name": "Light Observer",
+        "desc": "Reading subtle light beyond assumptions."
+      },
+      "artisan": {
+        "name": "Gouache Artisan",
+        "desc": "Steady hand and keen perceptual balance."
+      },
+      "exhibitor": {
+        "name": "Exhibition Painter",
+        "desc": "Curator of a hundred everyday hues."
+      },
+      "master": {
+        "name": "Master Colorist",
+        "desc": "Trusted studio eye across every light."
+      }
+    },
+    "stamps": {
+      "firstSwatch": {
+        "name": "First Swatch",
+        "desc": "Match your very first color."
+      },
+      "firstGold": {
+        "name": "Golden Touch",
+        "desc": "Earn your first gold-foil stamp on Try 1."
+      },
+      "bullseye": {
+        "name": "Pinpoint Eye",
+        "desc": "Land a slider match within Δ ≤ 2."
+      },
+      "exactZero": {
+        "name": "Pure Resonance",
+        "desc": "Hit a dead-on Δ 0 exact match."
+      },
+      "streak5": {
+        "name": "Steady Hand",
+        "desc": "Reach a 5-round winning streak."
+      },
+      "streak10": {
+        "name": "In the Flow",
+        "desc": "Reach a 10-round winning streak."
+      },
+      "fiveModes": {
+        "name": "Full Curriculum",
+        "desc": "Match at least once in all 5 studio modes."
+      },
+      "triSpace": {
+        "name": "Three Spaces",
+        "desc": "Match colors in HSV, RGB, and OKLAB."
+      },
+      "illusionBreaker": {
+        "name": "Unfooled",
+        "desc": "Match 5 rounds in Contextual Mode."
+      },
+      "memoryKeeper": {
+        "name": "True Recall",
+        "desc": "Match 5 rounds in Recall Mode."
+      },
+      "goldCollector": {
+        "name": "Gilded Page",
+        "desc": "Collect 25 first-try gold stamps."
+      },
+      "exhibitionist": {
+        "name": "100 Hues",
+        "desc": "Fill all 100 squares of the swatch book."
+      }
+    }
   },
   "story": {
     "prologue": [

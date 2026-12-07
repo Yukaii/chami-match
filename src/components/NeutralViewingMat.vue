@@ -6,6 +6,7 @@
 //
 // The padding is the "isolation buffer" between swatches and the warm
 // frame: >= 20px on mobile, 24-28px on desktop.
+import { onBeforeUnmount, ref, watch } from "vue";
 import { useStudioAudio } from "../composables/useStudioAudio";
 import { useGameStore } from "../stores/game";
 import type { MatTone } from "../types/game";
@@ -38,6 +39,39 @@ function setTone(tone: MatTone) {
   play("ceramic");
   store.updateMatTone(tone);
 }
+
+// Eye-safe achromatic Δ badge: briefly displays the last slider round's
+// channel error inside the mat header (strictly 0% chroma, zero red/green).
+interface DeltaBadge {
+  id: number;
+  delta: number;
+  matched: boolean;
+  firstTry: boolean;
+}
+const deltaBadge = ref<DeltaBadge | null>(null);
+let badgeTimer: ReturnType<typeof setTimeout> | undefined;
+
+watch(
+  () => store.lastRoundEvent,
+  (event) => {
+    clearTimeout(badgeTimer);
+    if (!event || event.delta === undefined) {
+      deltaBadge.value = null;
+      return;
+    }
+    deltaBadge.value = {
+      id: event.id,
+      delta: event.delta,
+      matched: event.kind !== "miss",
+      firstTry: event.kind === "firstTry",
+    };
+    badgeTimer = setTimeout(() => {
+      deltaBadge.value = null;
+    }, 2600);
+  },
+);
+
+onBeforeUnmount(() => clearTimeout(badgeTimer));
 </script>
 
 <template>
@@ -51,30 +85,51 @@ function setTone(tone: MatTone) {
       v-if="!bare"
       class="mb-3.5 flex flex-wrap items-center justify-between gap-2 short:mb-2.5"
     >
-      <span class="mat-pill" aria-hidden="true">
-        <span class="mat-dot" />
-        {{ label ?? $t("studio.mat.label") }}
-      </span>
-      <div
-        class="mat-toggle inline-flex gap-0.5 rounded-[9px] p-0.5"
-        role="group"
-        :aria-label="$t('studio.mat.toneGroup')"
-      >
-        <button
-          v-for="tone in tones"
-          :key="tone"
-          type="button"
-          class="mat-chip min-h-11 min-w-11 rounded-[7px] px-2.5 font-mono text-[11px] font-semibold max-lg:short:min-h-9 lg:min-h-8"
-          :class="{ 'is-active': store.matTone === tone }"
-          :aria-pressed="store.matTone === tone"
-          @click="setTone(tone)"
+      <div class="flex min-w-0 items-center gap-1.5">
+        <span
+          class="mat-pill"
+          :class="{ 'hidden sm:inline-flex': deltaBadge }"
+          aria-hidden="true"
         >
-          <template v-if="tone === 'n8'">
-            <span class="dark:hidden">{{ $t("studio.mat.n8") }}</span>
-            <span class="hidden dark:inline">{{ $t("studio.mat.n3") }}</span>
-          </template>
-          <template v-else>{{ $t("studio.mat.n5") }}</template>
-        </button>
+          <span class="mat-dot" />
+          {{ label ?? $t("studio.mat.label") }}
+        </span>
+        <span
+          v-if="deltaBadge"
+          :key="deltaBadge.id"
+          class="mat-pill mat-delta font-mono tabular-nums"
+          role="status"
+          aria-live="polite"
+          data-testid="mat-delta"
+        >
+          Δ {{ deltaBadge.delta }}
+          <template v-if="deltaBadge.firstTry"> · ★</template>
+          <template v-else-if="deltaBadge.matched"> · ✓</template>
+        </span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <slot name="header-extra" />
+        <div
+          class="mat-toggle inline-flex gap-0.5 rounded-[9px] p-0.5"
+          role="group"
+          :aria-label="$t('studio.mat.toneGroup')"
+        >
+          <button
+            v-for="tone in tones"
+            :key="tone"
+            type="button"
+            class="mat-chip min-h-11 min-w-11 rounded-[7px] px-2.5 font-mono text-[11px] font-semibold max-lg:short:min-h-9 lg:min-h-8"
+            :class="{ 'is-active': store.matTone === tone }"
+            :aria-pressed="store.matTone === tone"
+            @click="setTone(tone)"
+          >
+            <template v-if="tone === 'n8'">
+              <span class="dark:hidden">{{ $t("studio.mat.n8") }}</span>
+              <span class="hidden dark:inline">{{ $t("studio.mat.n3") }}</span>
+            </template>
+            <template v-else>{{ $t("studio.mat.n5") }}</template>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -142,5 +197,20 @@ function setTone(tone: MatTone) {
 .mat-chip.is-active {
   background: var(--color-mat-active);
   color: var(--color-mat-active-ink);
+}
+
+.mat-delta {
+  animation: delta-pop 220ms var(--ease-spring) both;
+}
+
+@keyframes delta-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 </style>

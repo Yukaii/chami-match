@@ -1,7 +1,7 @@
 // The exhibition story (design/story/README.md). Progress is derived only
 // from history: every successful record is one matched swatch, and the
 // first 100 fill the swatch book.
-import type { HistoryRecord } from "../types/game";
+import type { GameType, HistoryRecord } from "../types/game";
 
 /** Squares in the swatch book. */
 export const BOOK_SIZE = 100;
@@ -16,6 +16,18 @@ export const CHAPTER_THRESHOLDS: Record<ChapterNumber, number> = {
   3: 25,
   4: 50,
   5: 80,
+};
+
+/**
+ * Curriculum tie-in from the story bible (design/story/README.md §3):
+ * each chapter pairs its color-perception lesson with one practice mode.
+ */
+export const CHAPTER_MODE: Record<ChapterNumber, GameType> = {
+  1: "relative", // Value Before Hue
+  2: "contextual", // Simultaneous Contrast
+  3: "image", // Color Constancy
+  4: "standard", // Chromatic Adaptation / Visual White Balance
+  5: "recall", // Memory Color Drift
 };
 
 /** A story scene: the prologue, a chapter's unlock scene, or the finale. */

@@ -5,13 +5,21 @@ import { v4 as uuidv4 } from "uuid"; // Import uuid
 import { watch } from "vue";
 import { useChallengeApi } from "../composables/useChallengeApi"; // Import challenge API
 import {
+  computeStudioStats,
+  diffStudioProgression,
+} from "../utils/progression";
+import {
   countSwatches,
   defaultStorySeen,
   storyUnlockFor,
   type SceneId,
   type StorySeen,
 } from "../utils/story";
-import { isStreakMilestone } from "../utils/studio";
+import {
+  computeMissHint,
+  computeRoundDelta,
+  isStreakMilestone,
+} from "../utils/studio";
 import type {
   AnyColor,
   ColorMode,
@@ -487,8 +495,11 @@ export const useGameStore = defineStore("game", {
           this.currentSession!.id,
         );
 
-        // Matched swatches before this result, for story unlocks.
+        // Matched swatches & progression snapshot before this result.
         const swatchesBefore = wasSuccess ? countSwatches(this.history) : 0;
+        const statsBefore = wasSuccess
+          ? computeStudioStats(this.history)
+          : null;
 
         // Add common fields to ensure consistency
         const completeRecord: HistoryRecord = {
@@ -505,13 +516,30 @@ export const useGameStore = defineStore("game", {
         // Add to history
         this.history.push(completeRecord);
 
+        const progressionDiff =
+          wasSuccess && statsBefore
+            ? diffStudioProgression(
+                statsBefore,
+                computeStudioStats(this.history),
+              )
+            : null;
+
         // Update score and lives
         const firstTry = wasSuccess && this.attemptCount === 1;
+        const clutch = wasSuccess && this.lives === 1 && this.maxLife > 1;
+        const delta = computeRoundDelta(completeRecord);
+        const bullseye = wasSuccess && delta !== undefined && delta <= 2;
         if (wasSuccess) {
           this.score++;
         } else {
           this.lives--;
         }
+
+        const roundEnded = !wasSuccess && this.lives === 0;
+        const hint =
+          !wasSuccess && !roundEnded
+            ? computeMissHint(completeRecord, this.precision)
+            : undefined;
 
         // Check if we need a new round
         if (wasSuccess || this.lives === 0) {
@@ -526,10 +554,22 @@ export const useGameStore = defineStore("game", {
         this.lastRoundEvent = {
           id: (this.lastRoundEvent?.id ?? 0) + 1,
           kind: firstTry ? "firstTry" : wasSuccess ? "match" : "miss",
+          streak,
+          ...(delta !== undefined ? { delta } : {}),
+          ...(hint ? { hint } : {}),
+          ...(roundEnded ? { roundEnded: true } : {}),
+          ...(clutch ? { clutch: true } : {}),
+          ...(bullseye ? { bullseye: true } : {}),
           ...(wasSuccess && isStreakMilestone(streak)
             ? { milestone: streak }
             : {}),
           ...(storyUnlock ? { storyUnlock } : {}),
+          ...(progressionDiff?.unlockedAchievements.length
+            ? { unlockedAchievements: progressionDiff.unlockedAchievements }
+            : {}),
+          ...(progressionDiff?.rankUp
+            ? { rankUp: progressionDiff.rankUp }
+            : {}),
         };
 
         // If in a challenge, submit the attempt to the server

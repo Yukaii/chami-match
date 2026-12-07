@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from "vue";
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref,
+  watch,
+} from "vue";
 import { useGameStore } from "../stores/game";
 import type { AnyColor, HSVColor } from "../types/game";
 import { asHSV } from "../utils/colorTypes";
@@ -8,8 +15,9 @@ const store = useGameStore();
 // Use computed for proper reactivity with the store
 const currentRound = computed(() => store.currentRound);
 
-// Track selected color index
+// Track selected color index and tried wrong options in the current round
 const selectedColorIndex = ref(-1);
+const wrongIndices = ref<number[]>([]);
 
 // Create a reactive local surroundingColor object
 const surroundingColor = reactive<HSVColor>({
@@ -17,6 +25,23 @@ const surroundingColor = reactive<HSVColor>({
   s: 0,
   v: 0,
 });
+
+function onKeydown(event: KeyboardEvent) {
+  if (
+    event.repeat ||
+    document.querySelector('[role="dialog"]') ||
+    (event.target instanceof HTMLElement &&
+      event.target.closest("input, textarea, select"))
+  ) {
+    return;
+  }
+  const idx = Number.parseInt(event.key, 10) - 1;
+  const options = store.colorOptions || [];
+  if (idx >= 0 && idx < options.length && !wrongIndices.value.includes(idx)) {
+    const color = options[idx];
+    if (color) selectColor(color, idx);
+  }
+}
 
 // Add initialization logic when component mounts
 onMounted(() => {
@@ -28,6 +53,11 @@ onMounted(() => {
   else if (!store.colorOptions || store.colorOptions.length === 0) {
     store.startNewRound();
   }
+  window.addEventListener("keydown", onKeydown);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("keydown", onKeydown);
 });
 
 // Generate surrounding color with controlled contrast
@@ -68,19 +98,30 @@ watch(
   () => {
     // Reset selection when random color changes (new round starts)
     selectedColorIndex.value = -1;
+    wrongIndices.value = [];
   },
   { deep: true },
 );
 
 function selectColor(color: AnyColor, index: number) {
+  if (wrongIndices.value.includes(index)) return;
+  const roundBefore = store.currentRound;
   selectedColorIndex.value = index;
   const { h, s, v } = asHSV(color);
   store.updateUserColor(h, s, v);
   store.checkGuess();
+  // Still on the same round means it was a miss with a life left: mark it tried.
+  if (
+    store.currentRound === roundBefore &&
+    !wrongIndices.value.includes(index)
+  ) {
+    wrongIndices.value = [...wrongIndices.value, index];
+  }
 }
 
 function resetSelection() {
   selectedColorIndex.value = -1; // Reset selected index
+  wrongIndices.value = [];
 }
 
 // Define a layout for the grid - now just surrounding color with target in center
@@ -108,7 +149,8 @@ const hasColorOptions = computed(() => {
       <div class="context-stage">
         <div class="flex justify-center">
           <div
-            class="grid grid-cols-3 gap-1 overflow-hidden rounded-[10px]"
+            :key="currentRound"
+            class="swatch-enter grid grid-cols-3 gap-1 overflow-hidden rounded-[10px]"
             role="img"
             :aria-label="$t('gameModes.contextual.instructions')"
           >
@@ -150,7 +192,11 @@ const hasColorOptions = computed(() => {
               :key="index"
               type="button"
               class="mat-option context-option w-full rounded-[10px] border border-black/12"
-              :class="{ 'is-selected': selectedColorIndex === index }"
+              :class="{
+                'is-selected': selectedColorIndex === index,
+                'is-wrong': wrongIndices.includes(index),
+              }"
+              :disabled="wrongIndices.includes(index)"
               :style="`background-color: hsl(${color?.h || 0}, ${color?.s || 0}%, ${color?.v || 0}%)`"
               :aria-label="$t('colorOption', { n: index + 1 })"
               :aria-pressed="selectedColorIndex === index"
