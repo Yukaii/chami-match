@@ -134,7 +134,16 @@
     "confirmReset": "Reset will remove all your game data and settings. You can't undo this action.",
     "resetGameData": "Reset Game Data",
     "resetConfirmation": "Reset Game Data",
-    "resetWarning": "Are you sure you want to reset the game data? All your current progress will be lost."
+    "resetWarning": "Are you sure you want to reset the game data? All your current progress will be lost.",
+    "visionLens": {
+      "label": "Vision simulation",
+      "options": {
+        "none": "Off",
+        "protan": "Protanopia",
+        "deutan": "Deuteranopia"
+      },
+      "hint": "See the whole studio as someone with red–green color blindness does. Turn it off to play normally."
+    }
   },
   "about": {
     "title": "About",

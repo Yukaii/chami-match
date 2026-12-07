@@ -80,5 +80,6 @@ useSeoMeta({
     </ErrorBoundary>
 
     <PwaUpdateToast />
+    <VisionLensFilter />
   </div>
 </template>

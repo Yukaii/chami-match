@@ -163,6 +163,28 @@
         </div>
       </div>
 
+      <!-- Vision simulation lens (applies immediately, like the mat tone) -->
+      <div class="mb-4">
+        <label class="mb-2 block font-bold text-ink">{{
+          $t("settings.visionLens.label")
+        }}</label>
+        <div class="flex flex-wrap gap-2">
+          <BaseButton
+            v-for="lens in visionLenses"
+            :key="lens"
+            :variant="store.visionLens === lens ? 'primary' : 'paper'"
+            size="sm"
+            :aria-pressed="store.visionLens === lens"
+            @click="store.updateVisionLens(lens)"
+          >
+            {{ $t(`settings.visionLens.options.${lens}`) }}
+          </BaseButton>
+        </div>
+        <p class="mt-2 text-sm text-ink-muted">
+          {{ $t("settings.visionLens.hint") }}
+        </p>
+      </div>
+
       <!-- Display Name -->
       <div class="mb-4">
         <BaseInput
@@ -344,7 +366,7 @@ import {
 import { computed, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useGameStore } from "../stores/game";
-import type { ColorMode, ColorSpace, MatTone } from "../types/game";
+import type { ColorMode, ColorSpace, MatTone, VisionLens } from "../types/game";
 import {
   getThemeChoice,
   setThemeChoice,
@@ -416,6 +438,7 @@ const resetServerUrl = () => {
 // user picks one.
 const themeChoices: ThemeChoice[] = ["system", "dark", "light"];
 const matTones: MatTone[] = ["n8", "n5"];
+const visionLenses: VisionLens[] = ["none", "protan", "deutan"];
 const currentTheme = ref<ThemeChoice>(getThemeChoice());
 
 function setTheme(theme: ThemeChoice) {

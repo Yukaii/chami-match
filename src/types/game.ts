@@ -62,8 +62,17 @@ export interface Preferences {
    * false).
    */
   soundMuted?: boolean;
+  /**
+   * Preview the whole app as a protan/deutan viewer sees it. Optional for
+   * the same reason as `matTone`; read it through the store's `visionLens`
+   * getter (default "none").
+   */
+  visionLens?: VisionLens;
 }
 
+export type VisionLens = "none" | Dichromacy;
+
+import type { Dichromacy } from "../utils/colorVision";
 import type { AchievementId, RankId } from "../utils/progression";
 
 export type MatTone = "n8" | "n5";
