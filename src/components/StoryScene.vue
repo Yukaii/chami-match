@@ -18,9 +18,13 @@ import {
 import { useI18n } from "vue-i18n";
 import { usePostcard } from "../composables/usePostcard";
 import type { SceneId } from "../utils/story";
+import {
+  sceneArt,
+  yanagiExpressionFor,
+  type PortraitExpression,
+} from "../utils/storyArt";
 import type { AyaExpression } from "./AyaMascot.vue";
-import AyaMascot from "./AyaMascot.vue";
-import YanagiBust from "./YanagiBust.vue";
+import CharacterPortrait from "./CharacterPortrait.vue";
 import BaseButton from "./base/BaseButton.vue";
 
 const props = defineProps<{
@@ -93,6 +97,14 @@ function ayaExpressionFor(text: string): AyaExpression {
   if (/[…]/.test(text)) return "thinking";
   return "neutral";
 }
+
+function expressionFor(line: Line, index: number): PortraitExpression {
+  return line.speaker === "yanagi"
+    ? yanagiExpressionFor(scene.value, index)
+    : ayaExpressionFor(line.text);
+}
+
+const banner = computed(() => sceneArt(scene.value));
 
 // ---- Advancing ----
 function finishScene() {
@@ -236,6 +248,23 @@ function onLineClick(event: MouseEvent) {
           </div>
         </div>
 
+        <!-- Scene banner: the chapter's place, painted. Keyed by scene so a
+             queue of scenes fades each one in. -->
+        <img
+          v-if="banner"
+          :key="String(scene)"
+          :src="banner.src"
+          :srcset="banner.srcset"
+          sizes="(min-width: 640px) 512px, 100vw"
+          alt=""
+          width="1280"
+          height="714"
+          decoding="async"
+          class="scene-line aspect-[21/9] w-full rounded-xl border border-paper-edge bg-paper-hi object-cover short:aspect-[3/1] dark:brightness-90"
+          data-testid="scene-banner"
+          :data-scene="scene"
+        />
+
         <!-- Dialogue line -->
         <div
           v-if="step?.kind === 'line'"
@@ -244,26 +273,13 @@ function onLineClick(event: MouseEvent) {
           :data-speaker="step.line.speaker"
           @click="onLineClick"
         >
-          <div
-            class="portrait flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-paper-edge sm:size-28"
-            :class="
-              step.line.speaker === 'yanagi'
-                ? 'bg-[radial-gradient(circle_at_50%_35%,#fbf7ef,#e6dccb)] dark:bg-[radial-gradient(circle_at_50%_35%,#3a3530,#2a2522)]'
-                : 'bg-[radial-gradient(circle_at_50%_35%,#fffef9,#f1e7d7)] dark:bg-[radial-gradient(circle_at_50%_35%,#3a332e,#2a2421)]'
-            "
-          >
-            <YanagiBust
-              v-if="step.line.speaker === 'yanagi'"
-              size="100%"
-              data-testid="portrait-yanagi"
-            />
-            <AyaMascot
-              v-else
-              size="100%"
-              :expression="ayaExpressionFor(step.line.text)"
-              data-testid="portrait-aya"
-            />
-          </div>
+          <CharacterPortrait
+            class="portrait size-24 shrink-0 rounded-2xl border border-paper-edge sm:size-28"
+            :speaker="step.line.speaker"
+            :expression="expressionFor(step.line, step.index)"
+            :zoom="1.3"
+            :data-testid="`portrait-${step.line.speaker}`"
+          />
           <div class="min-w-0 flex-1">
             <span
               class="name-plate mb-1.5 inline-block rounded-md px-2.5 py-0.5 text-xs font-bold"
@@ -309,7 +325,11 @@ function onLineClick(event: MouseEvent) {
           class="scene-line flex items-center gap-3"
           data-testid="scene-postcard"
         >
-          <AyaMascot :size="88" expression="happy" class="shrink-0" />
+          <CharacterPortrait
+            speaker="aya"
+            expression="happy"
+            class="size-22 shrink-0 rounded-2xl border border-paper-edge"
+          />
           <div class="flex min-w-0 flex-1 flex-col gap-2">
             <p class="font-display text-base font-bold">
               {{ $t("scene.postcardPrompt") }}

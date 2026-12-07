@@ -73,6 +73,12 @@ typecheck, server tests. The frontend has no unit tests; verify UI changes by ru
 - Analytics: `createGtag` from vue-gtag 3, configured in `src/main.ts`.
 - Production builds strip `console.*` and `debugger` via
   `build.rolldownOptions.output.minify.compress` in `vite.config.ts`.
+- Story art: `src/assets/story/` holds the WebP portraits and scene banners
+  that `src/utils/storyArt.ts` resolves (globbed as `?url&no-inline`, so
+  they load on demand and stay out of JS chunks and the PWA precache).
+  They are built from the masters in `design/art/` by
+  `scripts/art/build-story-assets.sh`; edit the masters, not the outputs.
+  `CharacterPortrait` falls back to the SVG busts if an image fails.
 - Server storage: `server/store/` picks `KvStore` when the `CHALLENGE_KV`
   binding exists, otherwise `MemoryStore` (used by tests and local dev).
   With Zod 4, use `error.issues` and `z.flattenError(error)`; `.errors`
