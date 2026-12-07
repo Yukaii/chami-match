@@ -13,8 +13,10 @@ import {
 import i18n from "./internationalization/index";
 import router from "./router";
 import { lockZoom } from "./utils/appFeel";
+import { installIosPwaBlurWorkaround } from "./utils/iosPwa";
 
 installPreloadErrorRecovery();
+installIosPwaBlurWorkaround();
 
 const head = createHead();
 

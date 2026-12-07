@@ -8,6 +8,8 @@ export type ThemeChoice = "system" | "dark" | "light";
 
 const STORAGE_KEY = "theme";
 export const DEFAULT_THEME: ThemeChoice = "light";
+const LIGHT_DESK = "#f2ebe0";
+const DARK_DESK = "#231f1d";
 
 function isThemeChoice(value: unknown): value is ThemeChoice {
   return value === "system" || value === "dark" || value === "light";
@@ -29,6 +31,10 @@ export function applyTheme(choice: ThemeChoice): void {
   const dark = choice === "dark" || (choice === "system" && prefersDark());
   root.classList.toggle("dark", dark);
   root.classList.toggle("light", choice === "light");
+  // Status bar / browser chrome follow the desk color (--color-desk).
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", dark ? DARK_DESK : LIGHT_DESK);
 }
 
 /** Apply and persist an explicit user choice. */

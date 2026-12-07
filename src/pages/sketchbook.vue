@@ -190,7 +190,9 @@ function lockedText(chapter: ChapterNumber) {
     >
       <!-- Header -->
       <header class="flex flex-col gap-3">
-        <div class="flex items-center justify-between gap-2">
+        <div
+          class="sticky-bar -mx-4 -my-2 flex items-center justify-between gap-2 px-4 py-2 lg:-mx-6 lg:px-6"
+        >
           <RouterLink
             to="/"
             class="studio-link inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border border-paper-edge bg-paper px-3 text-sm font-bold"
