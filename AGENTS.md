@@ -78,6 +78,9 @@ typecheck, server tests. The frontend has no unit tests; verify UI changes by ru
   they load on demand and stay out of JS chunks and the PWA precache).
   They are built from the masters in `design/art/` by
   `scripts/art/build-story-assets.sh`; edit the masters, not the outputs.
+  Masters are generated with `scripts/art/gemini-image.ts` (Gemini image API;
+  key via `GEMINI_API_KEY_FILE`). The prompts and the order the set was made in
+  are in `design/art/prompts-api/anime/README.md`.
   `CharacterPortrait` falls back to the SVG busts if an image fails.
 - Server storage: `server/store/` picks `KvStore` when the `CHALLENGE_KV`
   binding exists, otherwise `MemoryStore` (used by tests and local dev).

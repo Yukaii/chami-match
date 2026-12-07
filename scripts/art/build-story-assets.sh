@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Builds the web story art in src/assets/story/ from the master PNGs in
-# design/art/ (WebP q92 masters, generated with Gemini; prompts in design/art/prompts-api/).
+# Builds the web story art in src/assets/story/ from the WebP masters in
+# design/art/ (q92, generated with Gemini via scripts/art/gemini-image.ts;
+# prompts in design/art/prompts-api/anime/).
 # Needs ImageMagick 7 (`magick`) with WebP support. Re-run after replacing
 # any master image; the outputs are committed.
 set -euo pipefail
@@ -18,7 +19,7 @@ face() { magick "$1" -crop "$3" +repage -resize 128x128 -quality 82 "$2"; }
 
 for e in neutral happy thinking surprised; do
   bust "$src/aya/aya-$e.webp" "$out/portraits/aya-$e.webp"
-  face "$src/aya/aya-$e.webp" "$out/portraits/aya-$e-face.webp" 540x540+242+70
+  face "$src/aya/aya-$e.webp" "$out/portraits/aya-$e-face.webp" 700x700+162+12
 done
 for e in neutral warm wistful; do
   bust "$src/yanagi/yanagi-$e.webp" "$out/portraits/yanagi-$e.webp"

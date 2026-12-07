@@ -1,0 +1,5 @@
+Image 1 is the COMPOSITION reference: redraw exactly this place, with the same layout, camera angle, objects and their positions, and the same time of day and light direction.
+Image 2 is the ART STYLE reference ONLY: render the scene in the same bold 2D pop anime look as image 2 — crisp clean deep plum-brown outlines, flat saturated cel colors with hard-edged shadow shapes, glossy highlights, high contrast, vivid but harmonious palette, like a bright modern anime background in a key visual. Do NOT draw the girl from image 2 or any person.
+Do NOT reproduce image 1's soft watercolor look, paper texture or muted colors; push the colors brighter and more saturated while keeping the mood of the light.
+Wide 16:9 banner; keep the key subject inside the middle horizontal band.
+Strictly zero people, zero characters, zero faces, zero hands. Strictly zero text, letters, numbers, labels, signage, book titles, signatures, watermarks or borders.

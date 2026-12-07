@@ -1,0 +1,3 @@
+Image 1 is the CONTENT reference: keep its subject, design, pose or layout, framing, objects and lighting exactly.
+Image 2 is the RENDERING reference ONLY: redraw image 1 in exactly image 2's Japanese TV anime style — thin fine soft-brown lineart, light airy slightly desaturated pastel cel colors with one crisp shadow tone and soft highlights, clean delicate finish. Make lines thinner and colors lighter and softer than image 1. Do not copy any person, pose or object from image 2.
+Strictly no text, letters, numbers, labels, signage, signatures or watermarks.

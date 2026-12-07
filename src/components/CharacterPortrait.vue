@@ -84,7 +84,7 @@ const ayaFallback = computed(() => props.expression as AyaExpression);
         alt=""
         decoding="async"
         draggable="false"
-        class="size-full object-cover object-[50%_15%] select-none"
+        class="size-full object-cover object-top select-none"
         :style="
           zoom !== 1
             ? { transform: `scale(${zoom})`, transformOrigin: '50% 28%' }
