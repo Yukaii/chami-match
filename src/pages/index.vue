@@ -614,7 +614,10 @@ onBeforeUnmount(() => clearInterval(idleTimer));
         :aria-label="$t('studio.modes')"
       >
         <div
-          class="grid grid-cols-5 gap-2.5"
+          class="grid gap-2.5"
+          :style="{
+            gridTemplateColumns: `repeat(${modeCount}, minmax(0, 1fr))`,
+          }"
           role="tablist"
           :aria-label="$t('studio.modes')"
         >

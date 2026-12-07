@@ -90,6 +90,9 @@ export interface StudioStats {
   unlockedCount: number;
 }
 
+// The modes the "fiveModes" stamp asks for. Stamps are recomputed from
+// history on every load, so later modes (Paint Mixing) stay out of this
+// list: adding one would take the stamp away from players who earned it.
 const ALL_MODES: readonly GameType[] = [
   "standard",
   "contextual",
@@ -215,6 +218,7 @@ export function computeStudioStats(
     relative: 0,
     image: 0,
     recall: 0,
+    mixing: 0,
   };
   const spaceSet = new Set<ColorSpace>();
   const activeDays = new Set<string>();

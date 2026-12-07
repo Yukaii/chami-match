@@ -50,8 +50,15 @@ typecheck, server tests. The frontend has no unit tests; verify UI changes by ru
   class, so narrow with `instanceof RecallMode` etc. before calling
   mode-specific methods. Base hook methods intentionally ignore their
   parameters (lint is configured with `args: "none"` for that reason).
-  Adding a mode = mode class + factory case + page in `src/pages/` + entry in
-  the store's `gameModes` (its `route` is a typed path) + i18n keys.
+  Adding a mode needs: a mode class, a factory case, a page in
+  `src/pages/`, an entry in the store's `gameModes` (and its path in the
+  `GameModeInfo.route` union), `MODE_PIGMENT` and `MODE_I18N` in
+  `utils/studio.ts`, and i18n keys (`gameModes.<key>`, `start…Game`,
+  `studio.aya.tips.<type>`). vue-tsc flags the `Record<GameType, …>` maps.
+  Leave `ALL_MODES` in `utils/progression.ts` alone: stamps are recomputed
+  from history, so a new entry would revoke the "fiveModes" stamp. Slider
+  modes share `MixingTray.vue` and extend `StandardMode` via
+  `generateTargetHsv()`.
 - Routing is file-based: each `src/pages/*.vue` is a route (`index.vue` = `/`,
   `game.vue` = `/game`). There is no route table to edit. `src/router.ts` only
   creates the router. `src/pages/test-error.vue` is excluded from production

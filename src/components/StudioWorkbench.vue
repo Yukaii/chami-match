@@ -430,10 +430,12 @@ function openSettings() {
                 {{ store.maxLife }}
               </div>
             </div>
-            <!-- Only Standard mode has a color space to pick; the other
-                 modes show the swatch book's progress instead. -->
+            <!-- Only the slider modes have a color space to pick; the
+                 other modes show the swatch book's progress instead. -->
             <div
-              v-if="store.gameType === 'standard'"
+              v-if="
+                store.gameType === 'standard' || store.gameType === 'mixing'
+              "
               class="paper-well px-2.5 py-2"
             >
               <div class="text-xs text-ink-muted">

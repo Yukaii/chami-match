@@ -204,6 +204,11 @@
       "selectPrompt": "選擇相符的顏色：",
       "lastSelection": "上次的選擇：",
       "memorizePrompt": "記住這個顏色！"
+    },
+    "mixing": {
+      "name": "調色模式",
+      "description": "在腦中混合兩種真實顏料，再調出混合後的顏色",
+      "instructions": "顏料的混色和光不同：藍加黃會變綠，互補色混合會趨向灰色。"
     }
   },
   "colorDifferences": "顏色差異",
@@ -274,7 +279,8 @@
         "contextual": "周圍的顏色會騙人，專心看中間那一塊。",
         "relative": "瞇起眼睛，比較兩塊色票的明暗，而不是色相。",
         "image": "仔細看圈起來的位置，再挑出相同的色票。",
-        "recall": "好好記住它：先記色相，再記明暗。"
+        "recall": "好好記住它：先記色相，再記明暗。",
+        "mixing": "顏料不是光喔：藍加黃會變綠，互補色混在一起會變得灰灰濁濁的。"
       },
       "reactions": {
         "firstTry": [
@@ -718,5 +724,22 @@
     "updateAvailable": "已有新版本可以更新。",
     "updateAction": "立即更新",
     "dismiss": "關閉更新通知"
+  },
+  "startMixingGame": "調色模式",
+  "mixing": {
+    "recipe": "配方",
+    "yourMix": "你的調色",
+    "loading": "準備顏料中…",
+    "parts": "{n} 份",
+    "pigments": {
+      "titaniumWhite": "鈦白",
+      "hansaYellow": "漢莎黃",
+      "yellowOchre": "黃赭",
+      "cadmiumRed": "鎘紅",
+      "quinacridoneRose": "喹吖啶酮玫瑰紅",
+      "ultramarine": "群青",
+      "phthaloGreen": "酞菁綠",
+      "burntSienna": "焦赭"
+    }
   }
 }

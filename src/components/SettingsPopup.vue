@@ -223,8 +223,8 @@
         </div>
       </div>
 
-      <!-- Color Mode - Not shown in image mode -->
-      <div v-if="isNotImageMode" class="mb-4">
+      <!-- Color Mode - not for image mode or paint mixing (real paints) -->
+      <div v-if="hasColorMode" class="mb-4">
         <label class="mb-2 block font-bold text-ink">{{
           $t("settings.colorMode.label")
         }}</label>
@@ -248,8 +248,11 @@
         </p>
       </div>
 
-      <!-- Color Space - Only shown in standard mode -->
-      <div v-if="store.gameType === 'standard'" class="mb-4">
+      <!-- Color Space - only the slider modes have one -->
+      <div
+        v-if="store.gameType === 'standard' || store.gameType === 'mixing'"
+        class="mb-4"
+      >
         <label class="mb-2 block font-bold text-ink">{{
           $t("settings.colorSpace.label") || "Color Space"
         }}</label>
@@ -393,7 +396,9 @@ const isBasicGameType = computed(
     store.gameType !== "recall",
 );
 
-const isNotImageMode = computed(() => store.gameType !== "image");
+const hasColorMode = computed(
+  () => store.gameType !== "image" && store.gameType !== "mixing",
+);
 
 // Stored values stay as-is ("B/W" was persisted long before i18n labels).
 const colorModeOptions: { value: ColorMode; key: string }[] = [

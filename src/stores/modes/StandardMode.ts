@@ -50,30 +50,24 @@ export class StandardMode extends BaseMode<ColorModeState> {
     return { h: 0, s: 0, v: 0 }; // Default to HSV
   }
 
-  generateRandomColor(): AnyColor {
-    const mode = this.options.colorMode || "Color";
-    let hsvColor: HSVColor;
-
-    // Generate a random HSV color first
-    switch (mode) {
-      case "B/W": {
-        hsvColor = {
-          h: 0,
-          s: 0,
-          v: Math.floor(Math.random() * 95) + 5,
-        };
-        break;
-      }
+  /** The next round's target, in HSV. Subclasses override this. */
+  generateTargetHsv(): HSVColor {
+    switch (this.options.colorMode || "Color") {
+      case "B/W":
+        return { h: 0, s: 0, v: Math.floor(Math.random() * 95) + 5 };
       // "Color", plus the red–green-safe "Protan" / "Deutan"
-      default: {
-        hsvColor = this.fitToColorVision({
+      default:
+        return this.fitToColorVision({
           h: Math.floor(Math.random() * 360),
           s: Math.floor(Math.random() * 100),
           v: Math.floor(Math.random() * 95) + 5,
         });
-        break;
-      }
     }
+  }
+
+  /** A new target, in the active color space. */
+  generateRandomColor(): AnyColor {
+    const hsvColor = this.generateTargetHsv();
 
     // Convert to the appropriate color space if needed
     if (this.colorSpace === "rgb") {
@@ -108,9 +102,9 @@ export class StandardMode extends BaseMode<ColorModeState> {
     };
 
     let candidate = nudge();
+    if (!type) return candidate;
     for (
       let attempt = 0;
-      type &&
       attempt < MAX_DISTRACTOR_ATTEMPTS &&
       perceivedDistance(candidate, target, type) < MIN_DISTRACTOR_DISTANCE;
       attempt++

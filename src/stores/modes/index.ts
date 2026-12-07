@@ -1,5 +1,6 @@
 import { ContextualMode } from "./ContextualMode";
 import { ImageMode } from "./ImageMode";
+import { PaintMixingMode } from "./PaintMixingMode";
 import { RecallMode } from "./RecallMode";
 import { RelativeMode } from "./RelativeMode";
 import type { GameModeOptions, GameType } from "../../types/game";
@@ -14,7 +15,8 @@ export type AnyGameMode =
   | ContextualMode
   | RelativeMode
   | RecallMode
-  | ImageMode;
+  | ImageMode
+  | PaintMixingMode;
 
 export function createGameMode(
   type: GameType,
@@ -27,6 +29,8 @@ export function createGameMode(
       return new RelativeMode(options);
     case "image":
       return new ImageMode(options);
+    case "mixing":
+      return new PaintMixingMode(options);
     case "recall":
       return new RecallMode({
         ...options,
@@ -42,6 +46,7 @@ export {
   BaseMode,
   ContextualMode,
   ImageMode,
+  PaintMixingMode,
   RecallMode,
   RelativeMode,
   StandardMode,

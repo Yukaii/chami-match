@@ -204,6 +204,11 @@
       "selectPrompt": "Select the matching color:",
       "lastSelection": "Your last selection:",
       "memorizePrompt": "Memorize this color!"
+    },
+    "mixing": {
+      "name": "Paint Mixing Mode",
+      "description": "Mix two real paints in your head, then match the result",
+      "instructions": "Real paint mixes differently from light: blue + yellow makes green, and complementary colors mix toward grey."
     }
   },
   "colorDifferences": "Color Differences",
@@ -274,7 +279,8 @@
         "contextual": "The surround shifts what you see. Trust the center.",
         "relative": "Squint a little: compare how light each chip is, not its hue.",
         "image": "Study the circled spot, then pick the chip that matches it.",
-        "recall": "Take a good look: remember the hue first, then how light it is."
+        "recall": "Take a good look: remember the hue first, then how light it is.",
+        "mixing": "Paint isn't light: blue and yellow make green, and opposites go muddy."
       },
       "reactions": {
         "firstTry": [
@@ -718,5 +724,22 @@
     "updateAvailable": "A new version is ready.",
     "updateAction": "Update",
     "dismiss": "Dismiss update notice"
+  },
+  "startMixingGame": "Paint Mixing Mode",
+  "mixing": {
+    "recipe": "Recipe",
+    "yourMix": "Your mix",
+    "loading": "Preparing paints…",
+    "parts": "{n} part | {n} parts",
+    "pigments": {
+      "titaniumWhite": "Titanium White",
+      "hansaYellow": "Hansa Yellow",
+      "yellowOchre": "Yellow Ochre",
+      "cadmiumRed": "Cadmium Red",
+      "quinacridoneRose": "Quinacridone Rose",
+      "ultramarine": "Ultramarine",
+      "phthaloGreen": "Phthalo Green",
+      "burntSienna": "Burnt Sienna"
+    }
   }
 }

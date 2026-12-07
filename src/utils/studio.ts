@@ -16,6 +16,7 @@ export const MODE_PIGMENT: Record<GameType, string> = {
   relative: "#44647a",
   image: "#9a6a2c",
   recall: "#a65a64",
+  mixing: "#b5713a",
 };
 
 /** i18n namespace under `gameModes` for each mode (image uses "color"). */
@@ -25,6 +26,7 @@ export const MODE_I18N: Record<GameType, string> = {
   relative: "relative",
   image: "color",
   recall: "recall",
+  mixing: "mixing",
 };
 
 /** Modes whose lives are fixed at 2 (mirrors the store's maxLife getter). */
@@ -41,7 +43,7 @@ export function isBasicGameType(type: GameType): boolean {
 
 /**
  * CSS color for a history swatch, replayed exactly as its mode drew it.
- * Standard mode paints through ColorBlock (true HSV via hsvToRgb, and the
+ * Standard and Paint Mixing paint through ColorBlock (true HSV via hsvToRgb, and the
  * game's own oklabToRgb scale); the option-based modes (contextual, image,
  * recall) paint their `h,s,v` fields with CSS hsl(), so they replay as hsl.
  */
@@ -57,7 +59,7 @@ export function historyColorCss(
   if ("r" in color && "g" in color && "b" in color) {
     return `rgb(${color.r ?? 0}, ${color.g ?? 0}, ${color.b ?? 0})`;
   }
-  if (gameType === "standard") {
+  if (gameType === "standard" || gameType === "mixing") {
     const { r, g, b } = hsvToRgb(color.h ?? 0, color.s ?? 0, color.v ?? 0);
     return `rgb(${r}, ${g}, ${b})`;
   }
