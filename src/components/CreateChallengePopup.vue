@@ -3,6 +3,7 @@ import { PhCheck } from "@phosphor-icons/vue";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useChallengeApi } from "../composables/useChallengeApi";
+import { useDisplayNameInput } from "../composables/useDisplayNameInput";
 import { useGameStore } from "../stores/game";
 import type {
   CreateChallengePayload,
@@ -16,6 +17,11 @@ import BaseSelect from "./base/BaseSelect.vue";
 const { t: $t } = useI18n();
 const store = useGameStore();
 const { createChallenge, isLoading, error } = useChallengeApi();
+const {
+  name: playerName,
+  isValid: hasPlayerName,
+  commit: commitPlayerName,
+} = useDisplayNameInput();
 const emit = defineEmits<{
   close: [];
   challengeCreated: [];
@@ -56,6 +62,10 @@ const submitCreateChallenge = async () => {
     error.value = $t("challenge.nameRequired");
     return;
   }
+  if (!hasPlayerName.value) {
+    error.value = $t("challenge.yourNameRequired");
+    return;
+  }
 
   const payload: CreateChallengePayload = {
     name: challengeName.value,
@@ -67,7 +77,7 @@ const submitCreateChallenge = async () => {
       gameType: store.gameType,
     },
     deviceId: store.deviceId,
-    displayName: store.preferences.displayName || "Player", // Use stored name
+    displayName: commitPlayerName(),
   };
 
   try {
@@ -149,6 +159,17 @@ const getChallengeUrl = (): string => {
               v-model="challengeName"
               :label="$t('challenge.name')"
               required
+              is3d
+            />
+          </div>
+
+          <div class="mb-4">
+            <BaseInput
+              id="challengePlayerName"
+              v-model="playerName"
+              :label="$t('challenge.yourName')"
+              :helper="$t('challenge.yourNameHint')"
+              :maxLength="50"
               is3d
             />
           </div>

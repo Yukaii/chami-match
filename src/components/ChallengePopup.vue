@@ -13,6 +13,16 @@
         >
           {{ $t("joinChallenge") }}
         </h3>
+        <div class="mb-3">
+          <BaseInput
+            id="joinPlayerName"
+            v-model="playerName"
+            :label="$t('challenge.yourName')"
+            :helper="$t('challenge.yourNameHint')"
+            :maxLength="50"
+            is3d
+          />
+        </div>
         <div class="flex gap-2">
           <div class="flex-1">
             <BaseInput
@@ -28,7 +38,9 @@
           <BaseButton
             variant="primary"
             is3d
-            :disabled="isApiLoading || accessCode.length !== 6"
+            :disabled="
+              isApiLoading || accessCode.length !== 6 || !hasPlayerName
+            "
             @click="handleJoinChallenge"
           >
             {{ isApiLoading ? $t("loading") : $t("join") }}
@@ -73,6 +85,7 @@
             <BaseButton
               variant="outline"
               size="xs"
+              :disabled="isApiLoading || !hasPlayerName"
               @click="rejoinChallenge(challenge.id)"
               class="flex-shrink-0"
             >
@@ -157,10 +170,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue"; // Added computed
+import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import { useChallengeApi } from "../composables/useChallengeApi";
+import { useDisplayNameInput } from "../composables/useDisplayNameInput";
 import { useGameStore } from "../stores/game";
 import type {
   JoinChallengePayload,
@@ -177,7 +191,7 @@ type MaybeHttpError = { response?: { status?: number }; message?: unknown };
 const { t: $t } = useI18n();
 const store = useGameStore();
 const router = useRouter();
-const route = useRoute(); // Keep route if needed for URL params within the modal logic
+const route = useRoute();
 
 // Expiry timestamps from the server are Unix milliseconds. Older stored
 // entries may hold an ISO string. Returns null when unknown/unparseable.
@@ -208,6 +222,21 @@ const {
 } = useChallengeApi();
 
 const accessCode = ref("");
+const {
+  name: playerName,
+  isValid: hasPlayerName,
+  reset: resetPlayerName,
+  commit: commitPlayerName,
+} = useDisplayNameInput();
+
+// This popup stays mounted on the home page, so pick up a name changed in
+// Settings since the last time it was open.
+watch(
+  () => store.challengePopupOpen,
+  (open) => {
+    if (open) resetPlayerName();
+  },
+);
 const challengeToRemoveId = ref<string | null>(null); // State for confirmation
 
 // Computed property to get the name of the challenge to remove
@@ -287,11 +316,15 @@ const handleJoinChallenge = async () => {
       "Please enter a valid 6-character access code.";
     return;
   }
+  if (!hasPlayerName.value) {
+    apiError.value = $t("challenge.yourNameRequired");
+    return;
+  }
 
   const payload: JoinChallengePayload = {
     accessCode: accessCode.value.toUpperCase(), // Ensure uppercase
     deviceId: store.deviceId,
-    displayName: store.preferences.displayName || "Player", // Use stored name
+    displayName: commitPlayerName(),
   };
 
   try {
@@ -314,12 +347,16 @@ const rejoinChallenge = async (challengeId: string) => {
     challengeToRemoveId.value = challengeId;
     return;
   }
+  if (!hasPlayerName.value) {
+    apiError.value = $t("challenge.yourNameRequired");
+    return;
+  }
   try {
     enterChallenge(
       await joinChallenge({
         accessCode: stored.accessCode,
         deviceId: store.deviceId,
-        displayName: store.preferences.displayName || "Player",
+        displayName: commitPlayerName(),
       }),
     );
   } catch (err) {
@@ -363,27 +400,17 @@ const onClose = () => {
   store.toggleChallengePopup(); // Use the new toggle function
 };
 
-// If the URL param logic needs to stay with the popup opening mechanism,
-// it might need adjustment or be handled in WelcomeScreen before opening.
-// For now, keeping the onMounted check here, but it might be redundant
-// if the popup isn't open when the WelcomeScreen mounts.
+// Invite links (`/?challengeCode=ABC123`, built by CreateChallengePopup)
+// open this popup with the code filled in, so the invitee only has to pick
+// a name and press Join. The param is then dropped from the URL so a reload
+// doesn't reopen the popup.
 onMounted(() => {
-  // Check for challenge code in URL query params when the component mounts
-  // This might be better handled in WelcomeScreen before opening the popup
-  const codeFromQuery = route.query.challengeCode;
-  if (
-    codeFromQuery &&
-    typeof codeFromQuery === "string" &&
-    codeFromQuery.length === 6
-  ) {
-    // Potentially pre-fill the access code if the popup is opened due to the param
-    // accessCode.value = codeFromQuery.toUpperCase();
-    // Or trigger the join confirmation logic if that's moved here too.
-    // For now, just logging it.
-    console.log(
-      "Challenge code from URL detected in ChallengePopup:",
-      codeFromQuery,
-    );
+  const { challengeCode, ...rest } = route.query;
+  if (typeof challengeCode !== "string") return;
+  if (/^[a-z0-9]{6}$/i.test(challengeCode)) {
+    accessCode.value = challengeCode.toUpperCase();
+    store.challengePopupOpen = true;
   }
+  void router.replace({ query: rest });
 });
 </script>
