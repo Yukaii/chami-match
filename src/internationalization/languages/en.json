@@ -461,7 +461,7 @@
       },
       {
         "speaker": "aya",
-        "line": "A hundred everyday shades, mostly faded blank."
+        "line": "A hundred everyday shades, mostly sun-faded."
       },
       {
         "speaker": "aya",
@@ -523,19 +523,19 @@
           },
           {
             "speaker": "yanagi",
-            "line": "Haha, vivid green nudges nearby gray toward red."
+            "line": "It's the green. It nudges nearby gray toward red."
           },
           {
             "speaker": "aya",
-            "line": "Oh, Prof. Yanagi! Sketching in here too?"
+            "line": "Y-Yanagi-senpai! You're sketching here too?"
           },
           {
             "speaker": "yanagi",
-            "line": "I am. That linen swatch book… it takes me back."
+            "line": "Mm. That linen swatch book… where'd you find it?"
           },
           {
             "speaker": "aya",
-            "line": "Wait, you know it? Let's fill this page first!"
+            "line": "On the studio shelf! Um—let's fill this page first!"
           }
         ],
         "lesson": {
@@ -545,7 +545,7 @@
         "sketchbookHeader": "Ch. 2 · Glasshouse & surround",
         "idle": [
           "Don't let all this bright green fool your eye.",
-          "Prof. Yanagi really recognized this old book…",
+          "Yanagi-senpai talked to me… about gray pots!",
           "Light swatch hard to judge? Try a mid-gray mat."
         ]
       },
@@ -571,11 +571,11 @@
           },
           {
             "speaker": "aya",
-            "line": "Wait… the slanted margin notes look so familiar."
+            "line": "Wait… I know this neat, slanted handwriting."
           },
           {
             "speaker": "aya",
-            "line": "Could that be Yanagi's writing? Onward to fifty!"
+            "line": "It's Yanagi-senpai's. Why is my heart racing?"
           }
         ],
         "lesson": {
@@ -586,7 +586,7 @@
         "idle": [
           "The rain stopped—wet brick turns so much deeper.",
           "Don't assume stone is gray—look at the light.",
-          "These margin notes really match Yanagi's hand…"
+          "I keep tracing her handwriting in the margins…"
         ]
       },
       "4": {
@@ -603,23 +603,23 @@
           },
           {
             "speaker": "yanagi",
-            "line": "Caught me. That was mine, thirty years ago."
+            "line": "…Caught me. That book is mine."
           },
           {
             "speaker": "aya",
-            "line": "Wait—you almost quit painting back then?"
+            "line": "Yours? Senpai, why did you stop at eighty?"
           },
           {
             "speaker": "yanagi",
-            "line": "Colors felt dull, so I mixed one shade a day."
+            "line": "Two springs ago, every color looked gray to me."
           },
           {
             "speaker": "yanagi",
-            "line": "By eighty, joy returned. The rest are yours."
+            "line": "One shade a day… but I couldn't finish it alone."
           },
           {
             "speaker": "aya",
-            "line": "Then those last twenty belong to our light now!"
+            "line": "Then let's finish the last twenty—together!"
           }
         ],
         "lesson": {
@@ -629,7 +629,7 @@
         "sketchbookHeader": "Ch. 4 · Dusk glow & white balance",
         "idle": [
           "Under warm dusk lamps, white paper turns cream.",
-          "Those twenty blank squares are waiting for us.",
+          "Senpai's twenty blank squares are waiting for us.",
           "Eyes tired? Rest a moment on neutral gray."
         ]
       },
@@ -647,7 +647,7 @@
           },
           {
             "speaker": "yanagi",
-            "line": "The gallery wall is ready. Your swatches shine."
+            "line": "The wall's ready. Aya, your colors are lovely."
           },
           {
             "speaker": "aya",
@@ -681,7 +681,7 @@
       },
       {
         "speaker": "aya",
-        "line": "Look by the door—Prof. Yanagi is smiling at us."
+        "line": "Look by the door—Yanagi-senpai is smiling at us."
       },
       {
         "speaker": "aya",
@@ -698,6 +698,14 @@
       {
         "speaker": "aya",
         "line": "Your seat in the studio is always open, partner!"
+      },
+      {
+        "speaker": "yanagi",
+        "line": "Aya… next spring, start a new book with me?"
+      },
+      {
+        "speaker": "aya",
+        "line": "Yes—I'd love that!"
       }
     ],
     "postcard": {
@@ -711,7 +719,7 @@
     },
     "characters": {
       "aya": "Aya",
-      "yanagi": "Prof. Yanagi"
+      "yanagi": "Yanagi"
     }
   },
   "pwa": {

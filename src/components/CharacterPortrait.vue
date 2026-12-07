@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// An illustrated portrait of Aya or Prof. Yanagi on its cream paper ground.
+// An illustrated portrait of Aya or Yanagi-senpai on its cream paper ground.
 // Size it with a class on the component; the art fills it. `crop` picks
 // the bust (cards) or the face crop (small avatars); `lgCrop` switches crop
 // at the lg breakpoint through <picture>, so only one file downloads.

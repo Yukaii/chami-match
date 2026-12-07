@@ -15,8 +15,10 @@ How the set was produced. Order matters, because each step anchors the next:
    locks design and framing. This image is the style anchor for everything else.
 3. **Aya expressions.** `_edit-preamble.txt` + `aya-<expr>.txt`, editing the
    neutral master (single reference) so framing stays identical for swaps.
-4. **Yanagi neutral.** `_restyle.txt` with the previous Yanagi as content and
-   Aya neutral as rendering reference; expressions are edits of it, as in step 3.
+4. **Yanagi neutral.** `yanagi-neutral.txt` creates a new character, Yanagi
+   Shiori (a senpai about 22, rewritten from the old male professor). Aya
+   neutral is the single reference, for rendering and framing only. Her
+   expressions are edits of it, as in step 3.
 5. **Scenes.** `_scene.txt` (+ `scene-<name>.txt`) produced a bold pop pass from
    the old watercolor scenes, then `_restyle.txt` softened each one against the
    Aya neutral master. Scenes must stay free of people and text. The Ch2 pot

@@ -1,7 +1,8 @@
 <script setup lang="ts">
-// Prof. Yanagi, Hiyori Studio's color-craft mentor (design/story). A small
-// original placeholder bust in AyaMascot's flat style: same viewBox, ink
-// outline and stroke weights. Older, kind, paint-stained sleeves.
+// Yanagi Shiori, Aya's fourth-year senpai at Hiyori Studio (design/story).
+// The SVG fallback for her illustrated portrait, in AyaMascot's flat style:
+// same viewBox, ink outline and stroke weights. Long blue-black hair in a
+// low ponytail, round gold glasses, moss cardigan with paint-stained cuffs.
 // Decorative by default (aria-hidden); pass `label` when it carries meaning.
 withDefaults(
   defineProps<{
@@ -26,7 +27,7 @@ withDefaults(
     <!-- Shoulders: oatmeal shirt under a moss cardigan, sleeves rolled -->
     <path
       d="M30 172 C32 144 52 132 86 132 C120 132 140 144 142 172 Z"
-      fill="#7A6E57"
+      fill="#8A9A72"
       stroke="#3B2D26"
       stroke-width="2.6"
       stroke-linejoin="round"
@@ -89,200 +90,138 @@ withDefaults(
     />
     <ellipse cx="122" cy="168" rx="2.4" ry="1.6" fill="#6E806A" opacity="0.9" />
 
+    <!-- Long blue-black hair, back layer (behind the face) -->
+    <path
+      d="M46 80 C42 50 60 36 86 36 C112 36 130 50 126 80 L130 128 C120 132 110 130 104 126 L68 126 C62 130 52 132 42 128 Z"
+      fill="#2C3346"
+      stroke="#3B2D26"
+      stroke-width="2.4"
+      stroke-linejoin="round"
+    />
+
     <!-- Neck -->
     <rect
-      x="75"
-      y="116"
-      width="22"
-      height="20"
-      rx="8"
+      x="77"
+      y="114"
+      width="18"
+      height="22"
+      rx="7"
       fill="#EED3BB"
       stroke="#3B2D26"
       stroke-width="2.2"
     />
 
-    <!-- Ears -->
-    <ellipse
-      cx="47"
-      cy="90"
-      rx="6"
-      ry="8.5"
-      fill="#F3D8C2"
-      stroke="#3B2D26"
-      stroke-width="2.2"
-    />
-    <ellipse
-      cx="125"
-      cy="90"
-      rx="6"
-      ry="8.5"
-      fill="#F3D8C2"
-      stroke="#3B2D26"
-      stroke-width="2.2"
-    />
-
-    <!-- Face (a touch longer than Aya's) -->
+    <!-- Face (slimmer than Aya's) -->
     <path
-      d="M50 78 C50 52 66 42 86 42 C106 42 122 52 122 78 C122 106 106 126 86 126 C66 126 50 106 50 78 Z"
-      fill="#F3D8C2"
+      d="M54 78 C54 54 68 44 86 44 C104 44 118 54 118 78 C118 104 104 122 86 122 C68 122 54 104 54 78 Z"
+      fill="#F6DFCC"
       stroke="#3B2D26"
       stroke-width="2.6"
     />
 
-    <!-- Silver hair: receding top, fuller at the sides -->
+    <!-- Straight bangs and long side locks -->
     <path
-      d="M50 84 C44 66 48 50 60 44 C66 40 70 44 70 50 C66 56 60 66 56 84 Z"
-      fill="#CFCAC2"
+      d="M52 82 C50 56 64 40 86 40 C108 40 122 56 120 82 C116 70 112 62 106 58 C104 66 98 70 92 70 C94 64 92 60 90 58 C84 66 74 70 64 70 C66 64 66 60 66 58 C60 64 56 72 52 82 Z"
+      fill="#2C3346"
       stroke="#3B2D26"
       stroke-width="2.4"
       stroke-linejoin="round"
     />
     <path
-      d="M122 84 C128 66 124 50 112 44 C106 40 102 44 102 50 C106 56 112 66 116 84 Z"
-      fill="#CFCAC2"
+      d="M54 74 C52 92 54 108 50 122 C56 118 58 104 58 90 Z"
+      fill="#2C3346"
       stroke="#3B2D26"
-      stroke-width="2.4"
+      stroke-width="2"
+      stroke-linejoin="round"
+    />
+    <!-- Low ponytail falling over her shoulder -->
+    <path
+      d="M116 96 C126 112 124 136 114 160 C122 156 132 138 130 116 C128 104 122 98 116 96 Z"
+      fill="#2C3346"
+      stroke="#3B2D26"
+      stroke-width="2.2"
       stroke-linejoin="round"
     />
     <path
-      d="M70 46 Q86 36 102 46"
+      d="M64 48 Q86 40 108 48"
       fill="none"
-      stroke="#B9B3AA"
-      stroke-width="3"
+      stroke="#6A7A9E"
+      stroke-width="2.4"
+      stroke-linecap="round"
+      opacity="0.7"
+    />
+
+    <!-- Thin, calm brows -->
+    <path
+      d="M62 76 Q68 73 75 75"
+      fill="none"
+      stroke="#2C3346"
+      stroke-width="2.2"
+      stroke-linecap="round"
+    />
+    <path
+      d="M97 75 Q104 73 110 76"
+      fill="none"
+      stroke="#2C3346"
+      stroke-width="2.2"
       stroke-linecap="round"
     />
 
-    <!-- Soft eyebrows -->
+    <!-- Calm, half-lidded eyes behind round gold glasses -->
+    <ellipse cx="68" cy="88" rx="4" ry="4.6" fill="#6E6488" />
+    <ellipse cx="104" cy="88" rx="4" ry="4.6" fill="#6E6488" />
+    <circle cx="69.4" cy="86.4" r="1.3" fill="#FFFFFF" />
+    <circle cx="105.4" cy="86.4" r="1.3" fill="#FFFFFF" />
     <path
-      d="M60 74 Q67 70 75 73"
-      fill="none"
-      stroke="#9E978D"
-      stroke-width="3.4"
-      stroke-linecap="round"
-    />
-    <path
-      d="M97 73 Q105 70 112 74"
-      fill="none"
-      stroke="#9E978D"
-      stroke-width="3.4"
-      stroke-linecap="round"
-    />
-
-    <!-- Kind, smiling eyes behind round glasses -->
-    <path
-      d="M61 87 Q67 82 73 87"
-      fill="none"
-      stroke="#3B2D26"
-      stroke-width="2.6"
-      stroke-linecap="round"
-    />
-    <path
-      d="M99 87 Q105 82 111 87"
+      d="M61 85 Q68 81 75 85 M97 85 Q104 81 111 85"
       fill="none"
       stroke="#3B2D26"
       stroke-width="2.6"
       stroke-linecap="round"
     />
     <circle
-      cx="67"
-      cy="86"
-      r="11"
+      cx="68"
+      cy="87"
+      r="10.5"
       fill="#FFFFFF"
-      fill-opacity="0.18"
-      stroke="#3B2D26"
-      stroke-width="2"
+      fill-opacity="0.16"
+      stroke="#B88A3E"
+      stroke-width="1.8"
     />
     <circle
-      cx="105"
-      cy="86"
-      r="11"
+      cx="104"
+      cy="87"
+      r="10.5"
       fill="#FFFFFF"
-      fill-opacity="0.18"
-      stroke="#3B2D26"
-      stroke-width="2"
+      fill-opacity="0.16"
+      stroke="#B88A3E"
+      stroke-width="1.8"
     />
     <path
-      d="M78 85 Q86 81 94 85"
+      d="M78.5 86 Q86 82 93.5 86"
       fill="none"
-      stroke="#3B2D26"
-      stroke-width="2"
-    />
-    <path
-      d="M56 84 L50 82 M116 84 L122 82"
-      stroke="#3B2D26"
-      stroke-width="2"
-      stroke-linecap="round"
-    />
-    <!-- Laugh lines -->
-    <path
-      d="M52 92 l-3 2 M120 92 l3 2"
-      stroke="#C9A58C"
-      stroke-width="1.6"
-      stroke-linecap="round"
+      stroke="#B88A3E"
+      stroke-width="1.8"
     />
 
     <!-- Cheeks -->
-    <ellipse cx="62" cy="102" rx="6.5" ry="3.5" fill="#E89E92" opacity="0.35" />
-    <ellipse
-      cx="110"
-      cy="102"
-      rx="6.5"
-      ry="3.5"
-      fill="#E89E92"
-      opacity="0.35"
-    />
+    <ellipse cx="64" cy="100" rx="5.5" ry="3" fill="#E89E92" opacity="0.35" />
+    <ellipse cx="108" cy="100" rx="5.5" ry="3" fill="#E89E92" opacity="0.35" />
 
-    <!-- Nose -->
+    <!-- Nose and a faint, knowing half-smile -->
     <path
-      d="M86 92 Q83 100 87 102"
+      d="M86 94 Q84 99 87 100"
       fill="none"
-      stroke="#B8876A"
-      stroke-width="2"
+      stroke="#C99A80"
+      stroke-width="1.8"
       stroke-linecap="round"
     />
-
-    <!-- Trimmed silver beard and moustache, with a gentle smile -->
     <path
-      d="M62 104 C64 120 74 128 86 128 C98 128 108 120 110 104 C104 112 96 114 86 114 C76 114 68 112 62 104 Z"
-      fill="#D8D3CB"
-      stroke="#3B2D26"
-      stroke-width="2.2"
-      stroke-linejoin="round"
-    />
-    <path
-      d="M73 107 Q80 103 86 106 Q92 103 99 107 Q92 110 86 108 Q80 110 73 107 Z"
-      fill="#C2BCB3"
-      stroke="#3B2D26"
-      stroke-width="1.8"
-      stroke-linejoin="round"
-    />
-    <path
-      d="M80 115 Q86 119 92 115"
+      d="M80 108 Q87 111 93 107"
       fill="none"
       stroke="#6B3D32"
       stroke-width="2.2"
       stroke-linecap="round"
     />
-
-    <!-- A pencil tucked behind his ear -->
-    <g transform="translate(124 70) rotate(28)">
-      <rect
-        x="-2.6"
-        y="-14"
-        width="5.2"
-        height="24"
-        rx="1.2"
-        fill="#C99438"
-        stroke="#3B2D26"
-        stroke-width="1.6"
-      />
-      <path
-        d="M-2.6 10 L0 16 L2.6 10 Z"
-        fill="#F3D8C2"
-        stroke="#3B2D26"
-        stroke-width="1.4"
-        stroke-linejoin="round"
-      />
-    </g>
   </svg>
 </template>

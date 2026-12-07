@@ -23,7 +23,7 @@ for e in neutral happy thinking surprised; do
 done
 for e in neutral warm wistful; do
   bust "$src/yanagi/yanagi-$e.webp" "$out/portraits/yanagi-$e.webp"
-  face "$src/yanagi/yanagi-$e.webp" "$out/portraits/yanagi-$e-face.webp" 500x500+262+40
+  face "$src/yanagi/yanagi-$e.webp" "$out/portraits/yanagi-$e-face.webp" 640x640+180+10
 done
 
 # Scene banners: 1280 wide for desktop dialogs, 640 for phones.
