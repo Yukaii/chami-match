@@ -325,12 +325,18 @@ function openSettings() {
       <div
         class="flex min-h-0 min-w-0 flex-col gap-3 max-lg:short:gap-2 lg:short:gap-2.5"
       >
-        <!-- Header group (nav, stats, Aya strip). Below lg the first-try
-             paper flakes fall inside it, so they stop above the mat. -->
+        <!-- Nav: pinned on phones when a short screen makes the page
+             scroll (the submit bar is pinned to the bottom the same way). -->
+        <GameNavBar
+          class="max-lg:sticky-bar max-lg:-mx-3 max-lg:-my-2 max-lg:px-3 max-lg:py-2"
+          @start-over="emit('startOver')"
+        />
+
+        <!-- Header group (stats, Aya strip). Below lg the first-try paper
+             flakes fall inside it, so they stop above the mat. -->
         <div
           class="relative flex flex-col gap-3 max-lg:short:gap-2 lg:short:gap-2.5"
         >
-          <GameNavBar @start-over="emit('startOver')" />
           <Toolbar
             tools-class="lg:hidden"
             :streak-highlight="milestoneActive"

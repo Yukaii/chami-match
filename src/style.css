@@ -184,6 +184,52 @@
   --shadow-card: 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2);
 }
 
+/* iOS/iPadOS 26-27 standalone PWA top-blur workaround; the class and the
+   scroll nudge come from src/utils/iosPwa.ts. Without viewport-fit=cover the
+   safe-area inset is 0, so outside iOS standalone this is all a no-op. */
+:root {
+  --pwa-top-inset: env(safe-area-inset-top, 0px);
+}
+
+@media (orientation: portrait) {
+  html.ios-standalone {
+    --pwa-top-inset: max(env(safe-area-inset-top, 0px), 10px);
+  }
+}
+
+/* A real fixed, opaque strip for WebKit's scroll-edge sampler to anchor a
+   solid top color to, instead of blurring over the app. */
+.ios-pwa-top-cap {
+  display: none;
+}
+
+html.ios-standalone .ios-pwa-top-cap {
+  display: block;
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--pwa-top-inset);
+  background-color: var(--color-desk);
+  pointer-events: none;
+  z-index: 55;
+  transform: translateZ(0);
+}
+
+/* One frame of root scrollability for the nudge, with #app pinned so the
+   UI doesn't move. */
+html.ios-pwa-scroll-nudge,
+html.ios-pwa-scroll-nudge body {
+  height: auto;
+  min-height: calc(100dvh + 2px);
+  overflow-y: auto;
+}
+
+html.ios-pwa-scroll-nudge #app {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  overflow: hidden;
+}
+
 :root:lang(ja) {
   --font-sans:
     system-ui, -apple-system, "Segoe UI", Roboto, "Hiragino Sans",
@@ -264,6 +310,8 @@
 
   #app {
     @apply h-full w-full;
+    /* Clears the iOS standalone top cap below; 0 everywhere else. */
+    padding-top: var(--pwa-top-inset);
   }
 
   :focus-visible {
@@ -280,6 +328,27 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+/* Top bar that stays pinned while its scroll container scrolls. Pair it
+   with negative margins and matching padding so the desk-colored bar
+   spans the page gutter; the fade underneath softens the edge content
+   slides under. */
+@utility sticky-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background-color: var(--color-desk);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    height: 10px;
+    background: linear-gradient(var(--color-desk), transparent);
+    pointer-events: none;
   }
 }
 

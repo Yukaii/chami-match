@@ -41,6 +41,7 @@ useSeoMeta({
 
 <template>
   <div class="app-container h-full">
+    <div class="ios-pwa-top-cap" aria-hidden="true" />
     <main class="app-content h-full">
       <ErrorBoundary>
         <router-view />

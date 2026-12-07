@@ -286,8 +286,10 @@ onBeforeUnmount(() => clearInterval(idleTimer));
     <div
       class="mx-auto grid min-h-full w-full max-w-xl grid-cols-1 content-start gap-3.5 px-4 pt-3.5 pb-6 max-lg:short:gap-2.5 max-lg:short:pt-2.5 max-lg:short:pb-4 lg:max-w-[1400px] lg:grid-cols-[330px_minmax(0,1fr)_280px] lg:grid-rows-[auto_1fr] lg:content-stretch lg:gap-5 lg:px-6 lg:py-6"
     >
-      <!-- Mobile top bar -->
-      <div class="flex items-center justify-between lg:hidden">
+      <!-- Mobile top bar (pinned while the page scrolls) -->
+      <div
+        class="sticky-bar -mx-4 -my-2 flex items-center justify-between px-4 py-2 lg:hidden"
+      >
         <div class="flex items-center gap-2" aria-hidden="true">
           <span class="size-2.5 rounded-[3px] bg-terracotta" />
           <span class="size-2.5 rounded-[3px] bg-ochre-gold" />

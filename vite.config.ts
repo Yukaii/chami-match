@@ -80,6 +80,17 @@ export default defineConfig(({ mode }) => ({
           "Use sliders to guess the color and improve your color recognition skills.",
         theme_color: "#f2ebe0",
         background_color: "#f2ebe0",
+        display: "standalone",
+        icons: [
+          { src: "/icons/pwa-192.png", sizes: "192x192", type: "image/png" },
+          { src: "/icons/pwa-512.png", sizes: "512x512", type: "image/png" },
+          {
+            src: "/icons/maskable-512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "maskable",
+          },
+        ],
       },
     }),
   ],
