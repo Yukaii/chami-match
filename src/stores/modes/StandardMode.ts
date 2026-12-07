@@ -102,9 +102,9 @@ export class StandardMode extends BaseMode<ColorModeState> {
     };
 
     let candidate = nudge();
+    if (!type) return candidate;
     for (
       let attempt = 0;
-      type &&
       attempt < MAX_DISTRACTOR_ATTEMPTS &&
       perceivedDistance(candidate, target, type) < MIN_DISTRACTOR_DISTANCE;
       attempt++
