@@ -4,6 +4,13 @@ import { defineStore } from "pinia";
 import { v4 as uuidv4 } from "uuid"; // Import uuid
 import { watch } from "vue";
 import { useChallengeApi } from "../composables/useChallengeApi"; // Import challenge API
+import {
+  countSwatches,
+  defaultStorySeen,
+  storyUnlockFor,
+  type SceneId,
+  type StorySeen,
+} from "../utils/story";
 import { isStreakMilestone } from "../utils/studio";
 import type {
   AnyColor,
@@ -33,6 +40,8 @@ export interface GameState {
   challengeServerUrl: RemovableRef<string>;
   deviceId: RemovableRef<string>;
   joinedChallenges: RemovableRef<JoinedChallenge[]>;
+  /** Story scenes this device has seen (Phase 3 exhibition story). */
+  storySeen: RemovableRef<StorySeen>;
 
   // Session state
   currentSession: Session | null;
@@ -117,6 +126,14 @@ export const useGameStore = defineStore("game", {
     currentChallengeId: null, // ID of the active challenge, if any
     currentParticipantId: null, // ID of the current user within the active challenge
     joinedChallenges: useStorage<JoinedChallenge[]>("joinedChallenges", []), // Store { id, name, accessCode }
+    storySeen: useStorage<StorySeen>(
+      "storySeen",
+      defaultStorySeen(),
+      undefined,
+      {
+        mergeDefaults: true,
+      },
+    ),
     isServerAvailable: false, // Track server availability
 
     // Game state
@@ -381,6 +398,7 @@ export const useGameStore = defineStore("game", {
       localStorage.removeItem("sessions");
       localStorage.removeItem("preferences");
       localStorage.removeItem("history");
+      localStorage.removeItem("storySeen");
       window.location.reload();
     },
 
@@ -469,6 +487,9 @@ export const useGameStore = defineStore("game", {
           this.currentSession!.id,
         );
 
+        // Matched swatches before this result, for story unlocks.
+        const swatchesBefore = wasSuccess ? countSwatches(this.history) : 0;
+
         // Add common fields to ensure consistency
         const completeRecord: HistoryRecord = {
           id: nanoid(),
@@ -501,12 +522,14 @@ export const useGameStore = defineStore("game", {
         // streak getter counts finished rounds, so read it after the new
         // round has started.
         const streak = this.winningStreak;
+        const storyUnlock = wasSuccess ? storyUnlockFor(swatchesBefore) : null;
         this.lastRoundEvent = {
           id: (this.lastRoundEvent?.id ?? 0) + 1,
           kind: firstTry ? "firstTry" : wasSuccess ? "match" : "miss",
           ...(wasSuccess && isStreakMilestone(streak)
             ? { milestone: streak }
             : {}),
+          ...(storyUnlock ? { storyUnlock } : {}),
         };
 
         // If in a challenge, submit the attempt to the server
@@ -633,6 +656,16 @@ export const useGameStore = defineStore("game", {
 
     updateSoundMuted(muted: boolean): void {
       this.preferences.soundMuted = muted;
+    },
+
+    /** Record story scenes as seen (they stay replayable). */
+    markScenesSeen(scenes: readonly SceneId[]): void {
+      const seen = this.storySeen;
+      for (const scene of scenes) {
+        if (scene === "prologue") seen.prologue = true;
+        else if (scene === "finale") seen.finale = true;
+        else if (!seen.chapters.includes(scene)) seen.chapters.push(scene);
+      }
     },
 
     updateDisplayName(newName: string): void {

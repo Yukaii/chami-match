@@ -73,6 +73,12 @@ export interface RoundEvent {
   kind: "firstTry" | "match" | "miss";
   /** Set when this match completed a streak milestone (5, 10, 20, 30...). */
   milestone?: number;
+  /**
+   * Set when this match opened a story chapter (2 to 5) or filled the
+   * swatch book's last square ("finale"). The scene itself plays on the
+   * next welcome-page visit, never during a round.
+   */
+  storyUnlock?: 2 | 3 | 4 | 5 | "finale";
 }
 
 export interface Session {

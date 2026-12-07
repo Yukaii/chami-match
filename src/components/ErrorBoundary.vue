@@ -43,7 +43,7 @@ const copyErrorStack = () => {
     <template v-if="error">
       <div class="error-boundary flex flex-col items-center justify-center p-5">
         <h2 class="mb-3 text-xl font-bold text-red-500">
-          {{ t("errorBoundary.title") || "Oops, something went wrong!" }}
+          {{ t("errorBoundary.title") }}
         </h2>
         <p class="mb-5 text-center">
           {{
@@ -57,21 +57,21 @@ const copyErrorStack = () => {
             class="rounded-sm bg-terracotta px-4 py-2 text-white transition hover:bg-terracotta-hover"
             @click="resetError"
           >
-            {{ t("errorBoundary.retry") || "Retry" }}
+            {{ t("errorBoundary.retry") }}
           </button>
 
           <button
             class="rounded-sm bg-green-600 px-4 py-2 text-white transition hover:bg-green-700"
             @click="refreshPage"
           >
-            {{ t("errorBoundary.refresh") || "Refresh Page" }}
+            {{ t("errorBoundary.refresh") }}
           </button>
 
           <button
             class="rounded-sm bg-gray-600 px-4 py-2 text-white transition hover:bg-gray-700"
             @click="copyErrorStack"
           >
-            {{ t("errorBoundary.copyError") || "Copy Error" }}
+            {{ t("errorBoundary.copyError") }}
           </button>
         </div>
 

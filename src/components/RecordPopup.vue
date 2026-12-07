@@ -15,7 +15,7 @@
           class="rounded-lg bg-gray-300 px-3 py-1 text-sm text-gray-800 hover:bg-gray-400 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
           @click="forceRefreshData"
         >
-          Refresh Data
+          {{ $t("refresh") }}
         </button>
       </div>
     </div>
@@ -128,7 +128,7 @@
                   </div>
                   <div
                     class="h-16 w-full rounded-lg"
-                    :style="getColorStyle(record.actualColor)"
+                    :style="getColorStyle(record.actualColor, record.gameType)"
                   ></div>
                 </div>
                 <div>
@@ -137,7 +137,7 @@
                   </div>
                   <div
                     class="h-16 w-full rounded-lg"
-                    :style="getColorStyle(record.guessedColor)"
+                    :style="getColorStyle(record.guessedColor, record.gameType)"
                   ></div>
                 </div>
               </div>
@@ -430,6 +430,7 @@ import {
   oklabToHsv,
   rgbToHsv,
 } from "../utils/colorSpaceUtils";
+import { historyColorCss } from "../utils/studio";
 import type {
   AnyColor,
   ColorSpace,
@@ -692,39 +693,12 @@ function convertToHsv(color: AnyColor | undefined): HSVColor {
   return { h: 0, s: 0, v: 0 }; // Default fallback
 }
 
-// Get valid color style even if color values are missing
-function getColorStyle(color: AnyColor | undefined): string {
-  if (!color) return "background-color: gray;";
-
-  // Handle OKLAB color space
-  if ("L" in color && "a" in color && "b" in color) {
-    const L = color.L ?? 0;
-    const a = color.a ?? 0;
-    const b = color.b ?? 0;
-
-    // Convert from our sliders' range (-100 to 100) to CSS oklab() range (-0.4 to 0.4)
-    // L is already properly scaled (0-100 to 0-1) by dividing by 100
-    // But a and b need to be scaled from -100/+100 to -0.4/+0.4
-    const cssL = L / 100;
-    const cssA = a / 250; // Scale from -100/+100 to -0.4/+0.4
-    const cssB = b / 250; // Scale from -100/+100 to -0.4/+0.4
-
-    return `background-color: oklab(${cssL} ${cssA} ${cssB});`;
-  }
-
-  // Handle RGB color space
-  if ("r" in color && "g" in color && "b" in color) {
-    const r = color.r ?? 0;
-    const g = color.g ?? 0;
-    const b = color.b ?? 0;
-    return `background-color: rgb(${r}, ${g}, ${b});`;
-  }
-
-  // Default to HSV color space
-  const h = color.h ?? 0;
-  const s = color.s ?? 0;
-  const v = color.v ?? 0;
-  return `background-color: hsl(${h}, ${s}%, ${v}%);`;
+// Same replay rules as the sketchbook and session palette.
+function getColorStyle(
+  color: AnyColor | undefined,
+  gameType?: GameType,
+): string {
+  return `background-color: ${historyColorCss(color, gameType)};`;
 }
 
 // Load more records

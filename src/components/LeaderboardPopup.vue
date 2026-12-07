@@ -77,16 +77,12 @@ const closePopup = () => {
       <!-- Display Game Mode and Expiration -->
       <div class="mb-4 text-sm text-gray-500 dark:text-gray-400 space-y-1">
         <p v-if="challenge.gameMode">
-          <span class="font-semibold"
-            >{{ $t("gameModeLabel") || "Mode" }}:</span
-          >
+          <span class="font-semibold">{{ $t("gameModeLabel") }}:</span>
           {{ $t(`gameModes.${challenge.gameMode}.name`, challenge.gameMode) }}
           <!-- Translate game mode name -->
         </p>
         <p v-if="challenge.expiresAt">
-          <span class="font-semibold"
-            >{{ $t("challenge.expiresAt") || "Expires" }}:</span
-          >
+          <span class="font-semibold">{{ $t("challenge.expiresAt") }}:</span>
           {{ formatDate(challenge.expiresAt) }}
         </p>
       </div>
@@ -100,10 +96,10 @@ const closePopup = () => {
           <div class="flex items-center gap-2 w-3/5">
             <!-- Adjust width as needed -->
             <span>#</span>
-            <span>{{ $t("leaderboard.name") || "Name" }}</span>
+            <span>{{ $t("leaderboard.name") }}</span>
           </div>
           <div class="w-1/5 text-right">
-            {{ $t("leaderboard.streak") || "Streak" }}
+            {{ $t("leaderboard.streak") }}
           </div>
           <!-- Adjust width and alignment -->
         </div>
@@ -129,7 +125,7 @@ const closePopup = () => {
               class="text-xs text-sage-ink ml-1 flex-shrink-0"
             >
               <!-- Prevent shrinking -->
-              ({{ $t("you") || "You" }})
+              ({{ $t("you") }})
               <!-- Add fallback for 'you' -->
             </span>
           </div>

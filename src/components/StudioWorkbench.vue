@@ -7,6 +7,7 @@
 //
 // Hearts and the mascot always live here, outside the page's mat.
 import {
+  PhBookOpen,
   PhClockCounterClockwise,
   PhGearSix,
   PhQuestion,
@@ -15,8 +16,10 @@ import {
 } from "@phosphor-icons/vue";
 import { computed, ref } from "vue";
 import { useRoundFeedback } from "../composables/useRoundFeedback";
+import { useStoryProgress } from "../composables/useStoryProgress";
 import { useGameStore } from "../stores/game";
-import type { AnyColor } from "../types/game";
+import type { AnyColor, GameType } from "../types/game";
+import { BOOK_SIZE } from "../utils/story";
 import {
   historyColorCss,
   isBasicGameType,
@@ -78,21 +81,40 @@ const sessionRounds = computed(() =>
         r.type === "difference"
           ? null
           : {
-              actual: historyColorCss(r.actualColor as AnyColor | undefined),
-              guess: historyColorCss(r.guessedColor as AnyColor | undefined),
+              actual: historyColorCss(
+                r.actualColor as AnyColor | undefined,
+                r.gameType as GameType | undefined,
+              ),
+              guess: historyColorCss(
+                r.guessedColor as AnyColor | undefined,
+                r.gameType as GameType | undefined,
+              ),
             },
       actualDifference: r.actualDifference as number | undefined,
       guessedDifference: r.guessedDifference as number | undefined,
     })),
 );
 
+const story = useStoryProgress();
+
 const milestone = computed(() => nextStreakMilestone(store.winningStreak));
-// While a milestone is being celebrated the bar shows it full, then drops
-// to progress toward the next one.
+// While a milestone is being celebrated the bar shows it full and the text
+// names the streak just reached; then both move on to the next one.
 const milestoneProgress = computed(() =>
   milestoneActive.value
     ? "100%"
     : `${Math.round((store.winningStreak / milestone.value) * 100)}%`,
+);
+const milestoneText = computed(() =>
+  milestoneActive.value
+    ? { key: "studio.milestoneReached", params: { m: store.winningStreak } }
+    : {
+        key: "studio.milestoneText",
+        params: {
+          n: milestone.value - store.winningStreak,
+          m: milestone.value,
+        },
+      },
 );
 
 function openSettings() {
@@ -155,6 +177,21 @@ function openSettings() {
               $t("currentSession")
             }}</span>
           </div>
+          <RouterLink
+            to="/sketchbook"
+            class="book-link flex items-center gap-2 rounded-[10px] border border-paper-edge bg-paper-warm px-2.5 py-1.5 text-xs font-bold"
+            data-testid="workbench-sketchbook-link"
+          >
+            <PhBookOpen
+              :size="16"
+              class="shrink-0 text-accent-ink"
+              aria-hidden="true"
+            />
+            <span class="truncate">{{ $t("sketchbook.open") }}</span>
+            <span class="ml-auto font-mono font-semibold text-ink-muted"
+              >{{ story.matched.value }}/{{ BOOK_SIZE }}</span
+            >
+          </RouterLink>
           <ol
             v-if="sessionRounds.length"
             class="-mr-1 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1"
@@ -296,12 +333,29 @@ function openSettings() {
                 {{ store.maxLife }}
               </div>
             </div>
-            <div class="paper-well px-2.5 py-2">
+            <!-- Only Standard mode has a color space to pick; the other
+                 modes show the swatch book's progress instead. -->
+            <div
+              v-if="store.gameType === 'standard'"
+              class="paper-well px-2.5 py-2"
+            >
               <div class="text-xs text-ink-muted">
                 {{ $t("settings.colorSpace.label") }}
               </div>
               <div class="font-mono text-base font-semibold uppercase">
-                {{ store.gameType === "standard" ? store.colorSpace : "HSV" }}
+                {{ store.colorSpace }}
+              </div>
+            </div>
+            <div
+              v-else
+              class="paper-well px-2.5 py-2"
+              data-testid="mode-card-book"
+            >
+              <div class="text-xs text-ink-muted">
+                {{ $t("studio.swatchBook") }}
+              </div>
+              <div class="font-mono text-base font-semibold">
+                {{ story.matched.value }}/{{ BOOK_SIZE }}
               </div>
             </div>
           </div>
@@ -372,13 +426,11 @@ function openSettings() {
           <h2 class="mb-1 text-xs font-bold text-ochre">
             <span aria-hidden="true">★</span> {{ $t("studio.milestoneTitle") }}
           </h2>
-          <p class="mb-2 text-xs leading-relaxed text-ink-soft">
-            {{
-              $t("studio.milestoneText", {
-                n: milestone - store.winningStreak,
-                m: milestone,
-              })
-            }}
+          <p
+            class="mb-2 text-xs leading-relaxed text-ink-soft"
+            data-testid="milestone-text"
+          >
+            {{ $t(milestoneText.key, milestoneText.params) }}
           </p>
           <div
             class="h-2 overflow-hidden rounded-full bg-[#e4d9c8] dark:bg-[#4a423c]"
@@ -396,6 +448,10 @@ function openSettings() {
 </template>
 
 <style scoped>
+.book-link:hover {
+  background: var(--color-paper-hi);
+}
+
 /* Milestone: the bar fills over 360ms and the card warms to ochre-gold. */
 .milestone-fill {
   transition: width 360ms var(--ease-studio);

@@ -1,10 +1,6 @@
 <template>
   <div class="w-auto">
-    <label
-      v-if="label"
-      :for="id"
-      class="mb-2 block font-medium text-gray-900 dark:text-white"
-    >
+    <label v-if="label" :for="id" class="mb-2 block font-medium text-ink">
       {{ label }}
     </label>
     <div class="relative">
@@ -35,7 +31,7 @@
         <slot name="suffix" />
       </div>
     </div>
-    <p v-if="helper" class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+    <p v-if="helper" class="mt-1 text-sm text-ink-muted">
       {{ helper }}
     </p>
     <p v-if="error" class="mt-1 text-sm text-red-600 dark:text-red-400">
@@ -100,8 +96,10 @@ const sizeClasses = computed(() => ({
 }));
 
 const variantClasses = computed(() => ({
+  // Studio palette: paper field, terracotta focus (accent-ink in the
+  // dark theme, where terracotta itself is too dim on charcoal paper).
   default:
-    "border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-600 dark:focus:border-pink-500 dark:focus:ring-pink-500",
+    "border-paper-edge bg-paper-hi text-ink placeholder:text-ink-muted focus:border-terracotta focus:ring-terracotta/45 dark:focus:border-accent-ink dark:focus:ring-accent-ink/55",
   success:
     "border-green-300 focus:border-green-500 focus:ring-green-500 dark:border-green-600 dark:focus:border-green-400 dark:focus:ring-green-400",
   error:
@@ -111,16 +109,14 @@ const variantClasses = computed(() => ({
 const inputClasses = computed(() => {
   // Base classes that are always applied
   const baseClasses = [
-    "block rounded-lg border transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2",
+    "block rounded-lg border transition-all duration-200 focus:outline-none focus:ring-3 focus:ring-offset-2 focus:ring-offset-paper",
     sizeClasses.value[props.size],
     props.fullWidth ? "w-full" : "",
     propSlots?.prefix ? "pl-10" : "",
     propSlots?.suffix ? "pr-10" : "",
-    props.disabled
-      ? "cursor-not-allowed opacity-50 bg-gray-100 dark:bg-gray-700"
-      : "",
+    props.disabled ? "cursor-not-allowed opacity-50 bg-paper-warm" : "",
     props.is3d
-      ? "shadow-[0_4px_0_rgba(0,0,0,0.1),0_5px_5px_rgba(0,0,0,0.05)] hover:shadow-[0_3px_0_rgba(0,0,0,0.1),0_4px_4px_rgba(0,0,0,0.05)] focus:shadow-[0_1px_0_rgba(0,0,0,0.1),0_2px_2px_rgba(0,0,0,0.05)] hover:-translate-y-0.5 focus:-translate-y-1 active:translate-y-0.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:shadow-[0_4px_0_rgba(0,0,0,0.15),0_5px_5px_rgba(0,0,0,0.05)]"
+      ? "shadow-[0_4px_0_rgba(0,0,0,0.1),0_5px_5px_rgba(0,0,0,0.05)] hover:shadow-[0_3px_0_rgba(0,0,0,0.1),0_4px_4px_rgba(0,0,0,0.05)] focus:shadow-[0_1px_0_rgba(0,0,0,0.1),0_2px_2px_rgba(0,0,0,0.05)] hover:-translate-y-0.5 focus:-translate-y-1 active:translate-y-0.5 dark:shadow-[0_4px_0_rgba(0,0,0,0.15),0_5px_5px_rgba(0,0,0,0.05)]"
       : "",
   ];
 
@@ -140,8 +136,8 @@ defineEmits<{
 </script>
 
 <style scoped>
-/* Improve the focus ring visibility for both light and dark modes */
+/* The focus ring comes from the variant classes (studio accent). */
 input:focus {
-  @apply outline-none ring-2 ring-offset-2;
+  outline: none;
 }
 </style>
