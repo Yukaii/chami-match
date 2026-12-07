@@ -13,7 +13,8 @@ export type GameType =
   | "contextual"
   | "relative"
   | "image"
-  | "recall";
+  | "recall"
+  | "mixing";
 
 export interface HSVColor {
   h: number;
@@ -73,6 +74,7 @@ export interface Preferences {
 export type VisionLens = "none" | Dichromacy;
 
 import type { Dichromacy } from "../utils/colorVision";
+import type { MixRecipe } from "../utils/paints";
 import type { AchievementId, RankId } from "../utils/progression";
 
 export type MatTone = "n8" | "n5";
@@ -199,7 +201,8 @@ export interface GameModeInfo {
     | "/context-game"
     | "/relative-game"
     | "/image-game"
-    | "/recall-game";
+    | "/recall-game"
+    | "/mix-game";
 }
 
 export interface JoinedChallenge {
@@ -228,7 +231,9 @@ export interface ColorModeState {
   randomColor: AnyColor;
   userColor: AnyColor;
   colorSpace: ColorSpace;
-  // Mode-specific extras (contextual, recall, image).
+  // Mode-specific extras (contextual, recall, image, mixing).
+  /** Paint Mixing: the recipe shown to the player (null until loaded). */
+  mixRecipe?: MixRecipe | null;
   surroundingColor?: AnyColor;
   colorOptions?: AnyColor[];
   colorVisible?: boolean;

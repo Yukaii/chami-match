@@ -204,6 +204,11 @@
       "selectPrompt": "一致する色を選択：",
       "lastSelection": "前回の選択：",
       "memorizePrompt": "この色を記憶してください！"
+    },
+    "mixing": {
+      "name": "混色モード",
+      "description": "2つの本物の絵の具を頭の中で混ぜて、その色を再現しよう",
+      "instructions": "絵の具の混色は光とは違います。青と黄色で緑になり、補色同士を混ぜるとグレーに近づきます。"
     }
   },
   "colorDifferences": "色の差異",
@@ -274,7 +279,8 @@
         "contextual": "周りの色に惑わされないで。真ん中だけを見て。",
         "relative": "目を細めて、色相ではなく明るさを比べよう。",
         "image": "円で囲まれた場所をよく見て、同じ色見本を選ぼう。",
-        "recall": "よく見て覚えよう：まず色相、次に明るさ。"
+        "recall": "よく見て覚えよう：まず色相、次に明るさ。",
+        "mixing": "絵の具は光とは違うよ。青と黄色で緑に、反対の色同士だとくすんだ色になるの。"
       },
       "reactions": {
         "firstTry": [
@@ -718,5 +724,22 @@
     "updateAvailable": "新しいバージョンが利用できます。",
     "updateAction": "更新",
     "dismiss": "更新通知を閉じる"
+  },
+  "startMixingGame": "混色モード",
+  "mixing": {
+    "recipe": "レシピ",
+    "yourMix": "あなたの混色",
+    "loading": "絵の具を準備中…",
+    "parts": "{n} 部",
+    "pigments": {
+      "titaniumWhite": "チタニウムホワイト",
+      "hansaYellow": "ハンザイエロー",
+      "yellowOchre": "イエローオーカー",
+      "cadmiumRed": "カドミウムレッド",
+      "quinacridoneRose": "キナクリドンローズ",
+      "ultramarine": "ウルトラマリン",
+      "phthaloGreen": "フタログリーン",
+      "burntSienna": "バーントシェンナ"
+    }
   }
 }

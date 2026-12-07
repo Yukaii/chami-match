@@ -70,6 +70,9 @@
               <option value="relative">
                 {{ $t("gameModes.relative.name") }}
               </option>
+              <option value="mixing">
+                {{ $t("gameModes.mixing.name") }}
+              </option>
             </BaseSelect>
           </div>
         </div>
@@ -142,8 +145,12 @@
                 </div>
               </div>
 
-              <!-- Add numeric color differences only for standard mode -->
-              <template v-if="record.gameType === 'standard'">
+              <!-- Numeric color differences for the slider modes -->
+              <template
+                v-if="
+                  record.gameType === 'standard' || record.gameType === 'mixing'
+                "
+              >
                 <div
                   class="mt-3 space-y-1 rounded-lg bg-gray-100 p-2 dark:bg-gray-800"
                 >
