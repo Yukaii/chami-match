@@ -903,4 +903,17 @@ describe("Challenge API", () => {
       expect(textBody).toContain("Challenge not found");
     });
   });
+
+  describe("Crawler / SEO headers", () => {
+    it("should disallow crawlers via /robots.txt and set X-Robots-Tag", async () => {
+      const robotsRes = await app.request("http://localhost/robots.txt");
+      expect(robotsRes.status).toBe(200);
+      expect(await robotsRes.text()).toBe("User-agent: *\nDisallow: /\n");
+      expect(robotsRes.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+
+      const healthRes = await app.request("http://localhost/health");
+      expect(healthRes.status).toBe(200);
+      expect(healthRes.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+    });
+  });
 });

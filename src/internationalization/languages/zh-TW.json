@@ -749,5 +749,51 @@
       "phthaloGreen": "酞菁綠",
       "burntSienna": "熟赭"
     }
+  },
+  "seo": {
+    "ogImageAlt": "Chami Match — 免費線上色彩辨識與顏料混色訓練遊戲",
+    "pages": {
+      "home": {
+        "title": "Chami Match — 免費線上色彩辨識與調色訓練遊戲",
+        "description": "專為創作者與設計師打造的免費網頁色感訓練遊戲。透過標準調色、同時對比、亮度差異、圖片取色、記憶與真實顏料混色 6 種模式，鍛鍊精準色彩感知。"
+      },
+      "standard": {
+        "title": "標準模式 · Chami Match",
+        "description": "使用 HSV、RGB 或 OKLAB 滑桿重現目標顏色，自由調整容差精度與紅綠色覺友善配色，紮實訓練色相、彩度與明度判斷力。"
+      },
+      "contextual": {
+        "title": "情境模式 · Chami Match",
+        "description": "挑戰同時對比錯覺！在相近環境色的干擾下精準辨識中央色塊，訓練真實繪畫與配色中的色彩判斷。"
+      },
+      "relative": {
+        "title": "亮度差異模式 · Chami Match",
+        "description": "判斷兩個顏色之間的明度差距（1–100），鍛鍊素描明暗與視覺對比敏感度。"
+      },
+      "image": {
+        "title": "圖片顏色模式 · Chami Match",
+        "description": "從真實照片與畫室場景中辨識標記點的實際顏色，克服光線與色彩恆常性帶來的視覺偏差。"
+      },
+      "recall": {
+        "title": "記憶模式 · Chami Match",
+        "description": "短暫觀察目標色票後憑記憶重現原色，訓練色彩短期記憶並減少記憶色偏移。"
+      },
+      "mixing": {
+        "title": "調色模式 · Chami Match",
+        "description": "以真實顏料物理混色（Kubelka–Munk）為基礎，在腦中推算群青、漢莎黃等顏料比例的混色結果並調出對應顏色。"
+      },
+      "sketchbook": {
+        "title": "色票本 · Chami Match",
+        "description": "收藏一百塊日常光色色票、重溫與彩芽的畫室故事章節與色感筆記，查看畫師段位與工作室印章。"
+      },
+      "notFound": {
+        "title": "找不到頁面 · Chami Match",
+        "description": "找不到你造訪的頁面，請返回 Chami Match 畫室首頁開始色彩辨識訓練。"
+      }
+    }
+  },
+  "notFound": {
+    "title": "畫室裡找不到這一頁",
+    "description": "連結可能有誤，或這個頁面已經移動了。先回到畫室挑選練習模式吧。",
+    "backHome": "回到畫室首頁"
   }
 }

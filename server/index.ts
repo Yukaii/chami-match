@@ -52,10 +52,15 @@ app.use(
   }),
 );
 
-// Simple middleware for logging
+// Simple middleware for logging and keeping API endpoints out of search indices
 app.use("*", async (c, next) => {
   console.log(`[${c.req.method}] ${c.req.url}`);
   await next();
+  c.header("X-Robots-Tag", "noindex, nofollow");
+});
+
+app.get("/robots.txt", (c) => {
+  return c.text("User-agent: *\nDisallow: /\n");
 });
 
 // Health check endpoint

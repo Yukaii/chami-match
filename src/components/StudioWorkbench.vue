@@ -172,6 +172,9 @@ function openSettings() {
        the leftover height. If a screen is too short even for the mat's
        minimum, the content overflows and this wrapper scrolls. -->
   <div class="h-full overflow-y-auto">
+    <h1 class="sr-only">
+      {{ $t(`gameModes.${modeKey}.name`) }} · {{ $t("mainTitle") }}
+    </h1>
     <div
       class="mx-auto grid h-full w-full max-w-xl grid-cols-1 gap-3 px-3 pt-3 pb-4 max-lg:short:gap-2 max-lg:short:pt-2 max-lg:short:pb-3 lg:max-w-[1400px] lg:grid-cols-[278px_minmax(0,1fr)_252px] lg:gap-[18px] lg:px-5 lg:py-4"
     >

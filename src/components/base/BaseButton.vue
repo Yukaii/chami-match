@@ -1,5 +1,16 @@
 <template>
+  <RouterLink
+    v-if="to && !disabled"
+    :to="to"
+    :class="buttonClasses"
+    @click="onClick"
+  >
+    <span class="relative flex items-center justify-center gap-2">
+      <slot />
+    </span>
+  </RouterLink>
   <button
+    v-else
     :type="type"
     :class="buttonClasses"
     :disabled="disabled"
@@ -13,6 +24,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
+import type { RouteLocationRaw } from "vue-router";
 import { useStudioAudio } from "../../composables/useStudioAudio";
 import { cn } from "../../utils";
 
@@ -44,6 +56,8 @@ const props = withDefaults(
     overrideStyles?: boolean;
     /** Skip the wooden-tap click sound. */
     silent?: boolean;
+    /** Render as a crawlable `<RouterLink>` when provided. */
+    to?: RouteLocationRaw;
   }>(),
   {
     variant: "primary",

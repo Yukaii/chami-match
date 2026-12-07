@@ -11,8 +11,94 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Chami Match" />
-    <meta name="description" content="一個有趣的顏色辨識訓練遊戲！" />
-    <title>Chami Match - 辨識顏色！</title>
+    <meta name="application-name" content="Chami Match" />
+    <meta name="author" content="Yukai" />
+    <meta name="robots" content="index, follow" />
+    <title>Chami Match — 免費線上色彩辨識與調色訓練遊戲</title>
+    <meta
+      name="description"
+      content="專為創作者與設計師打造的免費網頁色感訓練遊戲。透過標準調色、同時對比、亮度差異、圖片取色、記憶與真實顏料混色 6 種模式，鍛鍊精準色彩感知。"
+    />
+    <link rel="canonical" href="https://color.yukai.dev/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Chami Match" />
+    <meta property="og:locale" content="zh_TW" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:locale:alternate" content="zh_CN" />
+    <meta property="og:locale:alternate" content="ja_JP" />
+    <meta property="og:url" content="https://color.yukai.dev/" />
+    <meta
+      property="og:title"
+      content="Chami Match — 免費線上色彩辨識與調色訓練遊戲"
+    />
+    <meta
+      property="og:description"
+      content="專為創作者與設計師打造的免費網頁色感訓練遊戲。透過標準調色、同時對比、亮度差異、圖片取色、記憶與真實顏料混色 6 種模式，鍛鍊精準色彩感知。"
+    />
+    <meta property="og:image" content="https://color.yukai.dev/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
+    <meta
+      property="og:image:alt"
+      content="Chami Match — 免費線上色彩辨識與顏料混色訓練遊戲"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Chami Match — 免費線上色彩辨識與調色訓練遊戲"
+    />
+    <meta
+      name="twitter:description"
+      content="專為創作者與設計師打造的免費網頁色感訓練遊戲。透過標準調色、同時對比、亮度差異、圖片取色、記憶與真實顏料混色 6 種模式，鍛鍊精準色彩感知。"
+    />
+    <meta name="twitter:image" content="https://color.yukai.dev/og.png" />
+    <meta
+      name="twitter:image:alt"
+      content="Chami Match — 免費線上色彩辨識與顏料混色訓練遊戲"
+    />
+    <script id="chami-ld-json" type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://color.yukai.dev/#website",
+            "url": "https://color.yukai.dev/",
+            "name": "Chami Match",
+            "alternateName": "チャミマッチ",
+            "inLanguage": ["zh-TW", "en", "zh-CN", "ja"]
+          },
+          {
+            "@type": ["VideoGame", "WebApplication"],
+            "@id": "https://color.yukai.dev/#app",
+            "name": "Chami Match",
+            "alternateName": "チャミマッチ",
+            "url": "https://color.yukai.dev/",
+            "description": "專為創作者與設計師打造的免費網頁色感訓練遊戲。透過標準調色、同時對比、亮度差異、圖片取色、記憶與真實顏料混色 6 種模式，鍛鍊精準色彩感知。",
+            "image": "https://color.yukai.dev/og.png",
+            "applicationCategory": "GameApplication",
+            "genre": ["Educational", "Puzzle", "Color Perception Training"],
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript",
+            "playMode": ["SinglePlayer", "MultiPlayer"],
+            "inLanguage": ["zh-TW", "en", "zh-CN", "ja"],
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "author": {
+              "@type": "Person",
+              "name": "Yukai",
+              "url": "https://github.com/Yukaii"
+            },
+            "codeRepository": "https://github.com/Yukaii/chami-match"
+          }
+        ]
+      }
+    </script>
     <script>
       // Apply the saved theme before first paint (mirrors src/utils/theme.ts;
       // new visitors with nothing saved get light).
@@ -35,6 +121,35 @@
   </head>
   <body>
     <div id="app"></div>
+    <noscript>
+      <main
+        style="
+          max-width: 640px;
+          margin: 2rem auto;
+          padding: 0 1rem;
+          font-family: sans-serif;
+          line-height: 1.6;
+        "
+      >
+        <h1>Chami Match — 免費線上色彩辨識與調色訓練遊戲</h1>
+        <p>
+          Chami Match
+          是一款在瀏覽器執行的免費色感訓練遊戲，支援繁體中文、簡體中文、英文與日文。請啟用
+          JavaScript 開始遊玩。
+        </p>
+        <nav aria-label="Game modes">
+          <ul>
+            <li><a href="/game">標準模式 — HSV / RGB / OKLAB 色彩調配</a></li>
+            <li><a href="/context-game">情境模式 — 同時對比色彩辨識</a></li>
+            <li><a href="/relative-game">亮度差異模式 — 明度差距判斷</a></li>
+            <li><a href="/image-game">圖片顏色模式 — 真實圖片色彩取樣</a></li>
+            <li><a href="/recall-game">記憶模式 — 色彩短期記憶訓練</a></li>
+            <li><a href="/mix-game">調色模式 — 真實顏料混色推算</a></li>
+            <li><a href="/sketchbook">色票本 — 百色收藏與畫室故事</a></li>
+          </ul>
+        </nav>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

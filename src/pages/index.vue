@@ -21,7 +21,6 @@ import {
   watch,
 } from "vue";
 import { useI18n } from "vue-i18n";
-import { useRouter } from "vue-router";
 import ChallengePopup from "../components/ChallengePopup.vue";
 import BaseButton from "../components/base/BaseButton.vue";
 import { useStoryProgress } from "../composables/useStoryProgress";
@@ -44,7 +43,6 @@ import {
 } from "../utils/studio";
 
 const store = useGameStore();
-const router = useRouter();
 const { t, tm } = useI18n();
 
 // Story scenes load on demand, so the welcome page's bundle stays small.
@@ -69,22 +67,28 @@ function livesFor(type: GameType) {
   return FIXED_LIFE_MODES.includes(type) ? 2 : store.preferences.maxLife || 5;
 }
 
-function startGame() {
-  const mode = currentGameMode.value;
+const lastGameMode = computed((): GameModeInfo => {
+  const lastGameType = store.lastPlayedGameType;
+  return (
+    store.gameModes.find((mode) => mode.type === lastGameType) ??
+    store.gameModes[0]
+  );
+});
+
+function prepareMode(mode: GameModeInfo, rememberLast = true) {
   store.updateGameType(mode.type);
-  store.updateLastPlayedGameType(mode.type); // Save the selected mode
-  store.startOver(); // Initialize a new game
-  router.push(mode.route);
+  if (rememberLast) {
+    store.updateLastPlayedGameType(mode.type);
+  }
+  store.startOver();
+}
+
+function startGame() {
+  prepareMode(currentGameMode.value, true);
 }
 
 function quickStartLastGame() {
-  const lastGameType = store.lastPlayedGameType;
-  const lastGame =
-    store.gameModes.find((mode) => mode.type === lastGameType) ||
-    store.gameModes[0];
-  store.updateGameType(lastGame.type);
-  store.startOver();
-  router.push(lastGame.route);
+  prepareMode(lastGameMode.value, false);
 }
 
 function openSettings() {
@@ -332,6 +336,7 @@ onBeforeUnmount(() => clearInterval(idleTimer));
           variant="paper"
           size="sm"
           class-name="hidden lg:inline-flex"
+          :to="lastGameMode.route"
           @click="quickStartLastGame"
         >
           <PhLightning :size="16" aria-hidden="true" />
@@ -582,7 +587,13 @@ onBeforeUnmount(() => clearInterval(idleTimer));
 
       <!-- Mobile: Start + secondary actions -->
       <div class="flex flex-col gap-2.5 lg:hidden">
-        <BaseButton variant="primary" size="lg" full-width @click="startGame">
+        <BaseButton
+          variant="primary"
+          size="lg"
+          full-width
+          :to="currentGameMode.route"
+          @click="startGame"
+        >
           {{ $t("start") }}
         </BaseButton>
         <div class="grid grid-cols-2 gap-2.5">
@@ -600,7 +611,11 @@ onBeforeUnmount(() => clearInterval(idleTimer));
           >
             {{ $t("serverUnavailableShort") }}
           </p>
-          <BaseButton variant="paper" @click="quickStartLastGame">
+          <BaseButton
+            variant="paper"
+            :to="lastGameMode.route"
+            @click="quickStartLastGame"
+          >
             <PhLightning :size="18" aria-hidden="true" />
             {{ $t("studio.quickStartShort") }}
           </BaseButton>
@@ -720,6 +735,7 @@ onBeforeUnmount(() => clearInterval(idleTimer));
               variant="primary"
               size="lg"
               class-name="min-w-[210px]"
+              :to="currentGameMode.route"
               @click="startGame"
             >
               {{ $t("startGame") }}
@@ -854,6 +870,17 @@ onBeforeUnmount(() => clearInterval(idleTimer));
         </div>
       </aside>
     </div>
+
+    <!-- Direct mode links so crawlers and screen readers can reach every mode -->
+    <nav class="sr-only" :aria-label="$t('studio.modes')">
+      <ul>
+        <li v-for="mode in store.gameModes" :key="mode.type">
+          <RouterLink :to="mode.route" @click="prepareMode(mode)">
+            {{ $t(mode.name) }}
+          </RouterLink>
+        </li>
+      </ul>
+    </nav>
 
     <ChallengePopup />
     <StoryScene
