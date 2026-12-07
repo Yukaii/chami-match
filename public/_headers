@@ -1,5 +1,5 @@
 # Cloudflare Workers Static Assets cache headers.
-# Always revalidate the service worker, web manifest, and HTML entry so
+# Always revalidate the service worker, web manifest, and HTML entries so
 # returning clients and installed PWAs pick up new deploys promptly.
 /sw.js
   Cache-Control: no-cache, no-store, must-revalidate
@@ -8,6 +8,33 @@
   Cache-Control: no-cache
 
 /index.html
+  Cache-Control: no-cache
+
+/
+  Cache-Control: no-cache
+
+/game
+  Cache-Control: no-cache
+
+/context-game
+  Cache-Control: no-cache
+
+/relative-game
+  Cache-Control: no-cache
+
+/image-game
+  Cache-Control: no-cache
+
+/recall-game
+  Cache-Control: no-cache
+
+/mix-game
+  Cache-Control: no-cache
+
+/sketchbook
+  Cache-Control: no-cache
+
+/*.html
   Cache-Control: no-cache
 
 # Vite content-hashes everything under /assets/.

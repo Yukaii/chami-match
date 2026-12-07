@@ -7,39 +7,24 @@ import { chromium } from "playwright-chromium";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const screenshotsDir = path.join(__dirname, "..", "docs", "screenshots");
+const baseUrl = (
+  process.env.SCREENSHOT_BASE_URL || "http://localhost:5173"
+).replace(/\/+$/, "");
 
 // The routes should match the routes in the Vue router
 const routes = [
-  {
-    path: "/",
-    name: "welcome",
-  },
-  {
-    path: "/game",
-    name: "game",
-  },
-  {
-    path: "/context-game",
-    name: "context-game",
-  },
-  {
-    path: "/relative-game",
-    name: "relative-game",
-  },
-  {
-    path: "/image-game",
-    name: "image-game",
-  },
-  {
-    path: "/recall-game",
-    name: "recall-game",
-  },
+  { path: "/", name: "welcome" },
+  { path: "/game", name: "game" },
+  { path: "/context-game", name: "context-game" },
+  { path: "/relative-game", name: "relative-game" },
+  { path: "/image-game", name: "image-game", waitMs: 2000 },
+  { path: "/recall-game", name: "recall-game" },
+  { path: "/mix-game", name: "mix-game", waitMs: 1200 },
+  { path: "/sketchbook", name: "sketchbook" },
 ];
 
 // Dimensions to capture
-const dimensions = [
-  { width: 375, height: 667, name: "mobile" }, // iPhone SE
-];
+const dimensions = [{ width: 390, height: 844, name: "mobile" }];
 
 // Color schemes to capture
 const colorSchemes = [
@@ -49,52 +34,51 @@ const colorSchemes = [
 
 // Languages to capture
 const languages = [
-  { code: "ja", name: "Japanese" },
-  { code: "en", name: "English" },
   { code: "zh-TW", name: "Traditional Chinese" },
+  { code: "en", name: "English" },
+  { code: "ja", name: "Japanese" },
 ];
 
 async function captureScreenshots() {
-  console.log("Starting screenshot generation...");
+  console.log(`Starting screenshot generation against ${baseUrl}...`);
+  await fs.mkdir(screenshotsDir, { recursive: true });
 
-  // Create screenshots directory if it doesn't exist
-  try {
-    await fs.mkdir(screenshotsDir, { recursive: true });
-    console.log(`Created screenshots directory at: ${screenshotsDir}`);
-  } catch (err) {
-    console.log("Screenshots directory already exists");
-  }
-
-  // Start a browser instance
   const browser = await chromium.launch();
 
   try {
-    // Loop through each language
     for (const language of languages) {
-      console.log(
-        `Capturing screenshots for ${language.name} (${language.code})`,
-      );
-
-      // Loop through each color scheme
       for (const colorScheme of colorSchemes) {
-        console.log(
-          `Capturing ${language.name} screenshots in ${colorScheme.name} mode`,
-        );
-
-        // Loop through each dimension
         for (const dimension of dimensions) {
           console.log(
-            `Capturing ${language.name} screenshots in ${colorScheme.name} mode for ${dimension.name} (${dimension.width}x${dimension.height})`,
+            `Capturing ${language.code} (${colorScheme.name}, ${dimension.width}x${dimension.height})`,
           );
 
-          // Create a new context with the specific viewport size, color scheme, and language
           const context = await browser.newContext({
             viewport: { width: dimension.width, height: dimension.height },
+            deviceScaleFactor: 2,
             colorScheme: colorScheme.scheme,
             locale: language.code,
           });
 
-          // Create language, dimension and color scheme specific directory
+          // Pin locale, explicit theme (new visitors default to light even
+          // when prefers-color-scheme is dark), and mark the prologue seen so
+          // the welcome screen isn't covered by the intro dialog.
+          await context.addInitScript(
+            ({ lang, theme }) => {
+              localStorage.setItem("lang", lang);
+              localStorage.setItem("theme", theme);
+              localStorage.setItem(
+                "storySeen",
+                JSON.stringify({
+                  prologue: true,
+                  chapters: [1],
+                  finale: false,
+                }),
+              );
+            },
+            { lang: language.code, theme: colorScheme.name },
+          );
+
           const modeDir = path.join(
             screenshotsDir,
             language.code,
@@ -103,30 +87,17 @@ async function captureScreenshots() {
           );
           await fs.mkdir(modeDir, { recursive: true });
 
-          // Create a new page
           const page = await context.newPage();
 
-          // Loop through each route and take a screenshot
           for (const route of routes) {
-            const url = `http://localhost:5173${route.path}`;
-            console.log(
-              `Navigating to ${url} (${language.name}, ${colorScheme.name} mode)`,
-            );
-
+            const url = `${baseUrl}${route.path}`;
             await page.goto(url, { waitUntil: "networkidle" });
+            await page.waitForTimeout(route.waitMs ?? 800);
 
-            // Wait a moment for any animations to complete
-            await page.waitForTimeout(1000);
-
-            // Take the screenshot
             const screenshotPath = path.join(modeDir, `${route.name}.png`);
-            await page.screenshot({
-              path: screenshotPath,
-              // Viewport only
-            });
-
+            await page.screenshot({ path: screenshotPath });
             console.log(
-              `Saved ${language.name} ${colorScheme.name} mode screenshot to: ${screenshotPath}`,
+              `  saved ${path.relative(screenshotsDir, screenshotPath)}`,
             );
           }
 
@@ -134,19 +105,10 @@ async function captureScreenshots() {
         }
       }
     }
-  } catch (error) {
-    console.error("Error taking screenshots:", error);
   } finally {
     await browser.close();
-    console.log("Screenshot generation completed");
+    console.log("Screenshot generation completed.");
   }
 }
 
-// Make sure Vite dev server is running before starting
-console.log("Make sure your Vite dev server is running (npm run dev)");
-console.log(
-  "Port is set to 5173. If different, please adjust the URL in the script.",
-);
-console.log("Waiting 3 seconds before starting...");
-
-setTimeout(captureScreenshots, 3000);
+await captureScreenshots();

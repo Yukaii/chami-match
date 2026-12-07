@@ -76,8 +76,6 @@ const dailyPercent = computed(() => {
   return `${Math.min(100, Math.round((todayMatched / Math.max(1, goal)) * 100))}%`;
 });
 
-useHead({ title: () => `${t("sketchbook.title")} · ${t("mainTitle")}` });
-
 interface Square {
   number: number;
   swatch: BookSwatch | null;
@@ -150,7 +148,6 @@ function practiceChapterMode(chapter: ChapterNumber) {
   store.updateGameType(mode.type);
   store.updateLastPlayedGameType(mode.type);
   store.startOver();
-  void router.push(mode.route);
 }
 
 const progressPercent = computed(
@@ -536,6 +533,7 @@ function lockedText(chapter: ChapterNumber) {
               variant="paper"
               size="sm"
               class-name="mt-2.5"
+              :to="ch.modeInfo.route"
               @click="practiceChapterMode(ch.chapter)"
             >
               {{ $t("scene.practiceMode", { mode: $t(ch.modeInfo.name) }) }}

@@ -749,5 +749,51 @@
       "phthaloGreen": "Phthalo Green",
       "burntSienna": "Burnt Sienna"
     }
+  },
+  "seo": {
+    "ogImageAlt": "Chami Match — Free browser-based color perception and pigment mixing training game",
+    "pages": {
+      "home": {
+        "title": "Chami Match — Color Perception & Mixing Training Game",
+        "description": "Free browser-based color perception training game for artists and designers. Train hue, value, simultaneous contrast, color memory, and real pigment mixing across 6 modes."
+      },
+      "standard": {
+        "title": "Standard Mode · Chami Match",
+        "description": "Match target colors with HSV, RGB, or OKLAB sliders. Adjust precision and color mode—including protan-safe and deutan-safe palettes—to sharpen your eye."
+      },
+      "contextual": {
+        "title": "Contextual Mode · Chami Match",
+        "description": "Beat simultaneous contrast illusions by matching a center swatch surrounded by distracting hues. Train accurate color judgment in context."
+      },
+      "relative": {
+        "title": "Value Difference Mode · Chami Match",
+        "description": "Estimate the brightness difference between two colors on a 1–100 scale. Build strong tonal and value perception for painting and UI design."
+      },
+      "image": {
+        "title": "Image Color Mode · Chami Match",
+        "description": "Sample and identify real-world colors directly from photographs and studio scenes. Overcome color constancy and lighting shifts."
+      },
+      "recall": {
+        "title": "Recall Mode · Chami Match",
+        "description": "Train your color memory: study a swatch before it flips away, then pick the exact match from memory."
+      },
+      "mixing": {
+        "title": "Paint Mixing Mode · Chami Match",
+        "description": "Predict real subtractive pigment mixes (Kubelka–Munk) in your head—like ultramarine and hansa yellow—then dial in the resulting hue."
+      },
+      "sketchbook": {
+        "title": "Swatch Book · Chami Match",
+        "description": "Track your 100 everyday swatches, replay studio story chapters with Aya, read color-perception notes, and collect painter ranks and studio stamps."
+      },
+      "notFound": {
+        "title": "Page Not Found · Chami Match",
+        "description": "This page could not be found in Chami Match. Return to the studio to play color perception training modes."
+      }
+    }
+  },
+  "notFound": {
+    "title": "This page isn't in the studio",
+    "description": "The link may be broken or the page may have moved. Head back to pick a color mode.",
+    "backHome": "Back to the studio"
   }
 }

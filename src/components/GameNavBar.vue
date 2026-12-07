@@ -1,18 +1,12 @@
 <script setup lang="ts">
-import { useRouter } from "vue-router";
 import { useGameStore } from "../stores/game";
 import { PhTrophy } from "@phosphor-icons/vue";
 import BaseButton from "./base/BaseButton.vue";
 
-const router = useRouter();
 const store = useGameStore();
 const emit = defineEmits<{
   startOver: [];
 }>();
-
-function goToHome() {
-  router.push("/");
-}
 
 function startOver() {
   // Use the Pinia store to reset
@@ -40,7 +34,7 @@ function startChallenge() {
     :aria-label="$t('studio.gameNav')"
   >
     <div class="flex items-center gap-2">
-      <BaseButton variant="paper" size="sm" @click="goToHome">
+      <BaseButton variant="paper" size="sm" to="/">
         <span aria-hidden="true">←</span> {{ $t("home") }}
       </BaseButton>
 
