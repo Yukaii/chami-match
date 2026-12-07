@@ -19,7 +19,7 @@ export type StudioSound =
   | "combo" // streak milestone
   | "pageTurn" // story dialogue advance / scene open
   | "voiceAya" // soft syllable pip for Aya dialogue typewriter
-  | "voiceYanagi" // warmer lower pip for Prof. Yanagi dialogue typewriter
+  | "voiceYanagi" // cooler, lower pip for Yanagi-senpai dialogue typewriter
   | "tick" // wooden metronome tick for Recall countdown
   | "cardFlip" // crisp parchment flip when Recall hides the swatch
   | "swatchPin"; // delicate pin tap when inspecting a swatch
@@ -300,7 +300,7 @@ function playVoiceAya(c: AudioContext, now: number): void {
 }
 
 function playVoiceYanagi(c: AudioContext, now: number): void {
-  playVoicePip(c, now, 315);
+  playVoicePip(c, now, 430);
 }
 
 function playTick(c: AudioContext, now: number): void {

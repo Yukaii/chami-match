@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// An illustrated portrait of Aya or Prof. Yanagi on its cream paper ground.
+// An illustrated portrait of Aya or Yanagi-senpai on its cream paper ground.
 // Size it with a class on the component; the art fills it. `crop` picks
 // the bust (cards) or the face crop (small avatars); `lgCrop` switches crop
 // at the lg breakpoint through <picture>, so only one file downloads.
@@ -84,7 +84,7 @@ const ayaFallback = computed(() => props.expression as AyaExpression);
         alt=""
         decoding="async"
         draggable="false"
-        class="size-full object-cover object-[50%_15%] select-none"
+        class="size-full object-cover object-top select-none"
         :style="
           zoom !== 1
             ? { transform: `scale(${zoom})`, transformOrigin: '50% 28%' }

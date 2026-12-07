@@ -76,16 +76,16 @@ export function studioCanvasUrls(): string[] {
     .filter((url): url is string => Boolean(url));
 }
 
-// Yanagi's lines carry little punctuation, so his face is chosen per line.
+// Yanagi's lines carry little punctuation, so her face is chosen per line.
 // Keys are `${scene}:${line index}`; the line arrays have the same shape
-// in every locale. Lines not listed use "neutral".
+// in every locale. Lines not listed use "neutral" (her composed default).
 const YANAGI_LINES: Partial<Record<string, YanagiExpression>> = {
-  "2:2": "warm", // laughs about the rosy gray pot
-  "2:4": "wistful", // recognizes the linen book
-  "4:2": "warm", // "Caught me."
-  "4:4": "wistful", // the burnout years
-  "4:5": "warm", // "The rest are yours."
-  "5:2": "warm", // the gallery wall is ready
+  "2:4": "wistful", // recognizes her old linen book
+  "4:2": "warm", // "Caught me." (flustered)
+  "4:4": "wistful", // the burnout spring
+  "4:5": "wistful", // couldn't finish it alone
+  "5:2": "warm", // "Aya, your colors are lovely."
+  "finale:6": "warm", // "next spring, start a new book with me?"
 };
 
 export function yanagiExpressionFor(
