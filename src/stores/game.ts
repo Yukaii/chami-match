@@ -36,6 +36,7 @@ import type {
   RelativeModeState,
   RoundEvent,
   Session,
+  VisionLens,
 } from "../types/game";
 import type { SubmitAttemptPayload } from "../types/challenge";
 import { createGameMode, type GameMode } from "./modes";
@@ -252,6 +253,10 @@ export const useGameStore = defineStore("game", {
     },
     soundMuted(state): boolean {
       return state.preferences.soundMuted === true;
+    },
+    visionLens(state): VisionLens {
+      const lens = state.preferences.visionLens;
+      return lens === "protan" || lens === "deutan" ? lens : "none";
     },
 
     // Current game mode state accessors
@@ -699,6 +704,10 @@ export const useGameStore = defineStore("game", {
 
     updateSoundMuted(muted: boolean): void {
       this.preferences.soundMuted = muted;
+    },
+
+    updateVisionLens(lens: VisionLens): void {
+      this.preferences.visionLens = lens;
     },
 
     /** Record story scenes as seen (they stay replayable). */

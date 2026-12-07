@@ -26,6 +26,17 @@ const MACHADO: Record<Dichromacy, readonly number[]> = {
   ],
 };
 
+/**
+ * The matrix as an SVG `<feColorMatrix type="matrix">` value (4×5, alpha
+ * passed through). feColorMatrix works in linear RGB by default, which is
+ * the space these matrices expect.
+ */
+export function feColorMatrixValues(type: Dichromacy): string {
+  const m = MACHADO[type];
+  const row = (i: number) => `${m[i]} ${m[i + 1]} ${m[i + 2]} 0 0`;
+  return [row(0), row(3), row(6), "0 0 0 1 0"].join("  ");
+}
+
 /** Which deficiency a colour mode targets, or null for the regular modes. */
 export function dichromacyFor(mode: ColorMode | undefined): Dichromacy | null {
   if (mode === "Protan") return "protan";

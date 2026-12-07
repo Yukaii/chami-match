@@ -134,7 +134,16 @@
     "confirmReset": "重設將會清除所有遊戲資料與設定。此動作無法復原。",
     "resetGameData": "重設遊戲資料",
     "resetConfirmation": "重設遊戲資料",
-    "resetWarning": "確定要重設遊戲資料嗎？目前的所有進度都會遺失。"
+    "resetWarning": "確定要重設遊戲資料嗎？目前的所有進度都會遺失。",
+    "visionLens": {
+      "label": "色覺模擬",
+      "options": {
+        "none": "關閉",
+        "protan": "第一型（紅色盲）",
+        "deutan": "第二型（綠色盲）"
+      },
+      "hint": "以紅綠色盲的視角觀看整個畫室。關閉即可恢復正常遊玩。"
+    }
   },
   "about": {
     "title": "關於遊戲",
