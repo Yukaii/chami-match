@@ -107,7 +107,14 @@
       "label": "精度"
     },
     "colorMode": {
-      "label": "カラーモード"
+      "label": "カラーモード",
+      "options": {
+        "color": "カラー",
+        "bw": "白黒",
+        "protan": "P型向け",
+        "deutan": "D型向け"
+      },
+      "redGreenSafeHint": "赤緑色覚異常向け：すべての色が P型／D型の色覚で見分けられる範囲（青と黄、彩度、明度）に収まります。"
     },
     "colorSpace": {
       "label": "色空間"

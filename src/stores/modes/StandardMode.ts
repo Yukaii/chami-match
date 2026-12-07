@@ -15,7 +15,13 @@ import type {
   RGBColor,
 } from "../../types/game";
 import { asHSV, asOklab, asRGB } from "../../utils/colorTypes";
+import { dichromacyFor, perceivedDistance } from "../../utils/colorVision";
 import { BaseMode } from "./BaseMode";
+
+// OKLab ΔE: ~0.02 is barely noticeable, so 0.03 keeps wrong answers visibly
+// different while staying "similar" (unfiltered, ~11% fall under 0.02).
+const MIN_DISTRACTOR_DISTANCE = 0.03;
+const MAX_DISTRACTOR_ATTEMPTS = 20;
 
 export class StandardMode extends BaseMode<ColorModeState> {
   colorSpace: ColorSpace;
@@ -58,13 +64,13 @@ export class StandardMode extends BaseMode<ColorModeState> {
         };
         break;
       }
-      // case "Color":
+      // "Color", plus the red–green-safe "Protan" / "Deutan"
       default: {
-        hsvColor = {
+        hsvColor = this.fitToColorVision({
           h: Math.floor(Math.random() * 360),
           s: Math.floor(Math.random() * 100),
           v: Math.floor(Math.random() * 95) + 5,
-        };
+        });
         break;
       }
     }
@@ -81,6 +87,37 @@ export class StandardMode extends BaseMode<ColorModeState> {
       return { L, a, b }; // Return only OKLAB values
     }
     return hsvColor; // Default to HSV
+  }
+
+  /**
+   * A wrong answer near `target` (each HSV channel within ±`spread`), for the
+   * multiple-choice modes. In the red–green-safe colour modes it is kept in
+   * the player's gamut and retried until it looks different from the target
+   * to them; otherwise a red/green nudge could make it identical.
+   */
+  generateDistractor(target: HSVColor, spread = 15): HSVColor {
+    const type = dichromacyFor(this.options.colorMode);
+    const nudge = (): HSVColor => {
+      const vary = () => Math.random() * spread * 2 - spread;
+      const clamp = (n: number) => Math.round(Math.max(0, Math.min(100, n)));
+      return this.fitToColorVision({
+        h: Math.round((target.h + vary() + 360) % 360),
+        s: clamp(target.s + vary()),
+        v: clamp(target.v + vary()),
+      });
+    };
+
+    let candidate = nudge();
+    for (
+      let attempt = 0;
+      type &&
+      attempt < MAX_DISTRACTOR_ATTEMPTS &&
+      perceivedDistance(candidate, target, type) < MIN_DISTRACTOR_DISTANCE;
+      attempt++
+    ) {
+      candidate = nudge();
+    }
+    return candidate;
   }
 
   // Helper method to convert HSV to RGB (used internally)

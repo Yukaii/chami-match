@@ -107,7 +107,14 @@
       "label": "Precision"
     },
     "colorMode": {
-      "label": "Color Mode"
+      "label": "Color Mode",
+      "options": {
+        "color": "Color",
+        "bw": "B/W",
+        "protan": "Protan-safe",
+        "deutan": "Deutan-safe"
+      },
+      "redGreenSafeHint": "For red–green color blindness: every color stays within what protan/deutan vision can tell apart (blue–yellow, saturation and brightness)."
     },
     "colorSpace": {
       "label": "Color Space"

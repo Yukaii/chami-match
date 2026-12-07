@@ -208,16 +208,22 @@
         }}</label>
         <div class="flex flex-wrap gap-2">
           <BaseButton
-            v-for="value in ['Color', 'B/W']"
-            :key="value"
-            :variant="settings.mode === value ? 'primary' : 'paper'"
+            v-for="option in colorModeOptions"
+            :key="option.value"
+            :variant="settings.mode === option.value ? 'primary' : 'paper'"
             size="sm"
             is3d
-            @click="settings.mode = value"
+            @click="settings.mode = option.value"
           >
-            {{ value }}
+            {{ $t(`settings.colorMode.options.${option.key}`) }}
           </BaseButton>
         </div>
+        <p
+          v-if="settings.mode === 'Protan' || settings.mode === 'Deutan'"
+          class="mt-2 text-sm text-ink-muted"
+        >
+          {{ $t("settings.colorMode.redGreenSafeHint") }}
+        </p>
       </div>
 
       <!-- Color Space - Only shown in standard mode -->
@@ -366,6 +372,14 @@ const isBasicGameType = computed(
 );
 
 const isNotImageMode = computed(() => store.gameType !== "image");
+
+// Stored values stay as-is ("B/W" was persisted long before i18n labels).
+const colorModeOptions: { value: ColorMode; key: string }[] = [
+  { value: "Color", key: "color" },
+  { value: "B/W", key: "bw" },
+  { value: "Protan", key: "protan" },
+  { value: "Deutan", key: "deutan" },
+];
 
 // `mode` and `colorSpace` are widened to string because the template assigns
 // them from inline literal lists (inferred as string[]); onApply narrows them.

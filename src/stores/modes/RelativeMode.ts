@@ -35,13 +35,13 @@ export class RelativeMode extends BaseMode<RelativeModeState> {
           v: Math.floor(Math.random() * 95) + 5,
         };
       }
-      // case "Color":
+      // "Color", plus the red–green-safe "Protan" / "Deutan"
       default: {
-        return {
+        return this.fitToColorVision({
           h: Math.floor(Math.random() * 360),
           s: Math.floor(Math.random() * 100),
           v: Math.floor(Math.random() * 95) + 5,
-        };
+        });
       }
     }
   }
