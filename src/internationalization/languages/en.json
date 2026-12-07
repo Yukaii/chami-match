@@ -16,7 +16,10 @@
     "done": "Done",
     "setupInfo": "Set up a challenge for your friends based on the current game settings.",
     "expiresAt": "Expires At",
-    "expiresOn": "Expires: {date}"
+    "expiresOn": "Expires: {date}",
+    "yourName": "Your Name",
+    "yourNameHint": "Shown on the leaderboard so friends know it's you.",
+    "yourNameRequired": "Pick a name to show on the leaderboard."
   },
   "joinChallenge": "Join a Challenge",
   "joinChallengeConfirmTitle": "Join Challenge?",

@@ -12,7 +12,10 @@
     "done": "完成",
     "setupInfo": "以目前的遊戲設定建立挑戰",
     "expiresAt": "有效期限",
-    "expiresOn": "有效期限：{date}"
+    "expiresOn": "有效期限：{date}",
+    "yourName": "你的名字",
+    "yourNameHint": "會顯示在排行榜上，讓朋友認出你。",
+    "yourNameRequired": "請先取個名字，才能顯示在排行榜上。"
   },
   "challengeMode": "挑戰模式",
   "challengeFriends": "挑戰好友",

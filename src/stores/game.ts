@@ -40,6 +40,9 @@ import type {
 import type { SubmitAttemptPayload } from "../types/challenge";
 import { createGameMode, type GameMode } from "./modes";
 
+/** Name every new player starts with; challenge forms ask to replace it. */
+export const DEFAULT_DISPLAY_NAME = "Player";
+
 export interface GameState {
   // Persistent (localStorage via VueUse); Pinia unwraps these refs.
   sessions: RemovableRef<Session[]>;
@@ -119,7 +122,7 @@ export const useGameStore = defineStore("game", {
       enableConfetti: true,
       lastPlayedGameType: null, // Track the last played game type
       recallTimeout: 5, // Default recall timeout
-      displayName: "Player", // Default display name
+      displayName: DEFAULT_DISPLAY_NAME,
     }),
     history: useStorage<HistoryRecord[]>("history", []),
 

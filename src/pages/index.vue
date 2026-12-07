@@ -21,7 +21,7 @@ import {
   watch,
 } from "vue";
 import { useI18n } from "vue-i18n";
-import { useRoute, useRouter } from "vue-router";
+import { useRouter } from "vue-router";
 import ChallengePopup from "../components/ChallengePopup.vue";
 import BaseButton from "../components/base/BaseButton.vue";
 import { useStoryProgress } from "../composables/useStoryProgress";
@@ -45,7 +45,6 @@ import {
 
 const store = useGameStore();
 const router = useRouter();
-const route = useRoute();
 const { t, tm } = useI18n();
 
 // Story scenes load on demand, so the welcome page's bundle stays small.
@@ -265,17 +264,7 @@ onMounted(() => {
   const plan = planScenes(story.matched.value, store.storySeen);
   if (plan.markSeen.length) store.markScenesSeen(plan.markSeen);
   if (plan.play.length) playScenes(plan.play);
-
-  // Check for challenge code in URL query params
-  const codeFromQuery = route.query.challengeCode;
-  if (
-    codeFromQuery &&
-    typeof codeFromQuery === "string" &&
-    codeFromQuery.length === 6
-  ) {
-    // The ChallengePopup's onMounted hook handles the code check.
-    store.toggleChallengePopup();
-  }
+  // Invite links (?challengeCode=) are handled by ChallengePopup.
 });
 
 onBeforeUnmount(() => clearInterval(idleTimer));

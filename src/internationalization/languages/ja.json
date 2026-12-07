@@ -12,7 +12,10 @@
     "done": "完了",
     "setupInfo": "現在の設定でチャレンジを作成します。",
     "expiresAt": "有効期限",
-    "expiresOn": "有効期限：{date}"
+    "expiresOn": "有効期限：{date}",
+    "yourName": "あなたの名前",
+    "yourNameHint": "ランキングに表示され、友だちがあなただと分かります。",
+    "yourNameRequired": "ランキングに表示する名前を入力してください。"
   },
   "challengeMode": "チャレンジモード",
   "challengeFriends": "フレンドをチャレンジ",
