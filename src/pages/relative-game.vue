@@ -1,10 +1,32 @@
 <script setup lang="ts">
-import { computed, onMounted } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useGameStore } from "../stores/game";
 import BaseButton from "../components/base/BaseButton.vue";
 import BaseSlider from "../components/base/BaseSlider.vue";
 
 const store = useGameStore();
+const dragging = ref(false);
+
+function onKeydown(event: KeyboardEvent) {
+  if (
+    event.key !== "Enter" ||
+    event.repeat ||
+    document.querySelector('[role="dialog"]')
+  ) {
+    return;
+  }
+  const target = event.target;
+  if (
+    target instanceof HTMLElement &&
+    target.closest("button, a, select, textarea, input:not([type='range'])")
+  ) {
+    return;
+  }
+  if (store.relativeColors?.color1) {
+    event.preventDefault();
+    submit();
+  }
+}
 
 // Ensure the relative mode is initialized when component loads
 onMounted(() => {
@@ -16,6 +38,11 @@ onMounted(() => {
   else if (!store.relativeColors || !store.relativeColors.color1) {
     store.startNewRound();
   }
+  window.addEventListener("keydown", onKeydown);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("keydown", onKeydown);
 });
 
 // Create a computed property for the slider - using proper Pinia reactivity
@@ -34,7 +61,7 @@ function submit() {
 </script>
 
 <template>
-  <StudioWorkbench>
+  <StudioWorkbench :aya-expression="dragging ? 'thinking' : 'neutral'">
     <template v-if="store.relativeColors?.color1">
       <p class="text-center text-sm text-ink-soft">
         {{ $t("gameModes.relative.instructions") }}
@@ -42,7 +69,7 @@ function submit() {
 
       <!-- Two chips on the neutral mat -->
       <NeutralViewingMat fill>
-        <div class="relative-pair">
+        <div :key="store.currentRound" class="relative-pair swatch-enter">
           <div
             class="relative-chip rounded-[10px] border-2 border-white shadow-lg"
             :style="`background-color: hsl(${store.relativeColors.color1.h}, ${store.relativeColors.color1.s}%, ${store.relativeColors.color1.v}%)`"
@@ -70,6 +97,7 @@ function submit() {
           :min="1"
           :max="100"
           variant="default"
+          @active="(v) => (dragging = v)"
         />
       </template>
 

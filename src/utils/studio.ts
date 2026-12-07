@@ -1,6 +1,11 @@
 // Presentation helpers for the Paint Studio UI. Display only: nothing here
 // feeds back into game logic.
-import type { AnyColor, GameType } from "../types/game";
+import type {
+  AnyColor,
+  GameType,
+  HistoryRecord,
+  MissHint,
+} from "../types/game";
 import { hsvToRgb } from "./index";
 import { oklabToRgb } from "./colorSpaceUtils";
 
@@ -68,4 +73,124 @@ export function isStreakMilestone(streak: number): boolean {
 export function nextStreakMilestone(streak: number): number {
   for (const m of [5, 10, 20]) if (streak < m) return m;
   return (Math.floor(streak / 10) + 1) * 10;
+}
+
+/**
+ * Normalized max channel error (0 = exact) for slider-based rounds
+ * (standard, relative), matching the scoring scale used by checkGuess().
+ * Returns undefined for option-based modes.
+ */
+export function computeRoundDelta(
+  record: Pick<HistoryRecord, "type" | "gameType"> & {
+    actualColor?: AnyColor;
+    guessedColor?: AnyColor;
+    colorSpace?: string;
+    actualDifference?: number;
+    guessedDifference?: number;
+  },
+): number | undefined {
+  if (
+    record.type === "difference" &&
+    typeof record.actualDifference === "number" &&
+    typeof record.guessedDifference === "number"
+  ) {
+    return Math.round(
+      Math.abs(record.actualDifference - record.guessedDifference),
+    );
+  }
+  if (record.gameType !== "standard") return undefined;
+  const actual = record.actualColor;
+  const guess = record.guessedColor;
+  if (!actual || !guess) return undefined;
+
+  if (
+    record.colorSpace === "rgb" ||
+    ("r" in actual && "g" in actual && "b" in actual)
+  ) {
+    const dr = Math.abs((actual.r ?? 0) - (guess.r ?? 0)) / 2.55;
+    const dg = Math.abs((actual.g ?? 0) - (guess.g ?? 0)) / 2.55;
+    const db = Math.abs((actual.b ?? 0) - (guess.b ?? 0)) / 2.55;
+    return Math.round(Math.max(dr, dg, db));
+  }
+  if (
+    record.colorSpace === "oklab" ||
+    ("L" in actual && "a" in actual && "b" in actual)
+  ) {
+    const dL = Math.abs((actual.L ?? 0) - (guess.L ?? 0));
+    const da = Math.abs((actual.a ?? 0) - (guess.a ?? 0)) / 2;
+    const db = Math.abs((actual.b ?? 0) - (guess.b ?? 0)) / 2;
+    return Math.round(Math.max(dL, da, db));
+  }
+  const dh = Math.abs((actual.h ?? 0) - (guess.h ?? 0));
+  const ds = Math.abs((actual.s ?? 0) - (guess.s ?? 0));
+  const dv = Math.abs((actual.v ?? 0) - (guess.v ?? 0));
+  return Math.round(Math.max(dh, ds, dv));
+}
+
+/**
+ * Computes a gentle, non-spoiler directional hint for Aya when a slider
+ * guess misses, focusing on whichever perceptual axis is furthest off.
+ */
+export function computeMissHint(
+  record: HistoryRecord,
+  precision: number,
+): MissHint | undefined {
+  if (record.type === "difference") {
+    if (record.guessedDifference < record.actualDifference) return "widerGap";
+    if (record.guessedDifference > record.actualDifference)
+      return "narrowerGap";
+    return undefined;
+  }
+  if (record.gameType !== "standard") return undefined;
+  const actual = record.actualColor;
+  const guess = record.guessedColor;
+  if (!actual || !guess) return undefined;
+
+  if (
+    record.colorSpace === "rgb" ||
+    ("r" in actual && "g" in actual && "b" in actual)
+  ) {
+    const lumActual =
+      0.299 * (actual.r ?? 0) +
+      0.587 * (actual.g ?? 0) +
+      0.114 * (actual.b ?? 0);
+    const lumGuess =
+      0.299 * (guess.r ?? 0) + 0.587 * (guess.g ?? 0) + 0.114 * (guess.b ?? 0);
+    const lumDiffPct = (lumActual - lumGuess) / 2.55;
+    if (Math.abs(lumDiffPct) > precision * 0.75) {
+      return lumDiffPct > 0 ? "lighter" : "darker";
+    }
+    return "hueShift";
+  }
+
+  if (
+    record.colorSpace === "oklab" ||
+    ("L" in actual && "a" in actual && "b" in actual)
+  ) {
+    const dL = (actual.L ?? 0) - (guess.L ?? 0);
+    const da = Math.abs((actual.a ?? 0) - (guess.a ?? 0)) / 2;
+    const db = Math.abs((actual.b ?? 0) - (guess.b ?? 0)) / 2;
+    if (Math.abs(dL) >= Math.max(da, db)) {
+      return dL > 0 ? "lighter" : "darker";
+    }
+    return "hueShift";
+  }
+
+  // HSV: normalize hue to shortest-arc 0..100 scale so "value before hue"
+  // isn't drowned out by raw 0..360 degree numbers when lightness is far off.
+  const dv = (actual.v ?? 0) - (guess.v ?? 0);
+  const ds = (actual.s ?? 0) - (guess.s ?? 0);
+  const rawDh = Math.abs((actual.h ?? 0) - (guess.h ?? 0));
+  const hueScore = Math.min(rawDh, 360 - rawDh) / 1.8; // 0..100
+  const absV = Math.abs(dv);
+  const absS = Math.abs(ds);
+
+  if (absV > precision && absV >= absS && absV >= hueScore * 0.85) {
+    return dv > 0 ? "lighter" : "darker";
+  }
+  if (absS > precision && absS >= hueScore) {
+    return ds > 0 ? "moreVivid" : "lessVivid";
+  }
+  if (rawDh > precision) return "hueShift";
+  return undefined;
 }

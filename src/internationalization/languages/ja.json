@@ -279,14 +279,35 @@
           "{n}回連続！アトリエも大喜び！"
         ],
         "chapterUnlocked": "新しい章「{title}」が開いたよ！",
-        "bookComplete": "100マス目！色見本帳が完成だよ！"
+        "bookComplete": "100マス目！色見本帳が完成だよ！",
+        "bullseye": "Δ {d}！ほとんどぴったりだよ！",
+        "clutch": "最後のライフで決めたね！すごい集中力。",
+        "roundEnded": "難しい色だったね。次の色見本にいこう！"
+      },
+      "hints": {
+        "lighter": "少し暗いかも。明るさを少し上げてみて。",
+        "darker": "ちょっと明るすぎかな。明度を下げてみよう。",
+        "moreVivid": "少し淡いかも。彩度をもう少し足してみて。",
+        "lessVivid": "鮮やかすぎるよ。彩度を少しおさえてね。",
+        "hueShift": "明るさは近いよ！色相を少し動かしてみて。",
+        "widerGap": "明度の差はもう少し大きいみたい。",
+        "narrowerGap": "そこまで離れてないよ。差を少し小さくね。"
       }
     },
     "sound": "効果音",
     "goldStamp": "金箔スタンプ",
     "quickStartShort": "前回のモード",
     "milestoneReached": "{m}連勝達成！次の目標へ。",
-    "swatchBook": "色見本帳"
+    "swatchBook": "色見本帳",
+    "blindMixHint": "提出するまで非表示",
+    "readChapter": "第{n}章を読む →",
+    "readFinale": "フィナーレを読む →",
+    "chapterPick": "第{n}章のおすすめ",
+    "imageSource": {
+      "label": "キャンバス",
+      "studio": "アトリエ画",
+      "photos": "写真"
+    }
   },
   "sketchbook": {
     "title": "色見本帳",
@@ -307,7 +328,10 @@
     "postcardWorking": "ポストカードを描いてるよ…",
     "postcardSaved": "ポストカードを保存したよ！",
     "postcardFailed": "ポストカードを作れませんでした。もう一度試してね。",
-    "storyProgress": "ストーリーの進み具合"
+    "storyProgress": "ストーリーの進み具合",
+    "readNote": "ノートを開く",
+    "tabBook": "色見本帳",
+    "tabStamps": "アトリエバッジ"
   },
   "scene": {
     "label": "ストーリーシーン",
@@ -316,7 +340,99 @@
     "continue": "つづける",
     "lessonLabel": "アトリエノート",
     "hint": "タップ・Enter・スペースで次へ",
-    "postcardPrompt": "彩芽からの百色ポストカード"
+    "postcardPrompt": "彩芽からの百色ポストカード",
+    "practiceMode": "「{mode}」を練習する"
+  },
+  "progression": {
+    "rankLabel": "アトリエランク",
+    "rankUpLabel": "ランクアップ！",
+    "stampUnlockedLabel": "バッジを獲得！",
+    "dailyShort": "今日の5色",
+    "dayStreak": "{n}日連続練習",
+    "bestStreak": "最高連勝：{n}",
+    "nextRank": "次のランク：{rank}",
+    "maxRank": "最高ランクに到達したよ！",
+    "rankNeedMatches": "あと {m} 色合わせると昇格します。",
+    "rankNeedBoth": "あと {m} 色と金箔スタンプ {g} 個で昇格します。",
+    "modeMastery": "モード別の記録",
+    "stampsTitle": "アトリエバッジ",
+    "stampsSubtitle": "色を見る目が育つにつれて自動で押される印。",
+    "ranks": {
+      "apprentice": {
+        "name": "アトリエ見習い",
+        "desc": "新しい筆と真っ白な色見本帳。"
+      },
+      "mixer": {
+        "name": "調色の芽ばえ",
+        "desc": "色相・彩度・明度の感覚がつかめてきた。"
+      },
+      "observer": {
+        "name": "光の観察者",
+        "desc": "思い込みを越えて淡い光を読み取る目。"
+      },
+      "artisan": {
+        "name": "ガッシュ職人",
+        "desc": "安定した手さばきと確かな色彩バランス。"
+      },
+      "exhibitor": {
+        "name": "個展の画家",
+        "desc": "百の日常光色を仕上げた相棒。"
+      },
+      "master": {
+        "name": "色彩マスター",
+        "desc": "どんな光の中でも真の色を見抜く眼力。"
+      }
+    },
+    "stamps": {
+      "firstSwatch": {
+        "name": "最初の一色",
+        "desc": "はじめて色見本を一致させる。"
+      },
+      "firstGold": {
+        "name": "金箔のひらめき",
+        "desc": "一回目で一致して金箔スタンプを獲得。"
+      },
+      "bullseye": {
+        "name": "ピンポイント眼",
+        "desc": "スライダーの誤差 Δ ≤ 2 以内で一致。"
+      },
+      "exactZero": {
+        "name": "完全一致",
+        "desc": "誤差 Δ 0 のぴったり一致を達成。"
+      },
+      "streak5": {
+        "name": "安定した筆づかい",
+        "desc": "1セッションで5連勝を達成。"
+      },
+      "streak10": {
+        "name": "ゾーン突入",
+        "desc": "1セッションで10連勝を達成。"
+      },
+      "fiveModes": {
+        "name": "全コース制覇",
+        "desc": "5つすべてのモードで1回以上一致。"
+      },
+      "triSpace": {
+        "name": "三つの色空間",
+        "desc": "HSV・RGB・OKLABすべてで一致を達成。"
+      },
+      "illusionBreaker": {
+        "name": "錯視を見抜く",
+        "desc": "コンテキストモードで5回一致。"
+      },
+      "memoryKeeper": {
+        "name": "光の記憶",
+        "desc": "記憶モードで5回一致。"
+      },
+      "goldCollector": {
+        "name": "金箔のページ",
+        "desc": "金箔スタンプを累計25個集める。"
+      },
+      "exhibitionist": {
+        "name": "百の日常光色",
+        "desc": "色見本帳の100マスをすべて埋める。"
+      }
+    }
   },
   "story": {
     "prologue": [

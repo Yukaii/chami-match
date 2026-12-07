@@ -6,7 +6,10 @@ import type {
   HSVColor,
 } from "../../types/game";
 import { asHSV } from "../../utils/colorTypes";
+import { studioCanvasUrls } from "../../utils/storyArt";
 import { ContextualMode } from "./ContextualMode";
+
+export type ImageSource = "studio" | "photos";
 
 interface ColorRegion {
   x: number;
@@ -244,6 +247,9 @@ async function preloadImage(url: string): Promise<HTMLImageElement> {
 }
 
 export class ImageMode extends ContextualMode {
+  source: ImageSource;
+  studioDeck: string[];
+  lastStudioUrl: string | null;
   prefetchedImages: string[];
   prefetchBatchSize: number;
   prefetchThreshold: number;
@@ -253,13 +259,39 @@ export class ImageMode extends ContextualMode {
     super(options);
     this.type = "image";
     this.viewCallbacks = {};
+    this.source = "studio";
+    this.studioDeck = [];
+    this.lastStudioUrl = null;
     this.prefetchedImages = [];
     this.prefetchBatchSize = 3;
     this.prefetchThreshold = 2;
     this.prefetchInProgress = false;
+  }
 
-    // Start prefetching immediately
-    this.prefetchImageBatch();
+  setImageSource(source: ImageSource): void {
+    this.source = source;
+    if (source === "photos" && this.prefetchedImages.length === 0) {
+      void this.prefetchImageBatch();
+    }
+  }
+
+  nextStudioCanvasUrl(): string | null {
+    const urls = studioCanvasUrls();
+    if (!urls.length) return null;
+    if (this.studioDeck.length === 0) {
+      this.studioDeck = [...urls].sort(() => Math.random() - 0.5);
+      // Avoid immediate back-to-back repeat across deck reshuffles.
+      if (
+        this.studioDeck.length > 1 &&
+        this.studioDeck[0] === this.lastStudioUrl
+      ) {
+        const first = this.studioDeck.shift()!;
+        this.studioDeck.push(first);
+      }
+    }
+    const next = this.studioDeck.shift() ?? urls[0];
+    this.lastStudioUrl = next;
+    return next;
   }
 
   override initState(): ColorModeState {
@@ -330,6 +362,14 @@ export class ImageMode extends ContextualMode {
 
     try {
       let url: string | undefined;
+
+      if (this.source === "studio") {
+        const studioUrl = this.nextStudioCanvasUrl();
+        if (studioUrl) {
+          state.imageUrl = studioUrl;
+          return studioUrl;
+        }
+      }
 
       // Use a prefetched image if available
       if (this.prefetchedImages.length > 0) {
@@ -552,8 +592,12 @@ export class ImageMode extends ContextualMode {
 
   override async startRound(): Promise<void> {
     try {
-      // Make sure we have prefetched images before starting the round
-      if (this.prefetchedImages.length === 0 && !this.prefetchInProgress) {
+      // Make sure we have prefetched images before starting the round (photos mode)
+      if (
+        this.source === "photos" &&
+        this.prefetchedImages.length === 0 &&
+        !this.prefetchInProgress
+      ) {
         console.log("No prefetched images available, starting batch prefetch");
         await this.prefetchImageBatch();
       }

@@ -7,20 +7,25 @@ import {
   ref,
   watch,
 } from "vue";
+import { useStudioAudio } from "../composables/useStudioAudio";
 import { useGameStore } from "../stores/game";
-import { ImageMode } from "../stores/modes/ImageMode";
+import { ImageMode, type ImageSource } from "../stores/modes/ImageMode";
 import type { AnyColor } from "../types/game";
 import { asHSV } from "../utils/colorTypes";
 
 const store = useGameStore();
+const { play } = useStudioAudio();
 
 // Track image loading and processing
 const imageLoaded = ref(false);
 const imageProcessing = ref(false);
 const imageElement = ref<HTMLImageElement | null>(null);
 
-// Track selected color index
+// Track selected color index and tried wrong chips in the current round
 const selectedColorIndex = ref(-1);
+const wrongIndices = ref<number[]>([]);
+const imageSource = ref<ImageSource>("studio");
+const imageSources: ImageSource[] = ["studio", "photos"];
 
 // Target circle properties (renamed from magnifier)
 const targetCircleSize = ref(15);
@@ -204,13 +209,44 @@ async function initializeImageMode() {
   }
 }
 
+function setSource(source: ImageSource) {
+  if (imageSource.value === source) return;
+  play("ceramic");
+  imageSource.value = source;
+  if (colorMode.value) {
+    colorMode.value.setImageSource(source);
+    resetSelection();
+  }
+}
+
+function onKeydown(event: KeyboardEvent) {
+  if (
+    event.repeat ||
+    !hasColorOptions.value ||
+    document.querySelector('[role="dialog"]') ||
+    (event.target instanceof HTMLElement &&
+      event.target.closest("input, textarea, select"))
+  ) {
+    return;
+  }
+  const idx = Number.parseInt(event.key, 10) - 1;
+  const options = currentColorOptions.value;
+  if (idx >= 0 && idx < options.length && !wrongIndices.value.includes(idx)) {
+    selectColor(options[idx], idx);
+  }
+}
+
 // Initialize when component mounts
 onMounted(async () => {
   console.log("ImageGameScreen mounted, initializing");
   await initializeImageMode();
+  if (colorMode.value) {
+    imageSource.value = colorMode.value.source;
+  }
 
   // Add resize listener with the debounced function
   window.addEventListener("resize", debouncedUpdateDimensions);
+  window.addEventListener("keydown", onKeydown);
 
   // Initial dimension update
   nextTick(() => {
@@ -234,6 +270,7 @@ onMounted(async () => {
 // Clean up event listeners and observers
 onBeforeUnmount(() => {
   window.removeEventListener("resize", debouncedUpdateDimensions);
+  window.removeEventListener("keydown", onKeydown);
   if (resizeObserver) {
     resizeObserver.disconnect();
   }
@@ -296,8 +333,9 @@ async function handleImageLoad() {
 
 // Handle color selection
 function selectColor(color: AnyColor | undefined, index: number) {
-  if (!color) return;
+  if (!color || wrongIndices.value.includes(index)) return;
 
+  const roundBefore = store.currentRound;
   selectedColorIndex.value = index;
   // Image mode options are HSV.
   const hsv = asHSV(color);
@@ -309,11 +347,21 @@ function selectColor(color: AnyColor | undefined, index: number) {
   }
   store.updateUserColor(hsv.h, hsv.s, hsv.v);
   store.checkGuess();
+  if (
+    store.currentRound === roundBefore &&
+    !wrongIndices.value.includes(index)
+  ) {
+    wrongIndices.value = [...wrongIndices.value, index];
+  } else if (store.currentRound !== roundBefore) {
+    selectedColorIndex.value = -1;
+    wrongIndices.value = [];
+  }
 }
 
 // Reset selection and start a new round
 function resetSelection() {
   selectedColorIndex.value = -1; // Reset selected index
+  wrongIndices.value = [];
   if (colorMode.value && typeof colorMode.value.startRound === "function") {
     imageLoaded.value = false;
     imageProcessing.value = false;
@@ -400,6 +448,26 @@ watch([imageWrapperRef, imageElement], ([newWrapper, newImage]) => {
     <!-- The photo is matted on the neutral board like a gallery print,
          with the option chips along the mat's bottom edge. -->
     <NeutralViewingMat fill class="[--stage-min:270px]">
+      <template #header-extra>
+        <div
+          class="source-toggle inline-flex gap-0.5 rounded-[9px] p-0.5"
+          role="group"
+          :aria-label="$t('studio.imageSource.label')"
+        >
+          <button
+            v-for="src in imageSources"
+            :key="src"
+            type="button"
+            class="source-chip min-h-11 rounded-[7px] px-2 font-mono text-[11px] font-semibold max-lg:short:min-h-9 lg:min-h-8"
+            :class="{ 'is-active': imageSource === src }"
+            :aria-pressed="imageSource === src"
+            :data-testid="`image-source-${src}`"
+            @click="setSource(src)"
+          >
+            {{ $t(`studio.imageSource.${src}`) }}
+          </button>
+        </div>
+      </template>
       <div class="flex h-full flex-col">
         <div ref="imageContainerRef" class="image-container relative">
           <!-- Loading spinner -->
@@ -491,7 +559,11 @@ watch([imageWrapperRef, imageElement], ([newWrapper, newImage]) => {
                 :key="index"
                 type="button"
                 class="mat-option color-button min-h-11 rounded-[10px] border border-black/12"
-                :class="{ 'is-selected': selectedColorIndex === index }"
+                :class="{
+                  'is-selected': selectedColorIndex === index,
+                  'is-wrong': wrongIndices.includes(index),
+                }"
+                :disabled="wrongIndices.includes(index)"
                 :style="`background-color: hsl(${color?.h || 0}, ${color?.s || 0}%, ${color?.v || 0}%);`"
                 :aria-label="$t('colorOption', { n: index + 1 })"
                 :aria-pressed="selectedColorIndex === index"
@@ -570,8 +642,21 @@ watch([imageWrapperRef, imageElement], ([newWrapper, newImage]) => {
   box-shadow:
     0 0 0 4px #ffffff,
     0 2px 10px rgb(0 0 0 / 0.18);
-  image-rendering: pixelated;
-  image-rendering: -webkit-optimize-contrast;
+}
+
+.source-toggle {
+  background: var(--color-mat-pill);
+  border: 1px solid var(--color-mat-pill-border);
+}
+
+.source-chip {
+  color: var(--color-mat-ink-muted);
+  cursor: pointer;
+}
+
+.source-chip.is-active {
+  background: var(--color-mat-active);
+  color: var(--color-mat-active-ink);
 }
 
 /* Renamed class from magnifier to target-circle */

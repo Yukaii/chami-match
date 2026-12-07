@@ -2,6 +2,7 @@
 // rendered to a PNG on a canvas and shared (Web Share API) or downloaded.
 // Loaded on demand (dynamic import) so it stays out of the startup bundle.
 import type { BookSwatch } from "../composables/useStoryProgress";
+import { portraitUrl } from "./storyArt";
 
 export interface PostcardText {
   title: string;
@@ -86,16 +87,25 @@ function star(
   ctx.closePath();
 }
 
+function loadImage(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
 export async function renderPostcard(
   swatches: readonly BookSwatch[],
   text: PostcardText,
 ): Promise<Blob> {
   // The display face is self-hosted; make sure it's ready before drawing.
-  try {
-    await document.fonts.load(`700 64px ${DISPLAY_FONT}`);
-  } catch {
-    // Fall back to the system stack.
-  }
+  const ayaUrl = portraitUrl("aya", "happy", "bust");
+  const [, ayaImg] = await Promise.all([
+    document.fonts.load(`700 64px ${DISPLAY_FONT}`).catch(() => {}),
+    ayaUrl ? loadImage(ayaUrl) : Promise.resolve(null),
+  ]);
 
   const canvas = document.createElement("canvas");
   canvas.width = WIDTH;
@@ -123,13 +133,37 @@ export async function renderPostcard(
   });
   ctx.fillStyle = INK;
   ctx.textBaseline = "alphabetic";
-  // One line: shrink the title until it fits.
+  // One line: shrink the title until it fits cleanly beside Aya's seal.
+  const titleMaxWidth = ayaImg ? WIDTH - 350 : WIDTH - 180;
   let titleSize = 60;
   do {
     ctx.font = `700 ${titleSize}px ${DISPLAY_FONT}`;
     titleSize -= 2;
-  } while (ctx.measureText(text.title).width > WIDTH - 180 && titleSize > 36);
+  } while (ctx.measureText(text.title).width > titleMaxWidth && titleSize > 36);
   ctx.fillText(text.title, 90, 172);
+
+  // Aya's illustrated happy portrait medallion in the top-right corner
+  // (like a studio postage stamp / exhibition seal).
+  if (ayaImg) {
+    const cx = WIDTH - 156;
+    const cy = 142;
+    const r = 68;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + 8, 0, Math.PI * 2);
+    ctx.fillStyle = "#fffdf8";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = GOLD;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.clip();
+    // Focus gently on Aya's smiling face + beret
+    ctx.drawImage(ayaImg, cx - r * 1.15, cy - r * 1.02, r * 2.3, r * 2.3);
+    ctx.restore();
+  }
 
   // The 10x10 swatch grid on a white board.
   const gridTop = 262;

@@ -6,7 +6,7 @@
 //
 // Keys: Enter / Space advance (unless a button has focus, which then acts
 // on its own), Esc closes, Tab stays inside the dialog.
-import { PhX } from "@phosphor-icons/vue";
+import { PhArrowRight, PhX } from "@phosphor-icons/vue";
 import {
   computed,
   nextTick,
@@ -16,8 +16,11 @@ import {
   watch,
 } from "vue";
 import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
 import { usePostcard } from "../composables/usePostcard";
-import type { SceneId } from "../utils/story";
+import { useStudioAudio } from "../composables/useStudioAudio";
+import { useGameStore } from "../stores/game";
+import { CHAPTER_MODE, type ChapterNumber, type SceneId } from "../utils/story";
 import {
   sceneArt,
   yanagiExpressionFor,
@@ -39,6 +42,9 @@ const emit = defineEmits<{
 }>();
 
 const { t, tm, rt } = useI18n();
+const router = useRouter();
+const store = useGameStore();
+const { play, playVoiceThrottled } = useStudioAudio();
 const { status: postcardStatus, makePostcard } = usePostcard();
 
 type Speaker = "aya" | "yanagi";
@@ -106,8 +112,92 @@ function expressionFor(line: Line, index: number): PortraitExpression {
 
 const banner = computed(() => sceneArt(scene.value));
 
+// Chapter curriculum tie-in mode for the lesson card shortcut.
+const lessonMode = computed(() => {
+  if (typeof scene.value !== "number") return null;
+  const type = CHAPTER_MODE[scene.value as ChapterNumber];
+  return store.gameModes.find((m) => m.type === type) ?? null;
+});
+
+function practiceLessonMode() {
+  const mode = lessonMode.value;
+  if (!mode) return;
+  emit("sceneDone", scene.value);
+  emit("close");
+  store.updateGameType(mode.type);
+  store.updateLastPlayedGameType(mode.type);
+  store.startOver();
+  void router.push(mode.route);
+}
+
+// ---- Cozy typewriter reveal (instant under prefers-reduced-motion) ----
+const CHAR_MS = 24;
+const revealedChars = ref(0);
+let typeTimer: ReturnType<typeof setInterval> | undefined;
+
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+const activeLine = computed(() =>
+  step.value?.kind === "line" ? step.value.line : null,
+);
+const lineGlyphs = computed(() =>
+  activeLine.value ? Array.from(activeLine.value.text) : [],
+);
+const isTyping = computed(
+  () =>
+    step.value?.kind === "line" &&
+    revealedChars.value < lineGlyphs.value.length,
+);
+const visibleLineText = computed(() => {
+  if (!activeLine.value) return "";
+  if (revealedChars.value >= lineGlyphs.value.length)
+    return activeLine.value.text;
+  return lineGlyphs.value.slice(0, revealedChars.value).join("");
+});
+
+function stopTyping() {
+  if (typeTimer !== undefined) {
+    clearInterval(typeTimer);
+    typeTimer = undefined;
+  }
+}
+
+function finishTyping() {
+  stopTyping();
+  revealedChars.value = lineGlyphs.value.length;
+}
+
+function startTyping() {
+  stopTyping();
+  const line = activeLine.value;
+  if (!line) {
+    revealedChars.value = 0;
+    return;
+  }
+  const glyphs = lineGlyphs.value;
+  if (prefersReducedMotion()) {
+    revealedChars.value = glyphs.length;
+    return;
+  }
+  revealedChars.value = 0;
+  typeTimer = setInterval(() => {
+    revealedChars.value++;
+    const ch = glyphs[revealedChars.value - 1];
+    if (ch && !/[\s.,!?…、。！？「」—·]/.test(ch)) {
+      playVoiceThrottled(line.speaker);
+    }
+    if (revealedChars.value >= glyphs.length) stopTyping();
+  }, CHAR_MS);
+}
+
+watch([sceneIndex, stepIndex], () => startTyping(), { immediate: true });
+
 // ---- Advancing ----
 function finishScene() {
+  stopTyping();
+  play("pageTurn");
   emit("sceneDone", scene.value);
   if (sceneIndex.value + 1 < props.scenes.length) {
     sceneIndex.value++;
@@ -118,15 +208,29 @@ function finishScene() {
 }
 
 function advance() {
-  if (stepIndex.value + 1 < steps.value.length) stepIndex.value++;
-  else finishScene();
+  // First click/key while typing completes the line immediately; next advances.
+  if (isTyping.value) {
+    finishTyping();
+    return;
+  }
+  if (stepIndex.value + 1 < steps.value.length) {
+    play("pageTurn");
+    stepIndex.value++;
+  } else {
+    finishScene();
+  }
 }
 
 /** Skip the dialogue: go to the lesson / postcard card, or end the scene. */
 function skip() {
+  stopTyping();
   const tail = steps.value.findIndex((s) => s.kind !== "line");
-  if (tail !== -1 && stepIndex.value < tail) stepIndex.value = tail;
-  else finishScene();
+  if (tail !== -1 && stepIndex.value < tail) {
+    play("pageTurn");
+    stepIndex.value = tail;
+  } else {
+    finishScene();
+  }
 }
 
 // ---- Focus management ----
@@ -148,10 +252,12 @@ onMounted(() => {
     document.activeElement instanceof HTMLElement
       ? document.activeElement
       : null;
+  play("pageTurn");
   focusPrimary();
 });
 
 onBeforeUnmount(() => {
+  stopTyping();
   returnFocusTo?.focus({ preventScroll: true });
 });
 
@@ -248,22 +354,26 @@ function onLineClick(event: MouseEvent) {
           </div>
         </div>
 
-        <!-- Scene banner: the chapter's place, painted. Keyed by scene so a
-             queue of scenes fades each one in. -->
-        <img
-          v-if="banner"
-          :key="String(scene)"
-          :src="banner.src"
-          :srcset="banner.srcset"
-          sizes="(min-width: 640px) 512px, 100vw"
-          alt=""
-          width="1280"
-          height="714"
-          decoding="async"
-          class="scene-line aspect-[21/9] w-full rounded-xl border border-paper-edge bg-paper-hi object-cover short:aspect-[3/1] dark:brightness-90"
-          data-testid="scene-banner"
-          :data-scene="scene"
-        />
+        <!-- Scene banner: full 16:9 painting so foreground details (puddle,
+             postcard, swatch book) stay uncropped. Keyed by scene for fade. -->
+        <div
+          class="relative overflow-hidden rounded-xl border border-paper-edge bg-paper-hi shadow-[inset_0_0_0_2px_rgb(255_253_248/0.5)]"
+        >
+          <img
+            v-if="banner"
+            :key="String(scene)"
+            :src="banner.src"
+            :srcset="banner.srcset"
+            sizes="(min-width: 640px) 512px, 100vw"
+            alt=""
+            width="1280"
+            height="714"
+            decoding="async"
+            class="scene-banner block aspect-[16/9] w-full object-cover short:aspect-[21/9] dark:brightness-90"
+            data-testid="scene-banner"
+            :data-scene="scene"
+          />
+        </div>
 
         <!-- Dialogue line -->
         <div
@@ -274,10 +384,11 @@ function onLineClick(event: MouseEvent) {
           @click="onLineClick"
         >
           <CharacterPortrait
-            class="portrait size-24 shrink-0 rounded-2xl border border-paper-edge sm:size-28"
+            :key="`${step.line.speaker}-${expressionFor(step.line, step.index)}`"
+            class="portrait portrait-pop size-24 shrink-0 rounded-2xl border border-paper-edge sm:size-28"
             :speaker="step.line.speaker"
             :expression="expressionFor(step.line, step.index)"
-            :zoom="1.3"
+            :zoom="1.26"
             :data-testid="`portrait-${step.line.speaker}`"
           />
           <div class="min-w-0 flex-1">
@@ -293,11 +404,16 @@ function onLineClick(event: MouseEvent) {
             >
             <p
               :key="`${sceneIndex}-${stepIndex}`"
-              class="scene-line min-h-[3.2em] rounded-[14px] border border-paper-edge bg-paper-hi px-3.5 py-2.5 text-[15px] leading-relaxed"
+              class="scene-line min-h-[3.4em] rounded-[14px] border border-paper-edge bg-paper-hi px-3.5 py-2.5 text-[15px] leading-relaxed"
               aria-live="polite"
               data-testid="scene-text"
             >
-              {{ step.line.text }}
+              <span>{{ visibleLineText }}</span>
+              <span
+                v-if="isTyping"
+                class="typing-caret ml-0.5 inline-block h-[0.9em] w-0.5 translate-y-0.5 bg-terracotta/70"
+                aria-hidden="true"
+              />
             </p>
           </div>
         </div>
@@ -305,7 +421,7 @@ function onLineClick(event: MouseEvent) {
         <!-- Lesson card (chapters) -->
         <section
           v-else-if="step?.kind === 'lesson' && typeof scene === 'number'"
-          class="scene-line paper-well flex flex-col gap-1.5 px-4 py-3.5"
+          class="scene-line paper-well flex flex-col gap-2 px-4 py-3.5"
           data-testid="scene-lesson"
         >
           <span class="text-xs font-bold text-ochre">
@@ -317,6 +433,17 @@ function onLineClick(event: MouseEvent) {
           <p class="text-sm leading-relaxed text-ink-soft">
             {{ $t(`story.chapters.${scene}.lesson.body`) }}
           </p>
+          <BaseButton
+            v-if="lessonMode"
+            variant="paper"
+            size="sm"
+            class-name="mt-1 self-start"
+            data-testid="lesson-practice-mode"
+            @click="practiceLessonMode"
+          >
+            {{ $t("scene.practiceMode", { mode: $t(lessonMode.name) }) }}
+            <PhArrowRight :size="15" aria-hidden="true" />
+          </BaseButton>
         </section>
 
         <!-- Postcard offer (finale) -->
@@ -435,9 +562,50 @@ function onLineClick(event: MouseEvent) {
   animation: line-in 200ms var(--ease-studio);
 }
 
+.scene-banner {
+  animation: banner-in 380ms var(--ease-studio);
+}
+
+.portrait-pop {
+  animation: portrait-pop 220ms var(--ease-spring);
+}
+
+.typing-caret {
+  animation: caret-blink 720ms steps(2, start) infinite;
+}
+
+@keyframes banner-in {
+  from {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes portrait-pop {
+  from {
+    transform: translateY(4px) scale(0.97);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes caret-blink {
+  to {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .scene-card,
-  .scene-line {
+  .scene-line,
+  .scene-banner,
+  .portrait-pop,
+  .typing-caret {
     animation: none;
   }
 }

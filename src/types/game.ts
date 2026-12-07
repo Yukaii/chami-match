@@ -60,7 +60,19 @@ export interface Preferences {
   soundMuted?: boolean;
 }
 
+import type { AchievementId, RankId } from "../utils/progression";
+
 export type MatTone = "n8" | "n5";
+
+/** Non-spoiler directional coaching nudge computed when a guess misses. */
+export type MissHint =
+  | "lighter"
+  | "darker"
+  | "moreVivid"
+  | "lessVivid"
+  | "hueShift"
+  | "widerGap"
+  | "narrowerGap";
 
 /**
  * The latest round result, published by the store's `recordRound` for the
@@ -71,14 +83,34 @@ export type MatTone = "n8" | "n5";
 export interface RoundEvent {
   id: number;
   kind: "firstTry" | "match" | "miss";
+  /** Current winning streak after this result (used for subtle chime lift). */
+  streak?: number;
+  /**
+   * Normalized channel error (0 = exact) for slider-based modes (standard,
+   * relative). Shown in an eye-safe achromatic pill on the viewing mat.
+   */
+  delta?: number;
+  /** Directional painter's nudge when a slider guess misses. */
+  hint?: MissHint;
+  /** True when a miss spent the last heart and moved to the next round. */
+  roundEnded?: boolean;
+  /** True when the player won on their very last heart. */
+  clutch?: boolean;
+  /** True when a slider match landed within Δ ≤ 2. */
+  bullseye?: boolean;
   /** Set when this match completed a streak milestone (5, 10, 20, 30...). */
   milestone?: number;
   /**
    * Set when this match opened a story chapter (2 to 5) or filled the
    * swatch book's last square ("finale"). The scene itself plays on the
-   * next welcome-page visit, never during a round.
+   * next welcome-page visit, or immediately if the player clicks the
+   * studio prompt between rounds.
    */
   storyUnlock?: 2 | 3 | 4 | 5 | "finale";
+  /** Studio Stamps newly earned on this round. */
+  unlockedAchievements?: AchievementId[];
+  /** New Painter Rank reached on this round. */
+  rankUp?: RankId;
 }
 
 export interface Session {

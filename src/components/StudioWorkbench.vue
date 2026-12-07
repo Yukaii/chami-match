@@ -10,23 +10,30 @@ import {
   PhBookOpen,
   PhClockCounterClockwise,
   PhGearSix,
+  PhMedal,
   PhQuestion,
+  PhSparkle,
   PhSpeakerHigh,
   PhSpeakerSlash,
+  PhSun,
 } from "@phosphor-icons/vue";
-import { computed, ref } from "vue";
+import { computed, defineAsyncComponent, ref } from "vue";
 import { useRoundFeedback } from "../composables/useRoundFeedback";
 import { useStoryProgress } from "../composables/useStoryProgress";
+import { useStudioProgression } from "../composables/useStudioProgression";
 import { useGameStore } from "../stores/game";
 import type { AnyColor, GameType } from "../types/game";
-import { BOOK_SIZE } from "../utils/story";
+import { BOOK_SIZE, type SceneId } from "../utils/story";
 import {
+  computeRoundDelta,
   historyColorCss,
   isBasicGameType,
   MODE_I18N,
   nextStreakMilestone,
 } from "../utils/studio";
 import type { AyaExpression } from "./AyaMascot.vue";
+
+const StoryScene = defineAsyncComponent(() => import("./StoryScene.vue"));
 
 const props = withDefaults(
   defineProps<{
@@ -49,8 +56,35 @@ const isBasic = computed(() => isBasicGameType(store.gameType));
 // line) for a moment, then goes back to what the page asked for.
 const statusStrip = ref<HTMLElement | null>(null);
 const ayaCard = ref<HTMLElement | null>(null);
-const { reaction, stampVisible, flakeBurst, milestoneActive } =
-  useRoundFeedback([statusStrip, ayaCard]);
+const {
+  reaction,
+  stampVisible,
+  flakeBurst,
+  milestoneActive,
+  unlockedScene,
+  clearUnlockedScene,
+  activeToast,
+  dismissToast,
+} = useRoundFeedback([statusStrip, ayaCard]);
+
+const progression = useStudioProgression();
+
+const activeScene = ref<SceneId | null>(null);
+function openUnlockedScene() {
+  if (!unlockedScene.value) return;
+  activeScene.value = unlockedScene.value;
+}
+function onSceneDone(scene: SceneId) {
+  store.markScenesSeen([scene]);
+  clearUnlockedScene();
+}
+function onSceneClosed() {
+  if (activeScene.value !== null) {
+    store.markScenesSeen([activeScene.value]);
+    clearUnlockedScene();
+  }
+  activeScene.value = null;
+}
 
 const expression = computed(
   () => reaction.value?.expression ?? props.ayaExpression,
@@ -77,6 +111,16 @@ const sessionRounds = computed(() =>
       id: r.id,
       round: r.round,
       wasSuccess: r.wasSuccess,
+      gold: r.wasSuccess && r.attempt === 1,
+      delta: computeRoundDelta({
+        type: (r.type as "color" | "difference") ?? "color",
+        gameType: (r.gameType as GameType) ?? "standard",
+        actualColor: r.actualColor as AnyColor | undefined,
+        guessedColor: r.guessedColor as AnyColor | undefined,
+        colorSpace: r.colorSpace as string | undefined,
+        actualDifference: r.actualDifference as number | undefined,
+        guessedDifference: r.guessedDifference as number | undefined,
+      }),
       swatches:
         r.type === "difference"
           ? null
@@ -146,9 +190,10 @@ function openSettings() {
             class="relative overflow-hidden rounded-[14px] border border-paper-edge"
           >
             <CharacterPortrait
+              :key="expression"
               speaker="aya"
               :expression="expression"
-              class="aspect-[4/3] w-full"
+              class="aya-react aspect-[4/3] w-full"
               data-testid="aya-portrait"
             />
             <PaperFlakes :burst="flakeBurst" />
@@ -165,6 +210,21 @@ function openSettings() {
             }}</strong>
             {{ $t(ayaLine.line, ayaLine.params ?? {}) }}
           </p>
+          <BaseButton
+            v-if="unlockedScene"
+            variant="secondary"
+            size="sm"
+            full-width
+            data-testid="workbench-read-scene"
+            @click="openUnlockedScene"
+          >
+            <PhSparkle :size="15" aria-hidden="true" />
+            {{
+              unlockedScene === "finale"
+                ? $t("studio.readFinale")
+                : $t("studio.readChapter", { n: unlockedScene })
+            }}
+          </BaseButton>
         </div>
 
         <section
@@ -229,15 +289,26 @@ function openSettings() {
                   {{ record.guessedDifference }}
                 </span>
                 <span class="font-bold">#{{ record.round }}</span>
+                <span
+                  v-if="record.delta !== undefined"
+                  class="font-mono text-[10px] text-ink-muted tabular-nums"
+                  >Δ{{ record.delta }}</span
+                >
               </span>
               <span
-                class="rounded-md px-1.5 py-0.5 text-[11px] font-bold"
+                class="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-bold"
                 :class="
                   record.wasSuccess
                     ? 'bg-sage-soft text-sage-ink'
                     : 'bg-terracotta-soft text-accent-ink'
                 "
               >
+                <span
+                  v-if="record.gold"
+                  class="text-ochre-gold"
+                  aria-hidden="true"
+                  >★</span
+                >
                 {{
                   record.wasSuccess ? $t("studio.matched") : $t("studio.missed")
                 }}
@@ -298,6 +369,20 @@ function openSettings() {
                 {{ $t(ayaLine.line, ayaLine.params ?? {}) }}
               </p>
             </div>
+            <button
+              v-if="unlockedScene"
+              type="button"
+              class="inline-flex shrink-0 items-center gap-1 rounded-lg bg-sage px-2 py-1 text-[11px] font-bold text-white lg:hidden"
+              data-testid="mobile-read-scene"
+              @click="openUnlockedScene"
+            >
+              <PhSparkle :size="12" aria-hidden="true" />
+              {{
+                unlockedScene === "finale"
+                  ? $t("sketchbook.finale")
+                  : $t("sketchbook.chapterLabel", { n: unlockedScene })
+              }}
+            </button>
             <!-- Wrapped: GoldStamp's own (unlayered) display would beat
                  the layered lg:hidden utility. -->
             <div
@@ -447,13 +532,90 @@ function openSettings() {
               :style="{ width: milestoneProgress }"
             />
           </div>
+          <RouterLink
+            to="/sketchbook?tab=stamps"
+            class="mt-2.5 flex items-center justify-between gap-2 border-t border-paper-edge/80 pt-2 text-[11px] font-bold text-ink-soft hover:text-ink"
+            data-testid="workbench-daily-link"
+          >
+            <span class="inline-flex items-center gap-1">
+              <PhSun :size="13" class="text-ochre-gold" aria-hidden="true" />
+              {{ $t("progression.dailyShort") }}
+            </span>
+            <span class="font-mono tabular-nums">
+              {{
+                Math.min(
+                  progression.daily.value.todayMatched,
+                  progression.daily.value.goal,
+                )
+              }}/{{ progression.daily.value.goal }}
+              <template v-if="progression.daily.value.completed"> ✓</template>
+            </span>
+          </RouterLink>
         </div>
       </aside>
     </div>
+
+    <!-- Studio Stamp / Painter Rank toast: strictly outside the mat -->
+    <Teleport to="body">
+      <Transition name="stamp-toast">
+        <div
+          v-if="activeToast"
+          :key="activeToast.id"
+          role="status"
+          aria-live="polite"
+          class="studio-toast paper-card fixed right-4 bottom-4 z-50 flex max-w-xs cursor-pointer items-center gap-3 border-ochre-gold/80 bg-[#fbf5e6] px-3.5 py-2.5 shadow-[var(--shadow-card)] dark:border-[#6e5a36] dark:bg-[#332b20]"
+          data-testid="studio-toast"
+          @click="dismissToast"
+        >
+          <span
+            class="flex size-9 shrink-0 items-center justify-center rounded-full bg-ochre-soft text-ochre"
+            aria-hidden="true"
+          >
+            <PhMedal :size="20" weight="fill" />
+          </span>
+          <div class="min-w-0 flex-1">
+            <div class="text-[11px] font-bold text-ochre">
+              {{
+                activeToast.kind === "rank"
+                  ? $t("progression.rankUpLabel")
+                  : $t("progression.stampUnlockedLabel")
+              }}
+            </div>
+            <div class="truncate font-display text-sm font-bold text-ink">
+              {{
+                activeToast.kind === "rank"
+                  ? $t(`progression.ranks.${activeToast.rankId}.name`)
+                  : $t(`progression.stamps.${activeToast.achievementId}.name`)
+              }}
+            </div>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
+
+    <StoryScene
+      v-if="activeScene !== null"
+      :scenes="[activeScene]"
+      @scene-done="onSceneDone"
+      @close="onSceneClosed"
+    />
   </div>
 </template>
 
 <style scoped>
+.aya-react {
+  animation: aya-pop 200ms var(--ease-spring);
+}
+
+@keyframes aya-pop {
+  from {
+    transform: scale(0.985);
+  }
+  to {
+    transform: none;
+  }
+}
+
 .book-link:hover {
   background: var(--color-paper-hi);
 }
@@ -474,5 +636,18 @@ function openSettings() {
   box-shadow:
     0 0 0 3px rgb(201 148 56 / 0.35),
     var(--shadow-paper);
+}
+
+.stamp-toast-enter-active,
+.stamp-toast-leave-active {
+  transition:
+    opacity 220ms var(--ease-studio),
+    transform 260ms var(--ease-spring);
+}
+
+.stamp-toast-enter-from,
+.stamp-toast-leave-to {
+  opacity: 0;
+  transform: translateY(10px) scale(0.96);
 }
 </style>
