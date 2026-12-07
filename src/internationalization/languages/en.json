@@ -694,5 +694,10 @@
       "aya": "Aya",
       "yanagi": "Prof. Yanagi"
     }
+  },
+  "pwa": {
+    "updateAvailable": "A new version is ready.",
+    "updateAction": "Update",
+    "dismiss": "Dismiss update notice"
   }
 }
