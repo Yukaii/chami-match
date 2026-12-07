@@ -188,24 +188,27 @@ function lockedText(chapter: ChapterNumber) {
     <div
       class="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pt-3.5 pb-10 lg:px-6 lg:pt-6"
     >
+      <!-- Top bar: a direct child of the page column, not the header, so
+           it stays pinned for the whole page (a sticky element is released
+           once its parent scrolls away). -mb-3 keeps the old 12px gap. -->
+      <div
+        class="sticky-bar -mx-4 -mt-2 -mb-3 flex items-center justify-between gap-2 px-4 py-2 lg:-mx-6 lg:px-6"
+      >
+        <RouterLink
+          to="/"
+          class="studio-link inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border border-paper-edge bg-paper px-3 text-sm font-bold"
+          data-testid="sketchbook-back"
+        >
+          <PhArrowLeft :size="16" aria-hidden="true" />
+          {{ $t("sketchbook.back") }}
+        </RouterLink>
+        <span class="washi-tape rotate-1">{{
+          $t("story.postcard.title")
+        }}</span>
+      </div>
+
       <!-- Header -->
       <header class="flex flex-col gap-3">
-        <div
-          class="sticky-bar -mx-4 -my-2 flex items-center justify-between gap-2 px-4 py-2 lg:-mx-6 lg:px-6"
-        >
-          <RouterLink
-            to="/"
-            class="studio-link inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border border-paper-edge bg-paper px-3 text-sm font-bold"
-            data-testid="sketchbook-back"
-          >
-            <PhArrowLeft :size="16" aria-hidden="true" />
-            {{ $t("sketchbook.back") }}
-          </RouterLink>
-          <span class="washi-tape rotate-1">{{
-            $t("story.postcard.title")
-          }}</span>
-        </div>
-
         <div class="paper-card flex flex-col gap-3 p-4 lg:p-5">
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">
