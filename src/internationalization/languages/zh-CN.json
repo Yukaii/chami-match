@@ -1,0 +1,753 @@
+{
+  "challenge": {
+    "createTitle": "创建挑战",
+    "createdTitle": "挑战已创建！",
+    "name": "挑战名称",
+    "nameRequired": "请输入挑战名称",
+    "expiresIn": "有效期",
+    "shareCode": "将邀请码分享给你的朋友：",
+    "copyCode": "复制邀请码",
+    "copyLink": "复制链接",
+    "copied": "已复制！",
+    "done": "完成",
+    "setupInfo": "使用当前游戏设置创建挑战",
+    "expiresAt": "过期时间",
+    "expiresOn": "有效期至：{date}",
+    "yourName": "你的名字",
+    "yourNameHint": "会显示在排行榜上，方便朋友认出你。",
+    "yourNameRequired": "请先取个名字，才能显示在排行榜上。"
+  },
+  "challengeMode": "挑战模式",
+  "challengeFriends": "挑战好友",
+  "leaderboard": {
+    "name": "名称",
+    "streak": "连胜"
+  },
+  "viewLeaderboard": "排行榜",
+  "refresh": "刷新",
+  "loading": "创建中...",
+  "create": "创建",
+  "joinChallenge": "加入挑战",
+  "joinChallengeConfirmTitle": "要加入挑战吗？",
+  "joinChallengeConfirmMessage": "确定要加入邀请码为 {code} 的挑战吗？",
+  "confirmJoin": "确认并加入",
+  "accessCode": "邀请码",
+  "join": "加入",
+  "joinedChallengesTitle": "已加入的挑战",
+  "expiredChallengesTitle": "已过期的挑战",
+  "play": "游玩",
+  "remove": "移除",
+  "you": "你",
+  "title": "Chami Match - 辨识颜色！",
+  "mainTitle": "Chami Match",
+  "subtitle": "辨识颜色！",
+  "description": "一款有趣的色彩辨识训练游戏！",
+  "startStandardGame": "标准模式",
+  "startContextualGame": "情境模式",
+  "startRelativeGame": "明度差异模式",
+  "startColorGame": "图片取色模式",
+  "startRecallGame": "记忆模式",
+  "startGame": "开始游戏",
+  "start": "开始",
+  "quickStart": "快速继续上次游戏",
+  "startOver": "重新开始",
+  "home": "首页",
+  "submit": "提交",
+  "close": "关闭",
+  "cancel": "取消",
+  "gameRecord": {
+    "title": "游戏记录",
+    "emptyContent": "暂无游戏记录"
+  },
+  "totalRounds": "总回合数",
+  "allGameTypes": "所有游戏类型",
+  "loadMore": "加载更多",
+  "unknownRecordType": "未知记录类型",
+  "actualColor": "正确颜色",
+  "guessedColor": "你的选择",
+  "actualDifference": "正确差异",
+  "guessedDifference": "你的选择",
+  "comboCount": "连击次数",
+  "winningRate": "胜率",
+  "roundCount": "回合数",
+  "sessionDate": "游戏时间",
+  "allSessions": "所有对局",
+  "currentSession": "当前对局",
+  "settings": {
+    "title": "设置",
+    "serverSettings": "服务器设置",
+    "serverUrl": "服务器地址",
+    "serverStatus": {
+      "available": "服务器可用",
+      "unavailable": "服务器不可用",
+      "checking": "正在检查服务器状态..."
+    },
+    "resetToDefault": "恢复默认",
+    "UIOptions": "界面设置",
+    "displayName": "显示名称",
+    "gameOptions": "游戏设置",
+    "language": "语言",
+    "theme": {
+      "title": "主题",
+      "system": "跟随系统",
+      "dark": "深色模式",
+      "light": "浅色模式"
+    },
+    "confetti": {
+      "label": "庆祝特效",
+      "on": "开启",
+      "off": "关闭"
+    },
+    "sound": {
+      "label": "音效",
+      "on": "开启",
+      "off": "关闭"
+    },
+    "precision": {
+      "label": "精确度"
+    },
+    "colorMode": {
+      "label": "颜色模式",
+      "options": {
+        "color": "彩色",
+        "bw": "黑白",
+        "protan": "红色盲友好",
+        "deutan": "绿色盲友好"
+      },
+      "redGreenSafeHint": "适合红绿色盲：所有颜色均控制在红色盲／绿色盲可分辨的范围内（蓝黄、饱和度与明度）。"
+    },
+    "colorSpace": {
+      "label": "色彩空间"
+    },
+    "maxTries": {
+      "label": "最大尝试次数"
+    },
+    "realtimePreview": {
+      "label": "实时预览"
+    },
+    "recallTimeout": {
+      "label": "记忆时间"
+    },
+    "notice": "应用游戏设置将开始新的回合",
+    "cta": "应用",
+    "danger": "危险区域",
+    "confirmReset": "重置将清除所有游戏数据和设置，此操作无法撤销。",
+    "resetGameData": "重置游戏数据",
+    "resetConfirmation": "重置游戏数据",
+    "resetWarning": "确定要重置游戏数据吗？当前的所有进度都将丢失。",
+    "visionLens": {
+      "label": "色觉模拟",
+      "options": {
+        "none": "关闭",
+        "protan": "红色盲（第一型）",
+        "deutan": "绿色盲（第二型）"
+      },
+      "hint": "以红绿色盲的视角观看整个画室。关闭即可恢复正常游玩。"
+    }
+  },
+  "about": {
+    "title": "关于游戏",
+    "text1": "本游戏灵感来自{colorTest}。特别感谢{fragment}提供的绝妙点子！",
+    "text2": "了解更多信息、参与贡献或反馈问题，请访问{githubRepo}。",
+    "repository": "GitHub 仓库",
+    "developerCredits": "开发者名单",
+    "developerText": "感谢所有为本项目做出贡献的开发者，你们的努力让这款游戏变得更好。",
+    "share": "分享",
+    "close": "关闭"
+  },
+  "reset": {
+    "title": "重置游戏数据",
+    "message": "确定要重置游戏数据吗？当前的所有进度都将丢失。",
+    "confirm": "是的，重置",
+    "cancel": "取消"
+  },
+  "gameModes": {
+    "standard": {
+      "name": "标准模式",
+      "description": "还原左侧的颜色"
+    },
+    "contextual": {
+      "name": "情境模式",
+      "description": "还原被相近颜色包围的中央色块，更具挑战性！",
+      "instructions": "选择与中央方块相符的颜色",
+      "selectPrompt": "选择相符的颜色：",
+      "lastSelection": "上次的选择：",
+      "noOptions": "当前没有可选的颜色，请尝试重新开始游戏。"
+    },
+    "relative": {
+      "name": "明度差异模式",
+      "description": "判断两种颜色的明度差异",
+      "instructions": "拖动滑块标出这两种颜色的明度差异（1-100）",
+      "valueDifference": "明度差异",
+      "yourGuess": "你的选择："
+    },
+    "color": {
+      "name": "图片取色模式",
+      "description": "从真实图片中匹配颜色，测试实际场景中的色彩感知！",
+      "instructions": "选择与图片中圆圈处相符的颜色",
+      "selectPrompt": "选择相符的颜色：",
+      "lastSelection": "上次的选择：",
+      "toggleMagnifier": {
+        "show": "显示放大镜",
+        "hide": "隐藏放大镜"
+      },
+      "toggleTargetCircle": {
+        "show": "显示目标圆圈",
+        "hide": "隐藏目标圆圈"
+      },
+      "imageAlt": "用于采样目标颜色的照片"
+    },
+    "recall": {
+      "name": "记忆模式",
+      "description": "考验你的色彩记忆力，短暂观察后还原颜色",
+      "instructions": "在颜色消失前记住它，然后选出相符的颜色",
+      "selectPrompt": "选择相符的颜色：",
+      "lastSelection": "上次的选择：",
+      "memorizePrompt": "记住这个颜色！"
+    },
+    "mixing": {
+      "name": "调色模式",
+      "description": "在脑中混合两种真实颜料，再调出混合后的颜色",
+      "instructions": "颜料混色与光不同：蓝加黄会变绿，互补色混合会趋近灰色。"
+    }
+  },
+  "colorDifferences": "色彩差异",
+  "precisionTarget": "目标值",
+  "serverUnavailable": "挑战服务器不可用，请检查服务器设置。",
+  "errorBoundary": {
+    "title": "糟糕，出错了！",
+    "message": "应用发生了意外错误。",
+    "retry": "重试",
+    "refresh": "刷新页面",
+    "copyError": "复制错误信息"
+  },
+  "challenge.title": "挑战",
+  "serverUnavailableShort": "挑战服务器不可用",
+  "error": {
+    "invalidAccessCode": "请输入有效的 6 位邀请码。",
+    "joinVerificationFailed": "错误：加入后无法验证你的参与状态。",
+    "joinFailed": "加入挑战时发生错误",
+    "rejoinParticipantNotFound": "错误：你似乎已不再是该挑战的参与者。",
+    "rejoinFailed": "重新加入挑战时发生错误",
+    "createFailed": "创建挑战时发生错误"
+  },
+  "confirmRemoveChallengeNotFoundMessage": "在挑战“{name}”中未找到你的参与记录，要从列表中移除吗？",
+  "confirm": "确认",
+  "gameModeLabel": "模式",
+  "colorOption": "颜色选项 {n}",
+  "studio": {
+    "gameNav": "游戏导航",
+    "partner": "画室调色搭档",
+    "partnerRail": "画室搭档与本次调色记录",
+    "toolsRail": "模式信息与画室工具",
+    "sessionPalette": "本次调色记录",
+    "sessionEmpty": "本局游戏的每一回合都会钉在这里。",
+    "matched": "命中",
+    "missed": "未中",
+    "lives": "剩余机会",
+    "livesStatus": "剩余 {n} / {max} 次机会",
+    "tools": "画室工具",
+    "milestoneTitle": "画室小目标",
+    "milestoneText": "再连胜 {n} 回合，就能达成 {m} 连胜！",
+    "shelf": "画室工具架",
+    "challengePitch": "分享 6 位邀请码，和朋友比比谁的色感最稳、连胜最长！",
+    "modes": "游戏模式",
+    "modeCounter": "模式 {n} / {total}",
+    "prevMode": "上一个模式",
+    "nextMode": "下一个模式",
+    "livesCount": "{n} 次机会",
+    "recentSwatches": "近期色卡",
+    "matchedCount": "已命中色卡",
+    "welcomeHint": "小提示：比对很浅的颜色时，可以把底板切换到 N5 中灰。",
+    "matPreview": "中性检色底板 · 无色偏环境",
+    "matPreviewSub": "支持 HSV / RGB / OKLAB 色彩空间",
+    "mat": {
+      "label": "中性检色底板",
+      "toneGroup": "底板灰阶",
+      "n8": "N8 浅灰",
+      "n3": "N3 深灰",
+      "n5": "N5 中灰",
+      "setting": "检色底板",
+      "illusionZone": "错视区：周围的颜色也是谜题的一部分"
+    },
+    "aya": {
+      "name": "彩芽 · 日和画室",
+      "welcome": "欢迎回到画室！今天先从哪个练习开始呢？",
+      "thinking": "嗯……对照目标色卡的明度看看哦！",
+      "tips": {
+        "standard": "先找准色相，再微调明度看看哦！",
+        "contextual": "周围的颜色会骗人，专心看中间那一块。",
+        "relative": "眯起眼睛，比较两块色卡的明暗，而不是色相。",
+        "image": "仔细看圈起来的位置，再挑出相同的色卡。",
+        "recall": "好好记住它：先记色相，再记明暗。",
+        "mixing": "颜料不是光哦：蓝加黄会变绿，互补色混在一起会变灰变浊。"
+      },
+      "reactions": {
+        "firstTry": [
+          "一次就中！盖上金箔章。",
+          "第一次就调对了，金章！",
+          "好眼力！收进作品集。"
+        ],
+        "match": [
+          "匹配成功！调得真好。",
+          "就是这个颜色，收下了！",
+          "漂亮，这块可以装框了。"
+        ],
+        "miss": [
+          "差一点，再仔细看看。",
+          "好可惜！再试一次。",
+          "嗯…眯起眼睛再比比看。"
+        ],
+        "milestone": [
+          "连续 {n} 回合！好厉害。",
+          "{n} 连胜！手好稳。",
+          "连中 {n} 次，画室都在欢呼！"
+        ],
+        "chapterUnlocked": "新章节开启：{title}！",
+        "bookComplete": "第 100 块！色卡本集满了！",
+        "bullseye": "Δ {d}！几乎一模一样！",
+        "clutch": "最后一次机会救回来了！好稳。",
+        "roundEnded": "这颜色真考眼力！换一块新色卡吧。"
+      },
+      "hints": {
+        "lighter": "稍微暗了一点，明度再调亮看看。",
+        "darker": "有点太亮啦，明度往下收一点。",
+        "moreVivid": "偏淡了一点，饱和度可以再高些。",
+        "lessVivid": "太鲜艳啦，把饱和度调柔和一点。",
+        "hueShift": "明暗很接近了！再微调一下色相。",
+        "widerGap": "两块的明度差距比这个再大一点哦。",
+        "narrowerGap": "没差那么多哦，把差距调小试试。"
+      }
+    },
+    "sound": "音效",
+    "goldStamp": "金箔章",
+    "quickStartShort": "上次模式",
+    "milestoneReached": "达成 {m} 连胜！向下一个目标前进。",
+    "swatchBook": "色卡本",
+    "blindMixHint": "提交后显示调色",
+    "readChapter": "阅读第 {n} 章 →",
+    "readFinale": "阅读终章 →",
+    "chapterPick": "第 {n} 章推荐",
+    "imageSource": {
+      "label": "画布来源",
+      "studio": "画室画作",
+      "photos": "随机照片"
+    }
+  },
+  "sketchbook": {
+    "title": "色卡本",
+    "open": "色卡本",
+    "back": "回到画室",
+    "chapterLabel": "第 {n} 章",
+    "locked": "收录 {n} 块色卡后开启",
+    "replay": "重看剧情",
+    "prologue": "序章",
+    "finale": "终章",
+    "goldCount": "{n} 枚金箔章",
+    "squareEmpty": "第 {n} 格，尚未收录",
+    "squareMatched": "第 {n} 格，已收录",
+    "squareGold": "第 {n} 格，一次命中，金箔章",
+    "squareDelta": "第 {n} 格，明度差 {d}",
+    "squareDeltaGold": "第 {n} 格，明度差 {d}，金箔章",
+    "postcard": "制作我的明信片",
+    "postcardWorking": "明信片绘制中…",
+    "postcardSaved": "明信片已保存！",
+    "postcardFailed": "明信片制作失败，请再试一次。",
+    "storyProgress": "故事进度",
+    "readNote": "展开笔记",
+    "tabBook": "色卡本",
+    "tabStamps": "画室徽章"
+  },
+  "scene": {
+    "label": "故事场景",
+    "next": "下一句",
+    "skip": "跳过",
+    "continue": "继续",
+    "lessonLabel": "画室笔记",
+    "hint": "点击、按 Enter 或空格键继续",
+    "postcardPrompt": "彩芽送你的百色明信片",
+    "practiceMode": "练习“{mode}”"
+  },
+  "progression": {
+    "rankLabel": "画室段位",
+    "rankUpLabel": "段位提升！",
+    "stampUnlockedLabel": "获得画室徽章！",
+    "dailyShort": "今日 5 色",
+    "dayStreak": "连续练习 {n} 天",
+    "bestStreak": "最高连胜：{n}",
+    "nextRank": "下一段位：{rank}",
+    "maxRank": "已达画室最高段位！",
+    "rankNeedMatches": "再调对 {m} 块色卡即可晋升。",
+    "rankNeedBoth": "还需要 {m} 块色卡与 {g} 枚金箔章。",
+    "modeMastery": "各模式收录数",
+    "stampsTitle": "画室徽章",
+    "stampsSubtitle": "随着色感成长自动盖上的画室印记。",
+    "ranks": {
+      "apprentice": {
+        "name": "画室见习生",
+        "desc": "拿起画笔，翻开第一页色卡本。"
+      },
+      "mixer": {
+        "name": "调色新手",
+        "desc": "开始摸索色相、纯度与明度的关系。"
+      },
+      "observer": {
+        "name": "光影观察者",
+        "desc": "能看穿错觉，捕捉细微的日常光线。"
+      },
+      "artisan": {
+        "name": "水粉匠人",
+        "desc": "手感沉稳，对色调平衡已有精准直觉。"
+      },
+      "exhibitor": {
+        "name": "个展画家",
+        "desc": "完成百色收藏的画室核心搭档。"
+      },
+      "master": {
+        "name": "色彩大师",
+        "desc": "无论何种光影都能准确还原的双眼。"
+      }
+    },
+    "stamps": {
+      "firstSwatch": {
+        "name": "第一块色卡",
+        "desc": "成功匹配你的第一个颜色。"
+      },
+      "firstGold": {
+        "name": "点金之手",
+        "desc": "首次一次命中，获得金箔章。"
+      },
+      "bullseye": {
+        "name": "精准双眼",
+        "desc": "滑块模式命中误差在 Δ ≤ 2 以内。"
+      },
+      "exactZero": {
+        "name": "完美共鸣",
+        "desc": "调出完全一致的 Δ 0 满分色卡。"
+      },
+      "streak5": {
+        "name": "稳健手感",
+        "desc": "单次练习达成 5 连胜。"
+      },
+      "streak10": {
+        "name": "行云流水",
+        "desc": "单次练习达成 10 连胜。"
+      },
+      "fiveModes": {
+        "name": "全科修习",
+        "desc": "在全部 5 种游戏模式中各命中至少 1 次。"
+      },
+      "triSpace": {
+        "name": "三色空间",
+        "desc": "在 HSV、RGB 与 OKLAB 各命中至少 1 次。"
+      },
+      "illusionBreaker": {
+        "name": "看穿错视",
+        "desc": "在情境模式累计命中 5 回合。"
+      },
+      "memoryKeeper": {
+        "name": "留住光色",
+        "desc": "在记忆模式累计命中 5 回合。"
+      },
+      "goldCollector": {
+        "name": "鎏金画页",
+        "desc": "累计获得 25 枚一次命中金箔章。"
+      },
+      "exhibitionist": {
+        "name": "一百种光色",
+        "desc": "填满色卡本全部 100 格色卡。"
+      }
+    }
+  },
+  "story": {
+    "prologue": [
+      {
+        "speaker": "aya",
+        "line": "我在画室柜子里翻到一本旧色卡本。"
+      },
+      {
+        "speaker": "aya",
+        "line": "里面画了一百格日常光色，大半都被晒褪色了。"
+      },
+      {
+        "speaker": "aya",
+        "line": "我想把它补成春季个展《一百种日常光色》。"
+      },
+      {
+        "speaker": "aya",
+        "line": "你调出的每一块色卡，都会收进这本册子里哦！"
+      }
+    ],
+    "chapters": {
+      "1": {
+        "title": "晨光窗台",
+        "subtitle": "从第一道亮光开始练习",
+        "unlock": [
+          {
+            "speaker": "aya",
+            "line": "早安！早晨的光落在窗台上好柔和。"
+          },
+          {
+            "speaker": "aya",
+            "line": "旧本子第一页写着：“先看明暗，别急着猜色。”"
+          },
+          {
+            "speaker": "aya",
+            "line": "以前我一个人调色，总会越修越没把握。"
+          },
+          {
+            "speaker": "aya",
+            "line": "有你当我的调色搭档，心里踏实多了！"
+          },
+          {
+            "speaker": "aya",
+            "line": "先从窗边的晨光开始，一起填满前十格吧。"
+          }
+        ],
+        "lesson": {
+          "title": "明度先于色相",
+          "body": "人眼对明暗（明度）的敏锐度远高于色相本身，画面看起来稳不稳，多半先取决于明暗关系。调色觉得哪里不对时，先别急着换色相，眯起眼睛比比看哪一块更亮。在明度差异模式多练几回，很快就能抓准这份直觉。"
+        },
+        "sketchbookHeader": "第一章 · 晨光与明暗的起点",
+        "idle": [
+          "早上的光最诚实，趁现在调几块色卡吧！",
+          "咦，我脸颊上是不是又沾到水粉了？",
+          "觉得色卡怪怪的？先眯起眼睛看看明暗哦。"
+        ]
+      },
+      "2": {
+        "title": "午后植物园",
+        "subtitle": "别被满室的绿意骗了眼睛",
+        "unlock": [
+          {
+            "speaker": "aya",
+            "line": "十格完成了！下午我们去植物园写生吧。"
+          },
+          {
+            "speaker": "aya",
+            "line": "奇怪，这个灰陶盆在绿叶旁边怎么粉粉的？"
+          },
+          {
+            "speaker": "yanagi",
+            "line": "是绿色的关系。鲜绿会把旁边的灰往红推。"
+          },
+          {
+            "speaker": "aya",
+            "line": "柳、柳学姐！学姐也在温室写生吗？"
+          },
+          {
+            "speaker": "yanagi",
+            "line": "嗯。那本布面色卡本……你在哪里找到的？"
+          },
+          {
+            "speaker": "aya",
+            "line": "画室的柜子上！那、那我们先把这页补上吧！"
+          }
+        ],
+        "lesson": {
+          "title": "同时对比效应",
+          "body": "大脑不会单独判读一个颜色，而是不断拿它和周围的色彩做比较。同一块灰色放在亮绿里会显得微红，放在深色中又会看起来更亮，这就是“同时对比”。试试情境模式，你会发现把色卡放回中性灰底板有多重要。"
+        },
+        "sketchbookHeader": "第二章 · 玻璃温室与环境色",
+        "idle": [
+          "温室里的光影好丰富，别被叶子的绿带偏啦。",
+          "柳学姐主动跟我说话了……虽然是在讲灰陶盆。",
+          "觉得浅色不好比对？换成中性灰底板试试哦。"
+        ]
+      },
+      "3": {
+        "title": "雨后巷弄",
+        "subtitle": "藏在阴天灰影里的真实色调",
+        "unlock": [
+          {
+            "speaker": "aya",
+            "line": "午后下了一阵春雨，巷子里都湿漉漉的。"
+          },
+          {
+            "speaker": "aya",
+            "line": "老实说……我有点担心雨天的灰色太朴素了。"
+          },
+          {
+            "speaker": "aya",
+            "line": "可是细看照片里积水的颜色，竟然是蓝的！"
+          },
+          {
+            "speaker": "aya",
+            "line": "大脑以为石板是灰的，其实天光把它染蓝了。"
+          },
+          {
+            "speaker": "aya",
+            "line": "等等……页边这行工整的斜体小字，我认得。"
+          },
+          {
+            "speaker": "aya",
+            "line": "是柳学姐的字……我的心怎么跳得这么快？"
+          }
+        ],
+        "lesson": {
+          "title": "不同光线下的色彩恒常性",
+          "body": "不管在阴天、夕阳还是室内灯下，大脑都会自动扣掉环境光色，让你觉得白纸永远是白的，这叫“色彩恒常性”。它让生活很方便，却常让画画的人漏看阴影里真正的蓝或暖橘。玩图片取色模式时，把注意力放在单一光点，就能看穿大脑的自动滤镜。"
+        },
+        "sketchbookHeader": "第三章 · 潮湿砖墙与光线魔法",
+        "idle": [
+          "雨停了！湿掉的红砖比晴天深了整整两阶。",
+          "别只靠印象猜“石头是灰的”，再看一次哦！",
+          "不知不觉，又在描页边学姐的字了……"
+        ]
+      },
+      "4": {
+        "title": "暮色画廊",
+        "subtitle": "第八十格之后留白的秘密",
+        "unlock": [
+          {
+            "speaker": "aya",
+            "line": "已经五十格了！傍晚的橘光洒进画廊好美。"
+          },
+          {
+            "speaker": "aya",
+            "line": "咦，这本册子只记到第八十格，后面全是空白。"
+          },
+          {
+            "speaker": "yanagi",
+            "line": "……被发现了。那本色卡本，是我的。"
+          },
+          {
+            "speaker": "aya",
+            "line": "学姐的？那为什么停在第八十格呢？"
+          },
+          {
+            "speaker": "yanagi",
+            "line": "两年前的春天，我看什么都灰蒙蒙的。"
+          },
+          {
+            "speaker": "yanagi",
+            "line": "每天调一色……到八十格，一个人画不下去了。"
+          },
+          {
+            "speaker": "aya",
+            "line": "那最后二十格，就让我们一起画完吧！"
+          }
+        ],
+        "lesson": {
+          "title": "眼睛的自动白平衡",
+          "body": "在暖黄的夕阳或台灯下待久了，眼睛会悄悄调低对暖色的敏感度，就像相机自动校正白平衡一样，这称为“色适应”。这时再看中性灰，往往会短暂觉得偏蓝偏紫。在标准模式调色感到迷惘时，停下来看一眼中性灰底板，就能帮视觉重新归零。"
+        },
+        "sketchbookHeader": "第四章 · 黄昏暖灯与白平衡",
+        "idle": [
+          "暖灯下看久了，白色画纸都像被染成奶油色了。",
+          "学姐留下的二十格空白，正等着我们填满呢。",
+          "眼睛看累了就歇一下，中性灰能帮视觉归零哦。"
+        ]
+      },
+      "5": {
+        "title": "个展开幕",
+        "subtitle": "没有旧笔记的最后二十种光色",
+        "unlock": [
+          {
+            "speaker": "aya",
+            "line": "八十格到了！从这里开始，没有旧笔记了呢。"
+          },
+          {
+            "speaker": "aya",
+            "line": "这二十格没有标准答案，只放我们遇见的光。"
+          },
+          {
+            "speaker": "yanagi",
+            "line": "展墙好了。彩芽，你的色卡……真的很好看。"
+          },
+          {
+            "speaker": "aya",
+            "line": "我以前总凭记忆调色，原来总把颜色记太鲜艳。"
+          },
+          {
+            "speaker": "yanagi",
+            "line": "记得住细微的柔和，才是真的看见了日常呀。"
+          },
+          {
+            "speaker": "aya",
+            "line": "搭档，一起把最后二十格拼完，迎接开幕吧！"
+          }
+        ],
+        "lesson": {
+          "title": "记忆里的色彩偏移",
+          "body": "颜色一从眼前消失，记忆就会悄悄简化它——往“天空蓝”、“草地绿”这类刻板印象靠拢，也常记得比实际更鲜艳，这就是“记忆色偏移”。许多日常最动人的颜色其实都很含蓄柔和。练习记忆模式，能帮你把真实色调稳稳留在脑海里。"
+        },
+        "sketchbookHeader": "第五章 · 记忆里的光与一百格",
+        "idle": [
+          "展厅的灯已经调好了，就差最后几块色卡啦！",
+          "靠记忆挑色时，小心别被太鲜艳的选项骗啦。",
+          "真想快点把这一百种日常光色挂满整面墙！"
+        ]
+      }
+    },
+    "finale": [
+      {
+        "speaker": "aya",
+        "line": "第一百格贴上去了！《一百种日常光色》完成！"
+      },
+      {
+        "speaker": "aya",
+        "line": "你看门口，柳学姐正对着我们笑呢。"
+      },
+      {
+        "speaker": "aya",
+        "line": "刚才有观众指着雨后的灰蓝说：“我见过这个！”"
+      },
+      {
+        "speaker": "aya",
+        "line": "原来最动人的颜色，一直就藏在每天经过的光里。"
+      },
+      {
+        "speaker": "aya",
+        "line": "这张明信片印着我们调出的光色，送给你留念。"
+      },
+      {
+        "speaker": "aya",
+        "line": "以后画室随时为你留位置，下次再一起找新颜色！"
+      },
+      {
+        "speaker": "yanagi",
+        "line": "彩芽……明年春天，要不要跟我开一本新的？"
+      },
+      {
+        "speaker": "aya",
+        "line": "……嗯！我很乐意！"
+      }
+    ],
+    "postcard": {
+      "title": "一百种日常光色",
+      "body": "从晨光窗台到暮色画廊，我们在日和画室一起留住了这份日常光谱。"
+    },
+    "recap": {
+      "progress": "已收录 {n} / {total} 块日常色卡",
+      "nextChapter": "再调对 {n} 块色卡，开启下一章",
+      "complete": "百色个展圆满开幕！"
+    },
+    "characters": {
+      "aya": "彩芽",
+      "yanagi": "柳学姐"
+    }
+  },
+  "pwa": {
+    "updateAvailable": "有新版本可供更新。",
+    "updateAction": "立即更新",
+    "dismiss": "关闭更新提示"
+  },
+  "startMixingGame": "调色模式",
+  "mixing": {
+    "recipe": "配方",
+    "yourMix": "你的调色",
+    "loading": "准备颜料中…",
+    "parts": "{n} 份",
+    "pigments": {
+      "titaniumWhite": "钛白",
+      "hansaYellow": "汉莎黄",
+      "yellowOchre": "黄赭",
+      "cadmiumRed": "镉红",
+      "quinacridoneRose": "喹吖啶酮玫瑰红",
+      "ultramarine": "群青",
+      "phthaloGreen": "酞菁绿",
+      "burntSienna": "熟赭"
+    }
+  }
+}

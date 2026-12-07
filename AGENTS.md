@@ -97,8 +97,8 @@ typecheck, server tests. The frontend has no unit tests; verify UI changes by ru
 ## Conventions
 
 - i18n: every user-facing string goes through `$t()` / `t()`. Add new keys to
-  all three files in `src/internationalization/languages/` (`en`, `zh-TW`,
-  `ja`). `zh-TW` is the fallback locale.
+  all four files in `src/internationalization/languages/` (`en`, `zh-TW`,
+  `zh-CN`, `ja`). `zh-TW` is the fallback locale.
 - Formatting is 2 spaces, double quotes, semicolons, 80 columns, trailing
   commas. Let oxfmt decide; don't hand-format.
 - All frontend code is TypeScript: `.ts` files and `<script setup lang="ts">`

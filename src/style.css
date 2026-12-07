@@ -230,6 +230,15 @@ html.ios-pwa-scroll-nudge #app {
   overflow: hidden;
 }
 
+:root:lang(zh-CN) {
+  --font-sans:
+    system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-display:
+    "Zen Maru Gothic", system-ui, -apple-system, "Segoe UI", Roboto,
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
 :root:lang(ja) {
   --font-sans:
     system-ui, -apple-system, "Segoe UI", Roboto, "Hiragino Sans",

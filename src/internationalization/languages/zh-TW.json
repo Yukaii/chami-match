@@ -29,7 +29,7 @@
   "create": "建立",
   "joinChallenge": "加入挑戰",
   "joinChallengeConfirmTitle": "要加入挑戰嗎？",
-  "joinChallengeConfirmMessage": "您想加入邀請碼為 {code} 的挑戰嗎？",
+  "joinChallengeConfirmMessage": "你想加入邀請碼為 {code} 的挑戰嗎？",
   "confirmJoin": "確認並加入",
   "accessCode": "邀請碼",
   "join": "加入",
@@ -52,7 +52,7 @@
   "quickStart": "快速開始上次遊戲",
   "startOver": "重新開始",
   "home": "首頁",
-  "submit": "提交",
+  "submit": "送出",
   "close": "關閉",
   "cancel": "取消",
   "gameRecord": {
@@ -149,7 +149,7 @@
     "title": "關於遊戲",
     "text1": "此遊戲靈感來自{colorTest}。特別感謝{fragment}提供的絕妙點子！",
     "text2": "更多資訊、貢獻或回報問題，請造訪{githubRepo}。",
-    "repository": "GitHub儲存庫",
+    "repository": "GitHub 儲存庫",
     "developerCredits": "開發者名單",
     "developerText": "感謝所有為此專案貢獻的開發者。你們的努力讓這個遊戲變得更好。",
     "share": "分享",
@@ -168,7 +168,7 @@
     },
     "contextual": {
       "name": "情境模式",
-      "description": "重現被類似顏色包圍的中央顏色 - 更具挑戰性！",
+      "description": "重現被類似顏色包圍的中央顏色，更具挑戰性！",
       "instructions": "選擇與中央方塊相符的顏色",
       "selectPrompt": "選擇相符的顏色：",
       "lastSelection": "上次的選擇：",
@@ -183,7 +183,7 @@
     },
     "color": {
       "name": "圖片顏色模式",
-      "description": "從真實圖片中配對顏色 - 測試在實際情境中的顏色感知！",
+      "description": "從真實圖片中配對顏色，測試在實際情境中的顏色感知！",
       "instructions": "選擇與圖片中圓圈顏色相符的顏色",
       "selectPrompt": "選擇相符的顏色：",
       "lastSelection": "上次的選擇：",
@@ -199,7 +199,7 @@
     },
     "recall": {
       "name": "記憶模式",
-      "description": "測試你的顏色記憶力 - 短暫看到顏色後重現它",
+      "description": "測試你的顏色記憶力，短暫看到顏色後重現它",
       "instructions": "在顏色消失前記住它，然後選擇相符的顏色",
       "selectPrompt": "選擇相符的顏色：",
       "lastSelection": "上次的選擇：",
@@ -224,21 +224,21 @@
   "challenge.title": "挑戰",
   "serverUnavailableShort": "挑戰伺服器無法使用",
   "error": {
-    "invalidAccessCode": "請輸入有效的6位數邀請碼。",
-    "joinVerificationFailed": "錯誤：加入後無法驗證您的參與狀態。",
+    "invalidAccessCode": "請輸入有效的 6 位數邀請碼。",
+    "joinVerificationFailed": "錯誤：加入後無法驗證你的參與狀態。",
     "joinFailed": "加入挑戰時發生錯誤",
-    "rejoinParticipantNotFound": "錯誤：您似乎已不再是此挑戰的參與者。",
+    "rejoinParticipantNotFound": "錯誤：你似乎已不再是此挑戰的參與者。",
     "rejoinFailed": "重新加入挑戰時發生錯誤",
     "createFailed": "建立挑戰時發生錯誤"
   },
-  "confirmRemoveChallengeNotFoundMessage": "在挑戰「{name}」中找不到您的參與紀錄。要將其從列表中移除嗎？",
+  "confirmRemoveChallengeNotFoundMessage": "在挑戰「{name}」中找不到你的參與紀錄。要從清單中移除嗎？",
   "confirm": "確認",
   "gameModeLabel": "模式",
   "colorOption": "顏色選項 {n}",
   "studio": {
     "gameNav": "遊戲導覽",
-    "partner": "畫室調色搭檔",
-    "partnerRail": "畫室搭檔與本次調色紀錄",
+    "partner": "畫室調色夥伴",
+    "partnerRail": "畫室夥伴與本次調色紀錄",
     "toolsRail": "模式資訊與畫室工具",
     "sessionPalette": "本次調色紀錄",
     "sessionEmpty": "這次遊戲的每一回合都會釘在這裡。",
@@ -250,7 +250,7 @@
     "milestoneTitle": "畫室小目標",
     "milestoneText": "再連勝 {n} 回合，就能達成 {m} 連勝！",
     "shelf": "畫室工具架",
-    "challengePitch": "分享 6 位數邀請碼，和朋友比比誰的連勝色感最穩！",
+    "challengePitch": "分享 6 位數邀請碼，和朋友比比誰的色感最穩、連勝最長！",
     "modes": "遊戲模式",
     "modeCounter": "模式 {n} / {total}",
     "prevMode": "上一個模式",
@@ -258,16 +258,16 @@
     "livesCount": "{n} 次機會",
     "recentSwatches": "近期色票",
     "matchedCount": "已命中色票",
-    "welcomeHint": "小提示：比對很淺的顏色時，可以把卡板切換到 N5 中灰。",
-    "matPreview": "中性檢色卡板 · 無色偏環境",
+    "welcomeHint": "小提示：比對很淺的顏色時，可以把底板切換到 N5 中灰。",
+    "matPreview": "中性檢色底板 · 無色偏環境",
     "matPreviewSub": "支援 HSV / RGB / OKLAB 色彩空間",
     "mat": {
-      "label": "中性檢色卡板",
-      "toneGroup": "卡板灰階",
+      "label": "中性檢色底板",
+      "toneGroup": "底板灰階",
       "n8": "N8 淺灰",
       "n3": "N3 深灰",
       "n5": "N5 中灰",
-      "setting": "檢色卡板",
+      "setting": "檢色底板",
       "illusionZone": "錯視區：周圍的顏色也是謎題的一部分"
     },
     "aya": {
@@ -307,13 +307,13 @@
         "bookComplete": "第 100 塊！色票本集滿了！",
         "bullseye": "Δ {d}！幾乎一模一樣！",
         "clutch": "最後一次機會救回來了！好穩。",
-        "roundEnded": "這色好考眼力！換一塊新色票吧。"
+        "roundEnded": "這顏色好考驗眼力！換一塊新色票吧。"
       },
       "hints": {
         "lighter": "稍微暗了一點，明度再調亮看看。",
         "darker": "有點太亮囉，明度往下收一點。",
         "moreVivid": "偏淡了一點，彩度可以再高些。",
-        "lessVivid": "太鮮豔囉，把彩度收柔一點。",
+        "lessVivid": "太鮮豔囉，把彩度調柔和一點。",
         "hueShift": "明暗很近了！再微調一下色相。",
         "widerGap": "兩塊的明度差距比這個再大一點喔。",
         "narrowerGap": "沒差那麼多喔，把差距調小試試。"
@@ -324,7 +324,7 @@
     "quickStartShort": "上次模式",
     "milestoneReached": "達成 {m} 連勝！朝下一個目標前進。",
     "swatchBook": "色票本",
-    "blindMixHint": "提交後顯示調色",
+    "blindMixHint": "送出後顯示調色",
     "readChapter": "閱讀第 {n} 章 →",
     "readFinale": "閱讀終章 →",
     "chapterPick": "第 {n} 章推薦",
@@ -369,14 +369,14 @@
     "practiceMode": "練習「{mode}」"
   },
   "progression": {
-    "rankLabel": "畫室段位",
-    "rankUpLabel": "段位提升！",
+    "rankLabel": "畫室頭銜",
+    "rankUpLabel": "頭銜晉升！",
     "stampUnlockedLabel": "獲得畫室徽章！",
     "dailyShort": "今日 5 色",
     "dayStreak": "連續練習 {n} 天",
     "bestStreak": "最高連勝：{n}",
-    "nextRank": "下一段位：{rank}",
-    "maxRank": "已達畫室最高段位！",
+    "nextRank": "下一頭銜：{rank}",
+    "maxRank": "已達畫室最高頭銜！",
     "rankNeedMatches": "再調對 {m} 塊色票即可晉升。",
     "rankNeedBoth": "還需要 {m} 塊色票與 {g} 枚金箔章。",
     "modeMastery": "各模式收錄數",
@@ -396,12 +396,12 @@
         "desc": "能看穿錯覺，捕捉細微的日常光線。"
       },
       "artisan": {
-        "name": "水粉匠人",
-        "desc": "手感沈穩，對色調平衡已有精準直覺。"
+        "name": "彩繪職人",
+        "desc": "手感沉穩，對色調平衡已有精準直覺。"
       },
       "exhibitor": {
         "name": "個展畫家",
-        "desc": "完成百色收藏的畫室核心搭檔。"
+        "desc": "完成百色收藏的畫室核心夥伴。"
       },
       "master": {
         "name": "色彩大師",
@@ -467,7 +467,7 @@
       },
       {
         "speaker": "aya",
-        "line": "裡面畫了一百格日常光色，大半都被曬褪了。"
+        "line": "裡面畫了一百格日常光色，大半都被曬褪色了。"
       },
       {
         "speaker": "aya",
@@ -489,7 +489,7 @@
           },
           {
             "speaker": "aya",
-            "line": "舊本子第一頁寫著：「先看亮暗，別急著猜色。」"
+            "line": "舊本子第一頁寫著：「先看明暗，別急著猜色。」"
           },
           {
             "speaker": "aya",
@@ -497,7 +497,7 @@
           },
           {
             "speaker": "aya",
-            "line": "有你當我的調色搭檔，心裡踏實多了！"
+            "line": "有你當我的調色夥伴，心裡踏實多了！"
           },
           {
             "speaker": "aya",
@@ -506,12 +506,12 @@
         ],
         "lesson": {
           "title": "明度先於色相",
-          "body": "人眼對明暗（明度）的敏銳度遠高於色相本身，畫面看起來穩不穩，多半先取決於亮暗關係。調色覺得哪裡不對時，先別急著換色相，瞇起眼睛比比看哪一塊比較亮。在亮度差異模式多練幾回，很快就能抓準這份直覺。"
+          "body": "人眼對明暗（明度）的敏銳度遠高於色相本身，畫面看起來穩不穩，多半先取決於明暗關係。調色覺得哪裡不對時，先別急著換色相，瞇起眼睛比比看哪一塊比較亮。在亮度差異模式多練幾回，很快就能抓準這份直覺。"
         },
         "sketchbookHeader": "第一章 · 晨光與明暗的起點",
         "idle": [
           "早上的光最誠實，趁現在調幾塊色票吧！",
-          "咦，我臉頰上是不是又沾到水粉了？",
+          "咦，我臉頰上是不是又沾到顏料了？",
           "覺得色票怪怪的？先瞇起眼睛看看明暗喔。"
         ]
       },
@@ -525,7 +525,7 @@
           },
           {
             "speaker": "aya",
-            "line": "奇怪，這片灰陶盆在綠葉旁邊怎麼粉粉的？"
+            "line": "奇怪，這個灰陶盆在綠葉旁邊怎麼粉粉的？"
           },
           {
             "speaker": "yanagi",
@@ -546,13 +546,13 @@
         ],
         "lesson": {
           "title": "同時對比效應",
-          "body": "大腦不會單獨判讀一個顏色，而是不斷拿它和周圍的色彩做比較。同一塊灰色放在亮綠裡會顯得微紅，放在深色中又會看起來更亮，這就是「同時對比」。試試情境模式，你會發現把色票放回中性灰卡板有多重要。"
+          "body": "大腦不會單獨判讀一個顏色，而是不斷拿它和周圍的色彩做比較。同一塊灰色放在亮綠裡會顯得微紅，放在深色中又會看起來更亮，這就是「同時對比」。試試情境模式，你會發現把色票放回中性灰底板有多重要。"
         },
         "sketchbookHeader": "第二章 · 玻璃溫室與周圍色",
         "idle": [
-          "溫室裡的光影好豐富，別被葉子的綠帶偏囉。",
+          "溫室裡的光影好豐富，別被葉子的綠誤導囉。",
           "柳學姊主動跟我說話了……雖然是在講灰陶盆。",
-          "覺得淺色不好比對？換成中性灰卡板試試喔。"
+          "覺得淺色不好比對？換成中性灰底板試試喔。"
         ]
       },
       "3": {
@@ -585,8 +585,8 @@
           }
         ],
         "lesson": {
-          "title": "不同光線下的色彩恆常",
-          "body": "不管在陰天、夕陽或室內燈下，大腦都會自動扣掉環境光色，讓你覺得白紙永遠是白的，這叫「色彩恆常性」。它讓生活很方便，卻常讓畫畫的人看漏陰影裡真正的藍或暖橘。玩圖片顏色模式時，把注意力放在單一光點，就能看穿大腦的自動濾鏡。"
+          "title": "不同光線下的色彩恆常性",
+          "body": "不管在陰天、夕陽或室內燈下，大腦都會自動扣掉環境光色，讓你覺得白紙永遠是白的，這叫「色彩恆常性」。它讓生活很方便，卻常讓畫畫的人漏看陰影裡真正的藍或暖橘。玩圖片顏色模式時，把注意力放在單一光點，就能看穿大腦的自動濾鏡。"
         },
         "sketchbookHeader": "第三章 · 潮濕磚牆與光線魔法",
         "idle": [
@@ -630,13 +630,13 @@
         ],
         "lesson": {
           "title": "眼睛的自動白平衡",
-          "body": "在暖黃的夕陽或檯燈下待久了，眼睛會悄悄調低對暖色的敏感度，就像相機自動校正白平衡一樣，這稱為「色適應」。這時再看中性灰，往往會短暫覺得偏藍偏紫。在標準模式調色感到迷惘時，停下來看一眼中性灰卡板，就能幫視覺重新歸零。"
+          "body": "在暖黃的夕陽或檯燈下待久了，眼睛會悄悄調低對暖色的敏感度，就像相機自動校正白平衡一樣，這稱為「色適應」。這時再看中性灰，往往會短暫覺得偏藍偏紫。在標準模式調色感到迷惘時，停下來看一眼中性灰底板，就能幫視覺重新歸零。"
         },
         "sketchbookHeader": "第四章 · 黃昏暖燈與白平衡",
         "idle": [
           "暖燈下看久了，白色畫紙都像被染成奶油色了。",
           "學姊留下的二十格空白，正等著我們填滿呢。",
-          "眼睛看累了就歇一下，中性灰能幫視覺歸零喔。"
+          "眼睛看累了就休息一下，中性灰能幫視覺歸零喔。"
         ]
       },
       "5": {
@@ -665,7 +665,7 @@
           },
           {
             "speaker": "aya",
-            "line": "搭檔，一起把最後二十格拼完，迎接開幕吧！"
+            "line": "夥伴，一起把最後二十格拼完，迎接開幕吧！"
           }
         ],
         "lesson": {
@@ -674,7 +674,7 @@
         },
         "sketchbookHeader": "第五章 · 記憶裡的光與一百格",
         "idle": [
-          "展廳的燈已經調好了，就差最後幾塊色票囉！",
+          "展場的燈已經調好了，就差最後幾塊色票囉！",
           "靠記憶挑色時，小心別被太鮮豔的選項騙囉。",
           "真想快點把這一百種日常光色掛滿整面牆！"
         ]
@@ -747,7 +747,7 @@
       "quinacridoneRose": "喹吖啶酮玫瑰紅",
       "ultramarine": "群青",
       "phthaloGreen": "酞菁綠",
-      "burntSienna": "焦赭"
+      "burntSienna": "熟赭"
     }
   }
 }
